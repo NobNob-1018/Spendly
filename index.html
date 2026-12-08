@@ -11,8 +11,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Spend Tracker">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-v2.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-v2-180.png">
 <title>Spend Tracker</title>
 <script>
 /* Before the first paint: the theme, the spacing, the text size, the
@@ -1269,6 +1269,7 @@ form[data-form="loan"]:not(:has([name="dir"][value="borrowed"]:checked)) .dir-bo
 .fx-box .select-sm{ align-self:flex-start; }
 .fx-box .input[data-fx]{ width:100%; height:54px; font-size:22px; font-weight:600; font-variant-numeric:tabular-nums; }
 .fx-eq{ display:grid; place-items:center; height:54px; color:var(--ink-3); }
+.fx-eq .icon-btn{ width:44px; height:44px; color:inherit; }
 .fx-rate{ margin-top:12px; color:var(--ink-3); font-size:14px; font-variant-numeric:tabular-nums; }
 .coin{ display:flex; flex-direction:column; gap:2px; padding:18px 20px 14px; }
 .coin header{ display:flex; align-items:center; gap:12px; }
@@ -2712,12 +2713,15 @@ const Rates = (() => {
   const coinOf = c => COINS.find(x => x[2] === c);
   const rateTo = c => { const k = coinOf(c); if (k){ const p = data.crypto && data.crypto.coins[k[0]]; return p ? 1 / p.price : null; } const f = fiat(); return f && f[c] ? f[c] : null; };
   const fmtOther = (v, c) => coinOf(c) ? (v >= 1 ? v.toFixed(6) : v.toPrecision(4)).replace(/\.?0+$/, "") : v.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const fmtBase = x => x.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const fmtInv = x => x >= 100 ? Math.round(x).toLocaleString("en-US") : x >= 1 ? x.toFixed(2) : x.toPrecision(3);
   const ago2 = at => ago(at).replace(/^just now$/, "just now");
   const lastAt = () => { const t = Math.max((data.fiat || {}).at || 0, (data.crypto || {}).at || 0); return t ? new Date(t).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) : ""; };
   function html(){
     read(); const b = base(), sb = sym().trim(), tracked = (S.settings.fx || FX_DEFAULT).filter(c => c !== b), f = fiat();
-    const cv = ui.fx || (ui.fx = { amt: "1000", cur: tracked[0] || "USD" }); if (cv.cur === b) cv.cur = tracked[0] || "USD";
+    /* The converter starts at one US dollar (or the first currency followed), on the left. */
+    const cv = ui.fx || (ui.fx = { cur: "", val: "1", side: "cur", flip: false });
+    if (!cv.cur || cv.cur === b) cv.cur = tracked.includes("USD") ? "USD" : tracked[0] || "USD";
     const any = f || data.crypto;
     if (!any) return `<div class="rates stack">${busy ? `<section class="panel fx-wait"><span class="spin-dot"></span>Fetching rates…</section>`
       : `<section class="panel">${empty("rates", "Rates need a connection the first time", "Once they have been fetched, the last figures are kept here for when you are offline.", `<button class="btn btn-sm btn-primary" data-act="fx-refresh">Try again</button>`)}</section>`}${src()}</div>`;
@@ -2728,16 +2732,16 @@ const Rates = (() => {
     const failed = Object.keys(errs).filter(k => errs[k] && k !== "offline");
     const status = `<div class="fx-status"><span>${esc(bits.join(" · "))}</span>${errs.offline ? `<span class="fx-warn">You are offline. These are the last figures fetched${lastAt() ? ", on " + lastAt() : ""}, kept here for when there is no connection.</span>` : failed.length ? `<span class="fx-warn">Could not refresh ${failed.includes("crypto") && failed.length === 1 ? "crypto" : "everything"} just now, so these are the last figures fetched.</span>` : ""}<span class="grow"></span>
       <button type="button" class="btn btn-sm${busy ? " busy" : ""}" data-act="fx-refresh" ${busy ? "disabled" : ""}>${icon("sync", 14)}${busy ? "Updating…" : "Refresh"}</button></div>`;
-    /* the converter: type on either side */
-    const r = rateTo(cv.cur), amt = num(cv.amt), other = r && Number.isFinite(amt) ? fmtOther(amt * r, cv.cur) : "";
+    /* the converter: type on either side; the side typed in keeps what was typed */
+    const r = rateTo(cv.cur), v = num(cv.val), known = !!r && Number.isFinite(v);
+    const curVal = cv.side === "cur" ? cv.val : known ? fmtOther(v * r, cv.cur) : "", baseVal = cv.side === "base" ? cv.val : known ? fmtBase(v / r) : "";
     const opts = tracked.filter(c => f && f[c]).map(c => [c, c + " · " + curName(c)]).concat(COINS.filter(k => data.crypto && data.crypto.coins[k[0]]).map(k => [k[2], k[2] + " · " + k[1]]));
     const k = coinOf(cv.cur), unitP = k ? (data.crypto && data.crypto.coins[k[0]] || {}).price : per(cv.cur);
     const rateLine = unitP ? `1 ${cv.cur} = ${money(Math.round(unitP * 100), { round: unitP >= 1000 })} · ${sb}1 = ${k ? fmtOther(1 / unitP, cv.cur) : fmtInv(1 / unitP)} ${cv.cur}` : "No rate for " + esc(cv.cur) + " yet.";
-    const conv = `<section class="panel fx-conv" aria-label="Converter"><div class="fx-conv-in">
-      <div class="fx-box"><span class="fx-cur">${esc(b)} · ${esc(curName(b))}</span><span class="affix pre" style="--pw:${sb.length}"><i>${esc(sb)}</i><input class="input" data-fx="amt" inputmode="decimal" autocomplete="off" value="${esc(cv.amt)}" aria-label="Amount in ${esc(b)}"></span></div>
-      <span class="fx-eq" aria-hidden="true">${icon("swap", 18)}</span>
-      <div class="fx-box"><select class="input select-sm" data-change="fx-cur" aria-label="Convert to">${options(opts, cv.cur)}</select><input class="input" data-fx="other" inputmode="decimal" autocomplete="off" value="${esc(other)}" aria-label="Amount in ${esc(cv.cur)}"></div>
-    </div><p class="fx-rate">${rateLine}</p></section>`;
+    const curBox = `<div class="fx-box"><select class="input select-sm" data-change="fx-cur" aria-label="Currency">${options(opts, cv.cur)}</select><input class="input" data-fx="cur" inputmode="decimal" autocomplete="off" value="${esc(curVal)}" aria-label="Amount in ${esc(cv.cur)}"></div>`;
+    const baseBox = `<div class="fx-box"><span class="fx-cur">${esc(b)} · ${esc(curName(b))}</span><span class="affix pre" style="--pw:${sb.length}"><i>${esc(sb)}</i><input class="input" data-fx="base" inputmode="decimal" autocomplete="off" value="${esc(baseVal)}" aria-label="Amount in ${esc(b)}"></span></div>`;
+    const swap = `<span class="fx-eq"><button type="button" class="icon-btn" data-act="fx-swap" aria-label="Swap sides" title="Swap sides">${icon("swap", 18)}</button></span>`;
+    const conv = `<section class="panel fx-conv" aria-label="Converter"><div class="fx-conv-in">${cv.flip ? baseBox + swap + curBox : curBox + swap + baseBox}</div><p class="fx-rate">${rateLine}</p></section>`;
     /* Bitcoin and Ether */
     const coins = `<div class="grid g-2 coins">${COINS.map(([id, name, sy, col]) => { const c = data.crypto && data.crypto.coins[id], sp = data.spark && data.spark.series && data.spark.series[id];
       return `<article class="panel coin"><header><span class="coin-mark" style="--c:${col}">${sy === "BTC" ? "₿" : "Ξ"}</span><div class="grow"><b>${name}</b><small>${sy}</small></div>${c && c.change != null ? `<span class="chg ${c.change >= 0 ? "pos" : "neg"}">${c.change >= 0 ? "▲" : "▼"} ${Math.abs(c.change).toFixed(2)}%<small>24 h</small></span>` : ""}</header>
@@ -2766,10 +2770,10 @@ const Rates = (() => {
   setInterval(() => { if (ui.route === "rates" && document.visibilityState === "visible") refresh(false); }, 60e3);
   /* Typing on one side of the converter fills the other. */
   function typed(t){
-    const host = t.closest(".fx-conv"), c = ui.fx.cur, r = rateTo(c); if (!host || !r) return;
-    const a = host.querySelector('[data-fx="amt"]'), o = host.querySelector('[data-fx="other"]');
-    if (t === a){ ui.fx.amt = a.value; const v = num(a.value); o.value = Number.isFinite(v) ? fmtOther(v * r, c) : ""; }
-    else { const v = num(o.value); if (Number.isFinite(v)){ ui.fx.amt = (v / r).toFixed(2); a.value = ui.fx.amt; } else { a.value = ""; ui.fx.amt = ""; } }
+    const host = t.closest(".fx-conv"), side = t.dataset.fx; if (!host || !ui.fx) return;
+    ui.fx.side = side; ui.fx.val = t.value;
+    const c = ui.fx.cur, r = rateTo(c), o = host.querySelector(`[data-fx="${side === "cur" ? "base" : "cur"}"]`), v = num(t.value); if (!r || !o) return;
+    o.value = !Number.isFinite(v) ? "" : side === "cur" ? fmtBase(v / r) : fmtOther(v * r, c);
   }
   return { html, refresh, paint, typed, open(){ setTimeout(() => refresh(false), 0); }, rate: c => { read(); const p = per(c); return p ? { php: p, at: data.fiat && data.fiat.at } : null; } };
 })();
@@ -4806,6 +4810,9 @@ const ACT = {
   "palette": openPalette, "pal-run": el => palRun(+el.dataset.key), "undo": undo, "close": closeDialog,
   "redo": () => redo(), "history": el => openHistory(el), "dues": el => openDues(el),
   "fx-refresh": () => Rates.refresh(true),
+  "fx-swap": () => { if (!ui.fx) return; const a = document.activeElement; if (a && a.closest && a.closest(".fx-conv")) a.blur();
+    ui.fx.flip = !ui.fx.flip; Rates.paint();
+    const b = $('#view [data-act="fx-swap"]'); if (b){ b.focus({ preventScroll: true }); nudge(b, [{ transform: "rotate(-180deg)" }, { transform: "none" }], 280); } },
   "fx-remove": el => fxSet((S.settings.fx || FX_DEFAULT).filter(c => c !== el.dataset.key)),
   "calc-open": el => { const f = el.closest("form"), p = f.querySelector("#calcpop"), bal = f.querySelector('[name="calcBal"]');
     if (!bal.value){ const o = toCents(f.querySelector('[name="opening"]').value || ""); if (o > 0) bal.value = fromCents(o); }
@@ -5137,7 +5144,7 @@ adlg.addEventListener("cancel", ev => { ev.preventDefault(); closeSheet(); });
     } else { v.style.transition = "transform .4s var(--sheet), opacity .4s var(--sheet)"; v.style.transform = ""; v.style.opacity = ""; setTimeout(() => { v.style.transition = ""; }, 420); } };
   addEventListener("touchend", done, { passive: true }); addEventListener("touchcancel", done, { passive: true }); }
 
-[dlg, adlg].forEach(d => d.addEventListener("close", () => { d.style.animation = ""; d.style.transform = ""; d.style.transition = ""; d.style.translate = ""; }));
+[dlg, adlg].forEach(d => d.addEventListener("close", () => { if (d.open) return; d.style.animation = ""; d.style.transform = ""; d.style.transition = ""; d.style.translate = ""; }));
 /* A highlight that follows the pointer between sidebar items. It appears in
    place, then slides; it never slides in from nowhere. */
 { const wrap = $(".nav-wrap"), hl = $(".nav-hl");
@@ -5150,7 +5157,9 @@ adlg.addEventListener("cancel", ev => { ev.preventDefault(); closeSheet(); });
     if (fresh){ void hl.offsetWidth; hl.style.transition = ""; }
     hl.style.opacity = "1"; });
   wrap.addEventListener("pointerleave", () => { hl.style.opacity = "0"; }); }
-dlg.addEventListener("close", () => { draft = null; onConfirm = null; ui.morphRow = null;
+/* The close event comes a task after close(). If the window has been opened again
+   by then (an entry opened right after a save), it belongs to that window: leave it. */
+dlg.addEventListener("close", () => { if (dlg.open) return; draft = null; onConfirm = null; ui.morphRow = null;
   if (ui.focusId){ const r = $(`#view [data-id="${ui.focusId}"]`); ui.focusId = null; if (r) r.focus({ preventScroll: true }); } });
 
 /* The keyboard. Single keys only when nothing is being typed into. */
@@ -5343,6 +5352,7 @@ function route(){
   if (Hist.bounce) return;
   const h = parseHash(), key = () => [ui.route, ui.setTab, ui.loanTab].join("|"), was = routed ? key() : "", st = history.state || {};
   ui.route = VIEWS[h.r] ? h.r : "overview";
+  if (ui.route !== "rates") ui.fx = null;
   if (ui.route === "settings") ui.setTab = SET_TABS.some(t => t[0] === h.sub) ? h.sub : "appearance";
   if (ui.route === "loans" && LOAN_TABS.includes(h.sub)){ if (ui.loanTab !== h.sub) ui.loanPage = 1; ui.loanTab = h.sub; }
   if (ui.route === "transactions") applyTxQuery(h.q, typeof st.tx === "string");
@@ -5481,7 +5491,7 @@ Object.defineProperty(window, "__opus", { value: Object.freeze({ merge: mergeBoo
 /* The build, stamped. The earlier build's Settings › About › "Check for a
    newer version" reads this line from the server and reloads when it differs,
    which is how a phone still on that build is brought onto this one. */
-var APP_BUILD = "opus-20261119-1633";
+var APP_BUILD = "opus-20261208-2230";
 /* Offline: the service worker keeps a copy of this page, so it opens with no
    signal, and fetches any newer copy in the background for next time. A
    worker cannot register from file://, which is how this file is opened on a
