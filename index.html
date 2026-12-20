@@ -429,6 +429,8 @@ a.li, button.li{ width:100%; border:0; background:transparent; text-align:left; 
   background:var(--float); box-shadow:var(--shadow-sm); font-size:14px; }
 .tip b{ display:block; margin-bottom:3px; font-weight:600; }
 .tip div{ display:flex; justify-content:space-between; gap:18px; color:var(--ink-2); font-variant-numeric:tabular-nums; }
+/* Placed near an edge, a fixed box shrinks to the room left; its rows must not wrap to fit. */
+.tip div span{ white-space:nowrap; }
 
 /* ---------- states ---------------------------------------------------------- */
 .empty{ display:flex; flex-direction:column; align-items:center; text-align:center; gap:4px; padding:44px 24px 48px; color:var(--ink-3); }
@@ -1296,6 +1298,89 @@ form[data-form="loan"]:not(:has([name="dir"][value="borrowed"]:checked)) .dir-bo
 .fx-src{ color:var(--ink-3); font-size:13px; line-height:1.5; }
 .fx-src a{ color:var(--accent-ink); }
 @media (max-width:620px){ .fx-spark{ display:none; } .fx-conv-in{ grid-template-columns:minmax(0,1fr); } .fx-eq{ height:auto; transform:rotate(90deg); } .fx-right{ min-width:0; } }
+/* ---- pass 32: predictions ----
+   Candles: rising ones hollow, falling ones solid, so up and down differ by
+   shape as well as colour (teal and red, checked for colour-blind readers in
+   both themes). The forecast has its own colour, indigo, never the accent, so
+   no accent can make it read as a candle. Text wears text inks. (dataviz) */
+.pred{ --up:#0E9384; --dn:#D92D20; --fc:#5856D6; }
+:root[data-theme="dark"] .pred{ --up:#26B5A2; --dn:#FF6158; --fc:#8582F0; }
+.spin-dot{ display:inline-block; flex:none; width:14px; height:14px; border-radius:50%; border:2px solid var(--sep); border-top-color:var(--ink-3); animation:spin .9s linear infinite; }
+.pred-top{ display:flex; flex-wrap:wrap; align-items:center; gap:12px 16px; }
+.pred-top .fx-status{ flex:1 1 320px; min-width:0; }
+.pred .tabs{ -webkit-mask-image:none; mask-image:none; }
+.pred-head{ display:flex; flex-direction:column; gap:12px; padding:18px 20px 20px; }
+.pred-price{ display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 12px; }
+.pred-price .coin-v{ margin-top:0; font-size:34px; }
+.pred-moves{ display:grid; grid-template-columns:repeat(6, minmax(0,1fr)); gap:6px; }
+.pred-moves > div{ display:flex; flex-direction:column; gap:4px; min-width:0; padding:10px 12px; border-radius:12px; background:var(--fill); }
+.pred-moves small{ color:var(--ink-3); font-size:12px; }
+.pred-moves b{ font-size:15px; font-weight:600; font-variant-numeric:tabular-nums; white-space:nowrap; }
+.pred-legend{ display:flex; flex-wrap:wrap; align-items:center; gap:6px 16px; margin:2px 0 8px; color:var(--ink-3); font-size:13px; }
+.pred-legend span{ display:inline-flex; align-items:center; gap:7px; }
+.pred-legend i{ display:inline-block; flex:none; }
+.pred-legend .k-up{ width:8px; height:13px; border:1.5px solid var(--up); border-radius:2px; }
+.pred-legend .k-dn{ width:8px; height:13px; border-radius:2px; background:var(--dn); }
+.pred-legend .k-line{ width:16px; height:2px; border-radius:1px; background:var(--ink-2); }
+.pred-legend .k-mid{ width:18px; height:3px; background:radial-gradient(circle, var(--fc) 1.4px, transparent 1.6px) 0 50% / 6px 3px repeat-x; }
+.pred-legend .k-50{ width:12px; height:12px; border-radius:3px; background:color-mix(in srgb, var(--fc) 30%, transparent); }
+.pred-legend .k-80{ width:12px; height:12px; border-radius:3px; background:color-mix(in srgb, var(--fc) 12%, transparent); }
+.pred-legend .k-note{ margin-left:auto; }
+.cdl-chart .fut-bg{ fill:var(--fc); opacity:.05; }
+.cdl-chart .cdl .wick{ stroke-width:1; vector-effect:non-scaling-stroke; }
+.cdl-chart .cdl.up .wick{ stroke:var(--up); }
+.cdl-chart .cdl.up .body{ fill:none; stroke:var(--up); stroke-width:1.25; vector-effect:non-scaling-stroke; }
+.cdl-chart .cdl.dn .wick{ stroke:var(--dn); }
+.cdl-chart .cdl.dn .body{ fill:var(--dn); }
+.cdl-chart .line{ --c:var(--ink-2); }
+.cdl-chart .fan{ fill:var(--fc); stroke:none; }
+.cdl-chart .f80{ opacity:.12; } .cdl-chart .f50{ opacity:.2; }
+.cdl-chart .mid{ fill:none; stroke:var(--fc); stroke-width:2.5; stroke-dasharray:0 6; stroke-linecap:round; vector-effect:non-scaling-stroke; }
+.cdl-chart .now{ stroke:var(--ink-3); stroke-width:1.5; stroke-dasharray:3 4; vector-effect:non-scaling-stroke; }
+.cdl-chart .now-l{ fill:var(--ink-3); font-size:12px; font-weight:500; font-family:var(--font); }
+.cdl-chart .fc-l{ fill:var(--ink-2); font-weight:600; }
+.cdl-chart .end-l{ fill:var(--ink); font-size:12.5px; font-weight:600; font-family:var(--font); font-variant-numeric:tabular-nums; paint-order:stroke; stroke:var(--card); stroke-width:4px; stroke-linejoin:round; }
+.cdl-chart .dot{ fill:var(--fc); stroke:var(--card); stroke-width:2; }
+.acc-chip{ display:inline-flex; align-items:center; height:30px; padding:0 12px; border:0; border-radius:15px; background:var(--fill); color:var(--ink-2); font:600 13px/1 var(--font); white-space:nowrap; cursor:pointer; }
+@media (hover:hover){ .acc-chip:hover{ background:var(--hover); color:var(--ink); } }
+.pred-method{ margin-top:10px; color:var(--ink-2); font-size:14px; line-height:1.5; }
+.pred-method b{ color:var(--ink); font-weight:600; }
+.pred-method button.link{ display:inline; font-size:14px; font-weight:600; text-decoration:underline; text-underline-offset:2px; }
+.pred-wait{ display:flex; align-items:center; gap:10px; padding:14px 0 4px; color:var(--ink-3); font-size:14px; }
+.pred-tablewrap{ margin:12px -20px -14px; }
+.pred-acc .pred-tablewrap, .pred-sig .pred-tablewrap{ margin-bottom:0; }
+.pred-table td{ white-space:nowrap; }
+.pred-table td small{ margin-left:8px; font-size:13px; }
+.pred-two{ display:grid; grid-template-columns:minmax(0,1.3fr) minmax(0,1fr); gap:var(--gap); align-items:start; }
+.lean{ display:inline-flex; align-items:center; gap:6px; height:28px; padding:0 12px; border-radius:14px; background:var(--fill); font-size:14px; font-weight:600; white-space:nowrap; }
+.sig{ display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:14px 20px; margin:4px 0 18px; }
+.sig dt{ color:var(--ink-3); font-size:13px; }
+.sig dd{ display:flex; flex-direction:column; gap:2px; margin-top:2px; }
+.sig dd b{ font-size:16px; font-weight:600; }
+.sig dd small{ color:var(--ink-3); font-size:13px; line-height:1.4; }
+.pred-h3{ margin-bottom:8px; font:600 15px/1.3 var(--display); }
+.pred-acc .pred-h3{ margin-top:20px; }
+.pred-steps{ display:flex; flex-direction:column; gap:12px; margin:4px 0 0; padding-left:20px; }
+.pred-steps li::marker{ color:var(--ink-3); font-weight:600; }
+.pred-steps b{ display:block; font-size:15px; font-weight:600; }
+.pred-steps span{ display:block; margin-top:2px; line-height:1.45; }
+.pred-steps small{ display:block; margin-top:3px; color:var(--ink-3); font-size:13px; line-height:1.4; }
+.pred-says{ display:flex; flex-direction:column; gap:8px; margin:0; padding-left:18px; line-height:1.5; }
+.pred-says li::marker{ color:var(--ink-3); }
+.pred-fine{ margin-top:12px; color:var(--ink-3); font-size:13px; line-height:1.5; }
+.pred-verdict{ line-height:1.55; }
+.pred-how{ margin-top:16px; padding-top:6px; border-top:1px solid var(--sep); }
+.pred-how > summary{ display:flex; align-items:center; gap:8px; width:max-content; max-width:100%; min-height:40px; color:var(--ink-2); font-size:15px; font-weight:600; list-style:none; cursor:pointer; }
+.pred-how > summary::-webkit-details-marker{ display:none; }
+.pred-how > summary .ic{ flex:none; transition:transform .2s var(--out); }
+.pred-how[open] > summary .ic{ transform:rotate(90deg); }
+.pred-how p{ margin-top:12px; color:var(--ink-2); font-size:14px; line-height:1.55; }
+.pred-fit{ display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:10px 20px; margin-top:8px; }
+.pred-fit dt{ color:var(--ink-3); font-size:13px; }
+.pred-fit dd{ font-weight:600; }
+@media (max-width:1100px){ .pred-two{ grid-template-columns:minmax(0,1fr); } }
+@media (max-width:620px){ .pred-moves{ grid-template-columns:repeat(3, minmax(0,1fr)); } .sig, .pred-fit{ grid-template-columns:minmax(0,1fr); } .pred-price .coin-v{ font-size:28px; }
+  .pred-legend .k-note{ margin-left:0; } .pred-table td{ font-size:15px; } .pred-table td small{ display:block; margin:1px 0 0; font-size:12px; line-height:1.2; } .pred-bt td.first, .pred-live td.first{ white-space:normal; } }
 /* Loans & investments: a hairline between the loan tabs and the item tabs; an
    item's mark is a tag, where a person's is their initial; the line under an
    item's form that says what the entry will do. */
@@ -1954,6 +2039,7 @@ const PATH = {
 };
 Object.assign(PATH, {
   rates:'<circle cx="9" cy="9" r="5.500"/><path d="M14.900 9.900A5.500 5.500 0 1 1 9.900 14.900"/>',
+  predict:'<path d="M3 17l4-4.500 3.500 3 4.500-5"/><path d="M15 10.500l6-4.500M15 10.500l6 1.500M15 10.500l6 7" stroke-dasharray="1 3"/>',
   info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5.500M12 7.700v.01"/>',
   calc:'<rect x="5" y="3" width="14" height="18" rx="2.500"/><path d="M8.500 7.500h7M8.500 12h.01M12 12h.01M15.500 12h.01M8.500 15.500h.01M12 15.500h.01M15.500 15.500h.01"/>',
   bell:'<path d="M6 16v-5a6 6 0 1 1 12 0v5l1.6 2.2H4.4L6 16zM10 20.6a2.1 2.1 0 0 0 4 0"/>',
@@ -2115,7 +2201,8 @@ const ROUTES = [
   ["overview", "Overview", "overview", "O"], ["accounts", "Accounts", "accounts", "A"],
   ["transactions", "Transactions", "tx", "T"], ["loans", "Loans & investments", "loans", "L"],
   ["budgets", "Budgets", "budgets", "B"], ["reports", "Reports", "reports", "R"],
-  ["rates", "Rates", "rates", "C"], ["settings", "Settings", "settings", "S"]
+  ["rates", "Rates", "rates", "C"], ["predictions", "Predictions", "predict", "P"],
+  ["settings", "Settings", "settings", "S"]
 ];
 const PERIOD_ROUTES = new Set(["overview", "transactions", "reports"]);
 /* Reports is a page of wide charts and tables. A phone does not offer it at all:
@@ -2124,9 +2211,11 @@ const phone = () => matchMedia("(max-width:820px)").matches;
 /* A touch screen with no pointer that hovers: a phone or a tablet. There a
    window opening must not raise the keyboard; it comes when a field is tapped. */
 const touchOnly = () => matchMedia("(hover: none) and (pointer: coarse)").matches;
-const offered = id => !(id === "reports" && phone());
+/* A phone (820px or less) is not offered Reports, nor Predictions, whose chart needs the width;
+   there Bitcoin and Ether sit on Rates instead. A wider screen has both pages. */
+const offered = id => !((id === "reports" || id === "predictions") && phone());
 const ui = { route: "overview", f: { q: "", kind: "all", account: "", category: "" }, sort: { key: "date", dir: -1 },
-             page: 1, per: 50, sel: new Set(), selecting: false, setTab: "appearance", connecting: false, syncErr: "", lastDir: "lent", loanTab: "lent", month: today().slice(0, 7), sheet: null, unfold: "" };
+             page: 1, per: 50, sel: new Set(), selecting: false, setTab: "appearance", connecting: false, syncErr: "", lastDir: "lent", loanTab: "lent", predTab: "bitcoin", predHow: false, month: today().slice(0, 7), sheet: null, unfold: "" };
 
 const monthRows = n => { const ym = today().slice(0, 7), out = [];
   for (let i = n - 1; i >= 0; i--){ const m = addMonths(ym, -i), f = flows(m + "-01", monthEnd(m));
@@ -2696,7 +2785,8 @@ const Rates = (() => {
       .catch(() => Promise.all(COINS.map(([, , sy]) => get(`https://api.coinbase.com/v2/prices/${sy}-${b}/spot`).then(j => [sy, num(j.data.amount)]))).then(list => {
         const out = {}; COINS.forEach(([id, , sy]) => { const p = list.find(x => x[0] === sy); if (!p || !(p[1] > 0)) throw new Error("no price"); out[id] = { price: p[1], usd: null, change: null }; });
         data.crypto = { at: Date.now(), coins: out, src: "Coinbase" }; delete errs.crypto; got = true; }).catch(() => { errs.crypto = true; })));
-    if (force || stale(data.spark, 30 * 6e4)) jobs.push(Promise.all(COINS.map(([id]) => get(`https://api.coingecko.com/api/v3/coins/${id}/market_chart?vs_currency=${v}&days=7`)
+    /* On a phone, Bitcoin and Ether have their cards here, each with its last 7 days. */
+    if (phone() && (force || stale(data.spark, 30 * 6e4))) jobs.push(Promise.all(COINS.map(([id]) => get(`https://api.coingecko.com/api/v3/coins/${id}/market_chart?vs_currency=${v}&days=7`)
       .then(j => [id, (j.prices || []).filter((_, i, a) => i % 4 === 0 || i === a.length - 1)]))).then(list => { data.spark = { at: Date.now(), series: Object.fromEntries(list) }; got = true; }).catch(() => {}));
     /* Kept only when something new arrived: a failed refresh writes nothing. */
     await Promise.all(jobs); busy = false; if (got) write(); paint();
@@ -2742,12 +2832,6 @@ const Rates = (() => {
     const baseBox = `<div class="fx-box"><span class="fx-cur">${esc(b)} · ${esc(curName(b))}</span><span class="affix pre" style="--pw:${sb.length}"><i>${esc(sb)}</i><input class="input" data-fx="base" inputmode="decimal" autocomplete="off" value="${esc(baseVal)}" aria-label="Amount in ${esc(b)}"></span></div>`;
     const swap = `<span class="fx-eq"><button type="button" class="icon-btn" data-act="fx-swap" aria-label="Swap sides" title="Swap sides">${icon("swap", 18)}</button></span>`;
     const conv = `<section class="panel fx-conv" aria-label="Converter"><div class="fx-conv-in">${cv.flip ? baseBox + swap + curBox : curBox + swap + baseBox}</div><p class="fx-rate">${rateLine}</p></section>`;
-    /* Bitcoin and Ether */
-    const coins = `<div class="grid g-2 coins">${COINS.map(([id, name, sy, col]) => { const c = data.crypto && data.crypto.coins[id], sp = data.spark && data.spark.series && data.spark.series[id];
-      return `<article class="panel coin"><header><span class="coin-mark" style="--c:${col}">${sy === "BTC" ? "₿" : "Ξ"}</span><div class="grow"><b>${name}</b><small>${sy}</small></div>${c && c.change != null ? `<span class="chg ${c.change >= 0 ? "pos" : "neg"}">${c.change >= 0 ? "▲" : "▼"} ${Math.abs(c.change).toFixed(2)}%<small>24 h</small></span>` : ""}</header>
-        <div class="coin-v">${c ? money(Math.round(c.price * 100), { round: c.price >= 1000 }) : "—"}</div>${c && c.usd != null && b !== "USD" ? `<div class="coin-s">$${c.usd.toLocaleString("en-US", { maximumFractionDigits: 2 })}</div>` : `<div class="coin-s">&nbsp;</div>`}
-        <div class="coin-spark">${sp && sp.length > 2 ? chartArea(sp.map(([t, p]) => ({ v: Math.round(p * 100), label: fmtDate(iso(new Date(t)), true), short: "" })), { bare: true, tips: true, color: col, name: name, w: 420, h: 64 }) : ""}</div>
-        <small class="coin-f">Last 7 days</small></article>`; }).join("")}</div>`;
     /* the currencies being followed */
     const rows = tracked.map(c => { const p = per(c), u = unitOf(c), h = hist(c), ch = h.length > 1 ? (h[h.length - 1][1] - h[0][1]) / h[0][1] * 100 : null;
       return `<div class="fx-row" data-cur="${c}"><span class="fx-code">${esc(c)}</span><span class="grow"><b class="truncate">${esc(curName(c))}</b><small class="truncate">${p ? `${esc(sb)}1 = ${fmtInv(1 / p)} ${esc(c)}` : "No rate yet"}</small></span>
@@ -2757,9 +2841,15 @@ const Rates = (() => {
     const addable = f ? Object.keys(f).filter(c => c !== b && !tracked.includes(c)).sort((x, y) => curName(x).localeCompare(curName(y))) : [];
     const list = `<section class="panel"><header class="panel-h"><h2>Currencies</h2><div class="aside">${addable.length ? `<select class="input select-sm" data-change="fx-add" aria-label="Follow another currency"><option value="">Add a currency…</option>${addable.map(c => `<option value="${c}">${esc(c + " · " + curName(c))}</option>`).join("")}</select>` : ""}</div></header>
       <div class="fx-list">${rows || `<div class="fx-none">Follow a currency with “Add a currency”.</div>`}</div></section>`;
+    /* Bitcoin and Ether: on a phone they live here; a wider screen gives them Predictions */
+    const coins = !phone() ? "" : `<div class="grid g-2 coins">${COINS.map(([id, name, sy, col]) => { const c = data.crypto && data.crypto.coins[id], sp = data.spark && data.spark.series && data.spark.series[id];
+      return `<article class="panel coin"><header><span class="coin-mark" style="--c:${col}">${sy === "BTC" ? "₿" : "Ξ"}</span><div class="grow"><b>${name}</b><small>${sy}</small></div>${c && c.change != null ? `<span class="chg ${c.change >= 0 ? "pos" : "neg"}">${c.change >= 0 ? "▲" : "▼"} ${Math.abs(c.change).toFixed(2)}%<small>24 h</small></span>` : ""}</header>
+        <div class="coin-v">${c ? money(Math.round(c.price * 100), { round: c.price >= 1000 }) : "—"}</div>${c && c.usd != null && b !== "USD" ? `<div class="coin-s">$${c.usd.toLocaleString("en-US", { maximumFractionDigits: 2 })}</div>` : `<div class="coin-s">&nbsp;</div>`}
+        <div class="coin-spark">${sp && sp.length > 2 ? chartArea(sp.map(([t, p]) => ({ v: Math.round(p * 100), label: fmtDate(iso(new Date(t)), true), short: "" })), { bare: true, tips: true, color: col, name: name, w: 420, h: 64 }) : ""}</div>
+        <small class="coin-f">Last 7 days</small></article>`; }).join("")}</div>`;
     return `<div class="rates stack">${status}${conv}${coins}${list}${src()}</div>`;
   }
-  const src = () => `<p class="fx-src">Currencies: <a href="https://www.exchangerate-api.com" target="_blank" rel="noopener">Rates By Exchange Rate API</a>, once a day. Their last 30 days: the European Central Bank, via <a href="https://frankfurter.dev" target="_blank" rel="noopener">Frankfurter</a>. Crypto: <a href="https://www.coingecko.com" target="_blank" rel="noopener">CoinGecko</a>. Fetched only while this page is open; nothing about you is sent.</p>`;
+  const src = () => `<p class="fx-src">Currencies: <a href="https://www.exchangerate-api.com" target="_blank" rel="noopener">Rates By Exchange Rate API</a>, once a day. Their last 30 days: the European Central Bank, via <a href="https://frankfurter.dev" target="_blank" rel="noopener">Frankfurter</a>. ${phone() ? `Crypto: <a href="https://www.coingecko.com" target="_blank" rel="noopener">CoinGecko</a>.` : `Bitcoin and Ether in the converter: <a href="https://www.coingecko.com" target="_blank" rel="noopener">CoinGecko</a>; their moves and forecasts are on <a href="#/predictions">Predictions</a>.`} Fetched only while this page is open; nothing about you is sent.</p>`;
   /* A new figure arriving while you type in the converter waits until you leave the box. */
   function paint(){
     if (ui.route !== "rates") return; const host = $("#view .rates"); if (!host) return;
@@ -2780,7 +2870,520 @@ const Rates = (() => {
 /* The list of followed currencies; the default list is not stored, so it can change later. */
 const fxSet = list => setSetting("fx", list.join() === FX_DEFAULT.join() ? undefined : list);
 function vRates(){ Rates.open(); return Rates.html(); }
-const VIEWS = { overview: vOverview, transactions: vTransactions, accounts: vAccounts, loans: vLoans, budgets: vBudgets, reports: vReports, rates: vRates, settings: vSettings };
+
+/* ---- the forecast ----
+   Pure arithmetic: no page, no storage. It is written as one function so the
+   same code can run in a background worker (a long sum never holds up the page)
+   or, where workers are not allowed, here.
+   - Swings: GARCH(1,1) with Student-t errors, fitted by maximum likelihood with
+     the long-run variance fixed at the sample's. Calm and stormy spells cluster;
+     that is the part of a coin's behaviour that can be forecast.
+   - The middle path: an equal blend of three standard forecasts: no change, the
+     long-run drift shrunk toward zero (a normal prior, sd 25% a year), and a
+     damped trend. Equal weights, because estimated weights rarely do better.
+   - The ranges: filtered historical simulation. The coin's own past daily moves,
+     standardised, are replayed in runs of 20 days (a block bootstrap, so streaks
+     stay together) at the size of swing GARCH expects each day. Single days made
+     three-month ranges too narrow when tested on held-out years.
+   - The test: fitted once on the earlier years, then run forward through the
+     last two, a forecast a week, each from what was known on its day. */
+function ModelFactory(){
+  const rng = seed => { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; }; };
+  const logistic = x => 1 / (1 + Math.exp(-x));
+  const mean = a => { let s = 0; for (let i = 0; i < a.length; i++) s += a[i]; return s / a.length; };
+  const vari = (a, m = mean(a)) => { let s = 0; for (let i = 0; i < a.length; i++) s += (a[i] - m) * (a[i] - m); return s / (a.length - 1); };
+  function lgamma(x){
+    const c = [0.99999999999980993, 676.5203681218851, -1259.1392167224028, 771.32342877765313, -176.61502916214059, 12.507343278686905, -0.13857109526572012, 9.9843695780195716e-6, 1.5056327351493116e-7];
+    if (x < 0.5) return Math.log(Math.PI / Math.abs(Math.sin(Math.PI * x))) - lgamma(1 - x);
+    x -= 1; let a = c[0]; const t = x + 7.5; for (let i = 1; i < 9; i++) a += c[i] / (x + i);
+    return 0.5 * Math.log(2 * Math.PI) + (x + 0.5) * Math.log(t) - t + Math.log(a);
+  }
+  /* Nelder-Mead: the smallest f near x0. */
+  function nm(f, x0, o = {}){
+    const n = x0.length, step = o.step || 0.6, iters = o.iters || 400, tol = o.tol || 1e-9;
+    let s = [x0.slice()]; for (let i = 0; i < n; i++){ const x = x0.slice(); x[i] += step; s.push(x); }
+    let v = s.map(f);
+    for (let k = 0; k < iters; k++){
+      const ord = v.map((_, i) => i).sort((a, b) => v[a] - v[b]); s = ord.map(i => s[i]); v = ord.map(i => v[i]);
+      if (Math.abs(v[n] - v[0]) <= tol * (Math.abs(v[0]) + 1e-12)) break;
+      const c = new Array(n).fill(0); for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) c[j] += s[i][j] / n;
+      const at = t => c.map((cj, j) => cj + t * (s[n][j] - cj));
+      const xr = at(-1), fr = f(xr);
+      if (fr < v[0]){ const xe = at(-2), fe = f(xe); if (fe < fr){ s[n] = xe; v[n] = fe; } else { s[n] = xr; v[n] = fr; } }
+      else if (fr < v[n - 1]){ s[n] = xr; v[n] = fr; }
+      else { const xc = at(fr < v[n] ? -0.5 : 0.5), fc = f(xc);
+        if (fc < Math.min(fr, v[n])){ s[n] = xc; v[n] = fc; }
+        else for (let i = 1; i <= n; i++){ s[i] = s[i].map((x, j) => s[0][j] + 0.5 * (x - s[0][j])); v[i] = f(s[i]); } }
+    }
+    let b = 0; for (let i = 1; i <= n; i++) if (v[i] < v[b]) b = i;
+    return { x: s[b], f: v[b] };
+  }
+
+  /* GARCH(1,1), Student-t errors, the long-run variance fixed at the sample's. */
+  const gp = (x, v) => { const p = 0.998 * logistic(x[0]), a = p * logistic(x[1]); return { omega: v * (1 - p), alpha: a, beta: p - a, nu: 2.1 + Math.exp(x[2]), v }; };
+  /* s2[t] is the variance expected for e[t]; s2[n] is tomorrow's. */
+  function filter(e, P){ const n = e.length, s2 = new Float64Array(n + 1); s2[0] = P.v;
+    for (let t = 0; t < n; t++) s2[t + 1] = P.omega + P.alpha * e[t] * e[t] + P.beta * s2[t]; return s2; }
+  function nll(e, P){
+    const s2 = filter(e, P), nu = P.nu, k = lgamma((nu + 1) / 2) - lgamma(nu / 2) - 0.5 * Math.log(Math.PI * (nu - 2)), h = (nu + 1) / 2, d = nu - 2;
+    let L = 0; for (let t = 0; t < e.length; t++){ const q = s2[t]; L += k - 0.5 * Math.log(q) - h * Math.log(1 + e[t] * e[t] / (q * d)); }
+    return -L;
+  }
+  function fitGarch(r){
+    const mu = mean(r), e = Float64Array.from(r, x => x - mu), v = vari(e);
+    const res = nm(x => { const f = nll(e, gp(x, v)); return Number.isFinite(f) ? f : 1e15; }, [3, -2.2, 1.4], { iters: 600 });
+    const P = gp(res.x, v); P.mu = mu; P.n = r.length; P.s2 = filter(e, P);
+    /* the coin's own standardised moves, rescaled to mean 0 and variance 1 */
+    const z = Float64Array.from(e, (x, t) => x / Math.sqrt(P.s2[t])), zm = mean(z), zs = Math.sqrt(vari(z, zm));
+    P.z = Float64Array.from(z, x => (x - zm) / zs);
+    return P;
+  }
+
+  /* A damped trend (exponential smoothing with an additive damped trend) on log prices. */
+  const hp = x => { const a = 0.02 + 0.98 * logistic(x[0]); return { a, b: a * logistic(x[1]), phi: 0.8 + 0.18 * logistic(x[2]) }; };
+  function holtRun(y, H, upto){ let l = y[0], tr = 0, sse = 0; const n = upto || y.length;
+    for (let t = 1; t < n; t++){ const f = l + H.phi * tr, err = y[t] - f; sse += err * err; l = f + H.a * err; tr = H.phi * tr + H.b * err; }
+    return { l, tr, sse }; }
+  const fitHolt = y => hp(nm(x => holtRun(y, hp(x)).sse, [2, -3, 1], { iters: 400 }).x);
+
+  /* The long-run drift, shrunk toward zero by how uncertain it is. */
+  const TAU = 0.25 / 365;
+  function shrunkDrift(r){ const m = mean(r), se2 = vari(r, m) / r.length, w = TAU * TAU / (TAU * TAU + se2); return { mu: m * w, raw: m, w }; }
+
+  /* The middle path, as a cumulative log return for each of h days, from what was known at index upto-1. */
+  function middle(r, y, H, h, upto){
+    const n = upto || y.length, d = shrunkDrift(r.slice(0, n - 1)), st = holtRun(y, H, n), m = new Float64Array(h);
+    let ht = st.l - y[n - 1], ph = 1;
+    for (let k = 0; k < h; k++){ ph *= H.phi; ht += ph * st.tr; m[k] = (0 + d.mu * (k + 1) + ht) / 3; }
+    return { m, drift: d };
+  }
+
+  /* N paths of h days. For each day kept: the 10/25/50/75/90% points of the
+     cumulative log return, and the share of paths above where they started. */
+  const QS = [0.1, 0.25, 0.5, 0.75, 0.9], BLOCK = 20;
+  function simulate(P, s2next, m, N, seed, days){
+    const h = m.length, r = rng(seed), z = P.z, nz = z.length, L = Math.min(BLOCK, nz - 1);
+    const cols = days || Array.from({ length: h }, (_, k) => k + 1), at = new Map(cols.map((d, i) => [d, i])), cum = cols.map(() => new Float64Array(N));
+    for (let i = 0; i < N; i++){ let s2 = s2next, R = 0, prev = 0, j = 0;
+      for (let k = 0; k < h; k++){
+        if (k % L === 0) j = (r() * (nz - L)) | 0;
+        const e = Math.sqrt(s2) * z[j++]; R += (m[k] - prev) + e; prev = m[k];
+        const c = at.get(k + 1); if (c !== undefined) cum[c][i] = R;
+        s2 = P.omega + P.alpha * e * e + P.beta * s2; } }
+    return cols.map((d, c) => { const a = cum[c]; let up = 0; for (let i = 0; i < N; i++) if (a[i] > 0) up++; a.sort();
+      return { day: d, q: QS.map(q => a[Math.min(N - 1, Math.floor(q * N))]), up: up / N }; });
+  }
+  const logs = closes => { const y = Float64Array.from(closes, Math.log), r = new Float64Array(y.length - 1); for (let t = 1; t < y.length; t++) r[t - 1] = y[t] - y[t - 1]; return { y, r }; };
+
+  function forecast(closes, h, o = {}){
+    const { y, r } = logs(closes), P = fitGarch(r), H = fitHolt(y), mid = middle(r, y, H, h), s2 = P.s2[P.s2.length - 1];
+    const sim = simulate(P, s2, mid.m, o.paths || 4000, o.seed || 1);
+    return { P, H, mid, sim, vol: { now: Math.sqrt(s2 * 365), longRun: Math.sqrt(P.v * 365), month: Math.sqrt(s2 * 30) } };
+  }
+
+  function backtest(closes, o = {}){
+    const HZ = o.horizons || [7, 30, 90], test = o.test || 730, step = o.step || 7, N = o.paths || 800;
+    const { y, r } = logs(closes), maxH = Math.max(...HZ), n = y.length, train = n - test - maxH; if (train < 365) return null;
+    const P = fitGarch(r.slice(0, train - 1)), H = fitHolt(y.slice(0, train)), s2 = filter(Float64Array.from(r, x => x - P.mu), P);
+    const acc = HZ.map(h => ({ h, n: 0, in80: 0, in50: 0, errMid: 0, errFlat: 0, brier: 0, brier0: 0, dir: 0 }));
+    let seed = 7;
+    for (let t0 = train; t0 + maxH < n; t0 += step){
+      const mid = middle(r, y, H, maxH, t0 + 1), sim = simulate(P, s2[t0], mid.m, N, seed++, HZ);
+      sim.forEach((s, i) => { const R = y[t0 + s.day] - y[t0], a = acc[i], real = Math.exp(R), hit = R > 0 ? 1 : 0;
+        a.n++; if (R >= s.q[0] && R <= s.q[4]) a.in80++; if (R >= s.q[1] && R <= s.q[3]) a.in50++;
+        a.errMid += Math.abs(real - Math.exp(s.q[2])) / real; a.errFlat += Math.abs(real - 1) / real;
+        a.brier += (s.up - hit) ** 2; a.brier0 += 0.25; if ((s.up > .5) === (R > 0)) a.dir++; });
+    }
+    return acc.map(a => ({ h: a.h, n: a.n, cover80: a.in80 / a.n, cover50: a.in50 / a.n, errMid: a.errMid / a.n, errFlat: a.errFlat / a.n, brier: a.brier / a.n, brier0: a.brier0 / a.n, dirOk: a.dir / a.n }));
+  }
+
+  /* The usual chart signals, from daily closes (the last one is now). */
+  function signals(c){
+    const n = c.length, last = c[n - 1], sma = k => n >= k ? mean(c.slice(n - k)) : null;
+    let rsi = null;
+    if (n > 15){ let ag = 0, al = 0; for (let t = 1; t <= 14; t++){ const d = c[t] - c[t - 1]; if (d > 0) ag += d; else al -= d; } ag /= 14; al /= 14;
+      for (let t = 15; t < n; t++){ const d = c[t] - c[t - 1]; ag = (ag * 13 + Math.max(d, 0)) / 14; al = (al * 13 + Math.max(-d, 0)) / 14; }
+      rsi = al === 0 ? 100 : 100 - 100 / (1 + ag / al); }
+    const hi = Math.max(...c.slice(Math.max(0, n - 366)));
+    return { last, s50: sma(50), s200: sma(200), rsi, hi, off: last / hi - 1 };
+  }
+
+  /* Everything the page needs, as plain numbers a worker can send back. */
+  function run(closes, h, seed){
+    const f = forecast(closes, h, { paths: 4000, seed }), bt = backtest(closes), r4 = x => Math.round(x * 1e5) / 1e5;
+    return { n: closes.length, sim: f.sim.map(s => ({ day: s.day, q: s.q.map(r4), up: r4(s.up) })), vol: f.vol,
+      drift: { mu: f.mid.drift.mu, raw: f.mid.drift.raw, w: f.mid.drift.w }, garch: { alpha: f.P.alpha, beta: f.P.beta, nu: f.P.nu }, holt: f.H, bt };
+  }
+  return { rng, fitGarch, fitHolt, shrunkDrift, simulate, forecast, backtest, signals, run, QS, BLOCK };
+}
+const Model = ModelFactory();
+
+/* ---- predictions ----
+   Bitcoin and Ether, a tab each, in US dollars: how far it has moved over an
+   hour to a year; the last 90 days as daily candles, then the next three
+   months as a dotted middle path inside its 50% and 80% ranges; how the
+   forecast is made and how often it has been right; and the usual signals.
+   - The price now and its moves: CoinGecko, every two minutes while the page
+     is open (and the price in your own currency beside it).
+   - Daily candles, about eight years of them: Binance's public market-data
+     service, or Coinbase's when Binance cannot be reached. Both the candles
+     and the forecast come from them, so one is never drawn without the other.
+     Only when neither answers does CoinGecko's last year stand in, as closes.
+   Nothing about you is sent. The figures, the forecasts and the record of how
+   each forecast turned out are kept on this device. */
+const PRED_KEY = "opus.generated.predict";
+const PRED_TABS = [["bitcoin", "Bitcoin", 0], ["ether", "Ether", 1]];
+const PRED_H = 92, PRED_PAST = 90, PRED_KEEP = 3000, PRED_BARS = 200;
+const MOVES = ["1 hour", "24 hours", "7 days", "14 days", "30 days", "1 year"];
+/* The forecasts checked as their day comes: a week, a month, three months. */
+const PRED_CHECK = [[7, "1 week"], [30, "1 month"], [91, "3 months"]];
+const plusMonths = (s, k) => { const [y, m, d] = s.split("-").map(Number), t = new Date(y, m - 1 + k, 1), last = new Date(t.getFullYear(), t.getMonth() + 1, 0).getDate(); return iso(new Date(t.getFullYear(), t.getMonth(), Math.min(d, last))); };
+/* The step of 1, 2 or 5 nearest to raw: a short label ($46k) then always says exactly where its line is. */
+const niceStep = raw => { const m = Math.pow(10, Math.floor(Math.log10(raw))), r = raw / m; return (r < 1.5 ? 1 : r < 3.5 ? 2 : r < 7.5 ? 5 : 10) * m; };
+/* The chart takes the whole width of the page, so it is drawn that wide (see plotW). */
+const predW = () => { const real = document.documentElement.clientWidth, vw = real / zoomNow(), wide = real > 820;
+  const page = Math.min(1160, vw - (wide ? 264 : 0)) - (vw > 1180 ? 80 : wide ? 56 : 32);
+  return Math.round(Math.max(280, Math.min(1080, page - (wide ? 40 : 32)))); };
+/* Dollars: whole dollars from $1,000, cents below it; a short form for axes and ranges. */
+const usd = v => "$" + v.toLocaleString("en-US", v >= 1000 ? { maximumFractionDigits: 0 } : { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const usdS = v => v >= 1e5 ? "$" + Math.round(v / 1e3) + "k" : v >= 1e4 ? "$" + (v / 1e3).toFixed(1).replace(/\.0$/, "") + "k" : "$" + Math.round(v).toLocaleString("en-US");
+const utcDay = t => new Date(t).toISOString().slice(0, 10);
+
+/* The live record: every day's forecast, checked once its day has come.
+   list: [{ d: the close it started from, c: that close, s: { 7: [q10, q25, q50, q75, q90, chance up], … } }] */
+function scoreTrack(list, h){
+  const last = addDays(h.from, h.c.length - 1), at = d => { const i = daysBetween(h.from, d); return i >= 0 && i < h.c.length ? h.c[i] : null; };
+  return PRED_CHECK.map(([k, label]) => { let n = 0, in80 = 0, in50 = 0, dirN = 0, dirOk = 0, next = null;
+    (list || []).forEach(t => { const q = t.s && t.s[k]; if (!q) return; const due = addDays(t.d, k);
+      if (due > last){ if (!next || due < next) next = due; return; }
+      const c1 = at(due); if (!c1 || !t.c) return; const R = Math.log(c1 / t.c); n++;
+      if (R >= q[0] && R <= q[4]) in80++; if (R >= q[1] && R <= q[3]) in50++;
+      if (q[5] !== .5){ dirN++; if ((q[5] > .5) === (R > 0)) dirOk++; } });
+    return { k, label, n, in80, in50, dirN, dirOk, next }; });
+}
+
+/* The forecast runs in a background worker made from the same code, so the page
+   never waits on it. Where a worker cannot start, it runs here, after a pause. */
+const Brain = (() => {
+  let w = null, tried = false, seq = 0; const wait = new Map();
+  function worker(){
+    if (tried) return w; tried = true;
+    try{
+      const src = `const Model = (${ModelFactory.toString()})();\nonmessage = e => { const d = e.data; let out = null, err = ""; try{ out = Model.run(d.closes, d.h, d.seed); }catch(x){ err = String(x && x.message || x); } postMessage({ id: d.id, out, err }); };`;
+      w = new Worker(URL.createObjectURL(new Blob([src], { type: "text/javascript" })));
+      w.onmessage = e => { const p = wait.get(e.data.id); if (!p) return; wait.delete(e.data.id); if (e.data.err) p.no(new Error(e.data.err)); else p.ok(e.data.out); };
+      w.onerror = ev => { if (ev.preventDefault) ev.preventDefault(); const all = [...wait.values()]; wait.clear(); w = null; all.forEach(p => p.here()); };
+    }catch(e){ w = null; }
+    return w;
+  }
+  const run = (closes, h, seed) => new Promise((ok, no) => {
+    const here = () => setTimeout(() => { try{ ok(Model.run(closes, h, seed)); }catch(e){ no(e); } }, 40);
+    const k = worker(); if (!k) return here();
+    const id = ++seq; wait.set(id, { ok, no, here }); k.postMessage({ id, closes, h, seed });
+  });
+  return { run };
+})();
+
+/* The chart: the last 90 days as candles (several days to a candle when a day
+   would be too thin to see), a line where only closes are known; then, in a
+   shaded area past Today, the dotted middle path inside its 50% and 80%
+   ranges, all starting from the price now. Prices on the right, as on a
+   trading screen. */
+function candleChart(o){
+  const W = o.w, Hh = W < 500 ? 260 : 330, L = 8, R = 58, T = 30, B = 28, pw = W - L - R, ph = Hh - T - B;
+  const bars = o.bars, n = bars.length, fut = o.sim ? o.sim.slice(0, o.days) : [], N = n + (fut.length || o.days), P0 = o.P0;
+  const dx = pw / N, x = i => L + (i + .5) * dx, tx = L + n * dx, at = (s, i) => P0 * Math.exp(s.q[i]), f1 = v => v.toFixed(1);
+  const k = Math.max(1, Math.ceil(4 / dx));
+  /* candles of k days, the last one ending today */
+  const groups = [];
+  for (let b = n - 1; b >= 0; b -= k){ const a = Math.max(0, b - k + 1), seg = bars.slice(a, b + 1).filter(r => r.c != null); if (!seg.length) continue;
+    const full = seg.every(r => r.o != null);
+    groups.unshift({ a, b, d0: bars[a].d, d1: bars[b].d, o: full ? seg[0].o : null, c: seg[seg.length - 1].c, h: full ? Math.max(...seg.map(r => r.h)) : null, l: full ? Math.min(...seg.map(r => r.l)) : null, live: b === n - 1 && bars[b].live }); }
+  const candles = groups.length && groups.every(g => g.o != null);
+  const vals = []; groups.forEach(g => vals.push(candles ? g.h : g.c, candles ? g.l : g.c)); fut.forEach(s => vals.push(at(s, 0), at(s, 4))); vals.push(P0);
+  let lo = Math.min(...vals), hi = Math.max(...vals); const pad = (hi - lo) * .06 || hi * .05; lo = Math.max(0, lo - pad); hi += pad;
+  const y = v => T + ph - (v - lo) / (hi - lo) * ph, step = niceStep((hi - lo) / 5);
+  let g = `<rect class="fut-bg" x="${f1(tx)}" y="${T - 6}" width="${f1(W - R - tx)}" height="${f1(ph + 6)}"/>`;
+  for (let v = Math.ceil(lo / step) * step; v <= hi; v += step)
+    g += `<line class="grid" x1="${L}" x2="${W - R}" y1="${f1(y(v))}" y2="${f1(y(v))}"/><text class="axis" x="${W - R + 8}" y="${f1(y(v) + 4)}">${usdS(v)}</text>`;
+  /* the first of each month along the bottom */
+  const dayAt = i => i < n ? bars[i].d : addDays(bars[n - 1].d, i - n + 1);
+  for (let i = 0; i < N; i++){ const d = dayAt(i); if (d.slice(8) !== "01") continue; const xi = x(i); if (xi < L + 16 || xi > W - R - 16) continue;
+    g += `<text class="axis" x="${f1(xi)}" y="${Hh - 8}" text-anchor="middle">${MON[+d.slice(5, 7) - 1]}${d.slice(5, 7) === "01" ? " ’" + d.slice(2, 4) : ""}</text>`; }
+  /* the forecast, from the price now */
+  if (fut.length){
+    const start = `M${f1(tx)} ${f1(y(P0))}`, edge = i => fut.map((s, j) => `L${f1(x(n + j))} ${f1(y(at(s, i)))}`).join(""), back = i => fut.map((s, j) => `L${f1(x(n + j))} ${f1(y(at(s, i)))}`).reverse().join("");
+    g += `<path class="fan f80" d="${start}${edge(4)}${back(0)}Z"/><path class="fan f50" d="${start}${edge(3)}${back(1)}Z"/><path class="mid" d="${start}${edge(2)}"/>`;
+  }
+  g += `<line class="now" x1="${f1(tx)}" x2="${f1(tx)}" y1="${T - 6}" y2="${T + ph}"/><text class="now-l" x="${f1(tx - 6)}" y="${T - 12}" text-anchor="end">Today</text><text class="now-l fc-l" x="${f1(tx + 6)}" y="${T - 12}">Forecast</text>`;
+  /* the past */
+  if (candles) groups.forEach(c => { const up = c.c >= c.o, cx = (x(c.a) + x(c.b)) / 2, bw = Math.max(1.5, (c.b - c.a + 1) * dx * .66), top = y(Math.max(c.o, c.c)), bot = y(Math.min(c.o, c.c));
+    g += `<g class="cdl ${up ? "up" : "dn"}"><line class="wick" x1="${f1(cx)}" x2="${f1(cx)}" y1="${f1(y(c.h))}" y2="${f1(top)}"/><line class="wick" x1="${f1(cx)}" x2="${f1(cx)}" y1="${f1(bot)}" y2="${f1(y(c.l))}"/><rect class="body" x="${f1(cx - bw / 2)}" y="${f1(top)}" width="${f1(bw)}" height="${f1(Math.max(1, bot - top))}"/></g>`; });
+  else g += `<path class="line" d="${groups.map((c, i) => (i ? "L" : "M") + f1((x(c.a) + x(c.b)) / 2) + " " + f1(y(c.c))).join(" ")}"/>`;
+  /* where the ranges and the middle path end, written once, at the right */
+  if (fut.length){ const e = fut[fut.length - 1], tags = [[at(e, 4), -6], [at(e, 2), -7], [at(e, 0), 15]]; let lastY = -99;
+    tags.forEach(([v, off]) => { const ty = y(v) + off; if (Math.abs(ty - lastY) < 15) return; lastY = ty;
+      g += `<text class="end-l" x="${f1(W - R - 4)}" y="${f1(ty)}" text-anchor="end">${esc(usdS(v))}</text>`; }); }
+  /* a column for each candle and each day ahead, for the tooltip */
+  const chg = (a, b) => (b >= a ? "▲ " : "▼ ") + Math.abs((b / a - 1) * 100).toFixed(2) + "%";
+  groups.forEach(c => { const x0 = Math.max(L, x(c.a) - dx / 2), x1 = Math.min(tx, x(c.b) + dx / 2), when = c.a === c.b ? fmtDate(c.d0, true) : fmtDate(c.d0) + " – " + fmtDate(c.d1, true);
+    const lines = candles ? [["Open", usd(c.o)], ["High", usd(c.h)], ["Low", usd(c.l)], [c.live ? "Now" : "Close", usd(c.c)], ["Change", chg(c.o, c.c)]] : [["Close", usd(c.c)]];
+    g += `<g class="col" ${tipAttr(when + (c.live ? " · so far" : ""), lines)}><rect class="hit" x="${f1(x0)}" y="${T}" width="${f1(x1 - x0)}" height="${ph}"/></g>`; });
+  fut.forEach((s, j) => { const x0 = Math.max(tx, x(n + j) - dx / 2), x1 = Math.min(W - R, x(n + j) + dx / 2);
+    g += `<g class="col" ${tipAttr(fmtDate(dayAt(n + j), true) + " · forecast", [["Middle", usd(at(s, 2))], ["50% range", usdS(at(s, 1)) + "\u2009–\u2009" + usdS(at(s, 3))], ["80% range", usdS(at(s, 0)) + "\u2009–\u2009" + usdS(at(s, 4))], ["Higher than now", Math.round(s.up * 100) + "%"]])}><rect class="hit" x="${f1(x0)}" y="${T}" width="${f1(x1 - x0)}" height="${ph}"/></g>`; });
+  g += `<circle class="dot" cx="${f1(tx)}" cy="${f1(y(P0))}" r="4.5"/>`;
+  return { svg: `<svg class="chart cdl-chart" viewBox="0 0 ${W} ${Hh}" role="img" aria-label="${esc(o.label)}">${g}</svg>`, k, candles };
+}
+
+const Predict = (() => {
+  const blank = b => ({ base: b || "", market: null, hist: null, fits: {}, track: {} });
+  let data = blank(), raw, busy = false, errs = {}; const working = new Set();
+  const read = () => { let r = null; try{ r = localStorage.getItem(PRED_KEY); }catch(e){} if (r === raw) return; raw = r;
+    try{ data = Object.assign(blank(), JSON.parse(r || "null") || {}); }catch(e){ data = blank(); }
+    /* the first version kept its history in pesos, under other names */
+    delete data.long; delete data.year; if (!data.track) data.track = {}; if (!data.fits) data.fits = {}; };
+  const write = () => { try{ raw = JSON.stringify(data); localStorage.setItem(PRED_KEY, raw); }catch(e){} };
+  const base = () => String(S.settings.currency || "PHP").toUpperCase();
+  async function get(url){
+    const c = new AbortController(), t = setTimeout(() => c.abort(), 12000);
+    try{ const r = await fetch(url, { signal: c.signal, cache: "no-store" }); if (!r.ok) throw new Error("HTTP " + r.status); return await r.json(); } finally{ clearTimeout(t); }
+  }
+  const stale = (part, ms) => !part || Date.now() - part.at > ms;
+  const r2 = v => v == null ? null : Math.round(v * 100) / 100;
+  /* Daily candles, as { d, o, h, l, c }: the finished days, and today's so far. */
+  async function binance(sy, pages, limit){
+    const rows = [], now = Date.now(); let live = null, end = "";
+    for (let p = 0; p < pages; p++){ const page = await get(`https://data-api.binance.vision/api/v3/klines?symbol=${sy}USDT&interval=1d&limit=${limit}${end}`);
+      if (!Array.isArray(page) || !page.length) break;
+      page.forEach(k => { const r = { d: utcDay(k[0]), o: +k[1], h: +k[2], l: +k[3], c: +k[4] }; if (k[6] < now) rows.push(r); else if (!live || r.d > live.d) live = r; });
+      if (page.length < limit) break; end = "&endTime=" + (page[0][0] - 1); }
+    return { src: "Binance", rows, live };
+  }
+  async function coinbase(sy, pages){
+    const rows = [], now = Date.now(); let live = null;
+    for (let p = 0; p < pages; p++){ const e = now - p * 300 * 864e5, s = e - 300 * 864e5;
+      const page = await get(`https://api.exchange.coinbase.com/products/${sy}-USD/candles?granularity=86400&start=${new Date(s).toISOString()}&end=${new Date(e).toISOString()}`);
+      if (!Array.isArray(page) || !page.length) break;
+      /* Coinbase's order: time, low, high, open, close */
+      page.forEach(k => { const t = k[0] * 1000, r = { d: utcDay(t), o: +k[3], h: +k[2], l: +k[1], c: +k[4] }; if (t + 864e5 <= now) rows.push(r); else if (!live || r.d > live.d) live = r; }); }
+    return { src: "Coinbase", rows, live };
+  }
+  async function gecko(id){
+    const j = await get(`https://api.coingecko.com/api/v3/coins/${id}/market_chart?vs_currency=usd&days=365&interval=daily`), rows = [];
+    /* a price at midnight (UTC) is the close of the day before; the price now is not a close */
+    (j.prices || []).forEach(([t, p]) => { if (t % 864e5 === 0 && p > 0) rows.push({ d: utcDay(t - 864e5), o: null, h: null, l: null, c: p }); });
+    return { src: "CoinGecko", rows, live: null };
+  }
+  /* All of it the first time and once a week; otherwise the last few days, from the same place. */
+  async function history(id, sy, whole, src){
+    const tries = whole ? [() => binance(sy, 3, 1000), () => coinbase(sy, 10), () => gecko(id)]
+      : src === "Coinbase" ? [() => coinbase(sy, 1)] : src === "CoinGecko" ? [() => gecko(id)] : [() => binance(sy, 1, 10)];
+    for (const t of tries){ try{ const got = await t(); if (got.rows.length > (whole ? 300 : 0)) return got; }catch(e){} }
+    return whole ? null : history(id, sy, true);
+  }
+  function ingest(id, got, whole){
+    const old = !whole && data.hist.coins[id], m = new Map();
+    if (old && old.src === got.src){ old.c.forEach((c, i) => m.set(addDays(old.from, i), { c }));
+      (old.bars || []).forEach((b, i) => { if (b) m.set(addDays(old.barFrom, i), { o: b[0], h: b[1], l: b[2], c: b[3] }); }); }
+    got.rows.forEach(r => m.set(r.d, r));
+    const ds = [...m.keys()].sort(); if (!ds.length) return false;
+    const c = [], bars = []; let p = m.get(ds[0]).c;
+    for (let d = ds[0]; d <= ds[ds.length - 1]; d = addDays(d, 1)){ const r = m.get(d); if (r) p = r.c; c.push(r2(p)); bars.push(r && r.o != null ? [r2(r.o), r2(r.h), r2(r.l), r2(r.c)] : null); }
+    const cut = Math.max(0, c.length - PRED_KEEP), bcut = Math.max(0, c.length - PRED_BARS), lv = got.live;
+    data.hist.coins[id] = { src: got.src, from: addDays(ds[0], cut), c: c.slice(cut), barFrom: addDays(ds[0], bcut), bars: bars.slice(bcut),
+      live: lv ? [r2(lv.o), r2(lv.h), r2(lv.l), r2(lv.c)] : null, liveDay: lv ? lv.d : null };
+    return true;
+  }
+  async function refresh(force){
+    read(); const b = base(); if (data.base !== b){ data.base = b; data.market = null; }
+    if (navigator.onLine === false){ errs.offline = true; paint(); return; } delete errs.offline;
+    const needM = force || stale(data.market, 110e3), needH = stale(data.hist, force ? 6e4 : 30 * 6e4);
+    if (busy || !(needM || needH)){ think(); return; }
+    busy = true; paint(); let got = false;
+    if (needM){
+      try{ const ids = COINS.map(c => c[0]).join(","), j = await get(`https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&ids=${ids}&price_change_percentage=1h,24h,7d,14d,30d,1y`), coins = {};
+        COINS.forEach(([id]) => { const x = (Array.isArray(j) ? j : []).find(y => y.id === id); if (!x || !(x.current_price > 0)) throw new Error("no price");
+          coins[id] = { usd: x.current_price, base: b === "USD" ? x.current_price : null, ch: ["1h", "24h", "7d", "14d", "30d", "1y"].map(k => { const c = x["price_change_percentage_" + k + "_in_currency"]; return typeof c === "number" ? c : null; }) }; });
+        if (b !== "USD") try{ const v = b.toLowerCase(), u = await get(`https://api.coingecko.com/api/v3/simple/price?ids=${ids}&vs_currencies=${v}`); COINS.forEach(([id]) => { if (u[id] && u[id][v] > 0) coins[id].base = u[id][v]; }); }catch(e){}
+        data.market = { at: Date.now(), coins }; delete errs.market; got = true;
+      }catch(e){ errs.market = true; }
+      if (got){ write(); got = false; } paint();
+    }
+    if (needH){
+      if (!data.hist) data.hist = { at: 0, full: 0, coins: {} };
+      const full = Date.now() - (data.hist.full || 0) > 7 * 864e5; let ok = 0;
+      for (const [id, , sy] of COINS){ const old = data.hist.coins[id], whole = full || !old || old.c.length < 300;
+        const h = await history(id, sy, whole, old && old.src); if (h && ingest(id, h, whole || !old || old.src !== h.src)) ok++; }
+      if (ok){ data.hist.at = Date.now(); if (full && ok === COINS.length) data.hist.full = Date.now(); delete errs.hist; got = true; } else errs.hist = true;
+    }
+    busy = false; if (got) write(); paint(); think();
+  }
+  const learnFrom = id => { const h = data.hist && data.hist.coins[id]; return h && h.c.length > 60 ? h : null; };
+  /* "v2": the forecast also counts how often it called up or down right. */
+  const keyOf = h => "v2:" + h.src + ":" + addDays(h.from, h.c.length - 1) + ":" + h.c.length;
+  /* Each day's forecast is kept, to be checked when its day comes. */
+  function remember(id, f, h){
+    const list = data.track[id] || (data.track[id] = []); if (!f.sim || list.some(t => t.d === f.last)) return false;
+    const i = daysBetween(h.from, f.last); if (i < 0 || i >= h.c.length) return false;
+    const s = {}; PRED_CHECK.forEach(([k]) => { const x = f.sim[k - 1]; if (x) s[k] = x.q.concat([x.up]); });
+    list.push({ d: f.last, c: h.c[i], s }); list.sort((a, b) => a.d < b.d ? -1 : 1); if (list.length > 500) list.splice(0, list.length - 500);
+    return true;
+  }
+  /* A new forecast once a day, when a new close has come in. */
+  function think(){
+    read(); let kept = false;
+    COINS.forEach(([id]) => { const h = learnFrom(id); if (!h) return; const f = data.fits[id];
+      if (f && remember(id, f, h)) kept = true;
+      if (busy || working.has(id)) return; const key = keyOf(h); if (f && f.key === key) return;
+      const last = addDays(h.from, h.c.length - 1);
+      working.add(id); delete errs["fit-" + id]; paint();
+      Brain.run(h.c, PRED_H, daysBetween("2000-01-01", last))
+        .then(out => { read(); const nf = { key, src: h.src, last, ...out }; data.fits[id] = nf; remember(id, nf, learnFrom(id) || h); write(); })
+        .catch(() => { errs["fit-" + id] = true; })
+        .finally(() => { working.delete(id); paint(); }); });
+    if (kept) write();
+  }
+
+  const pc = x => Math.round(x * 100) + "%";
+  const chg = v => v == null ? `<b class="muted">—</b>` : `<b class="${v >= 0 ? "pos" : "neg"}">${v >= 0 ? "▲" : "▼"} ${Math.abs(v).toFixed(2)}%</b>`;
+  function html(){
+    read(); const b = base();
+    const tab = PRED_TABS.find(t => t[0] === ui.predTab) || PRED_TABS[0], [id, name, sy, col] = COINS[tab[2]];
+    const tabs = `<nav class="seg tabs" aria-label="Coin">${PRED_TABS.map(([k, label]) => `<a href="#/predictions/${k}" ${k === tab[0] ? 'aria-current="page"' : ""}>${label}</a>`).join("")}</nav>`;
+    const m = data.market && data.market.coins[id], h = data.hist && data.hist.coins[id], fit = data.fits[id], tU = utcDay(Date.now());
+    const lastC = h ? h.c[h.c.length - 1] : null, P0 = m && m.usd ? m.usd : h && h.live && h.liveDay === tU ? h.live[3] : lastC;
+    /* where the figures stand, in plain words */
+    const bits = []; if (data.market) bits.push("Prices updated " + ago(data.market.at)); if (fit) bits.push("forecast from the close of " + fmtDate(fit.last, true));
+    const failed = ["market", "hist"].filter(k => errs[k]);
+    const warn = errs.offline ? `<span class="fx-warn">You are offline. These are the last figures fetched, kept here for when there is no connection.</span>`
+      : failed.length && P0 ? `<span class="fx-warn">Could not refresh ${failed.length === 1 && failed[0] === "market" ? "the prices" : failed.length === 1 ? "the price history" : "anything"} just now, so these are the last figures fetched.</span>` : "";
+    const status = `<div class="fx-status"><span>${esc(bits.join(" · "))}</span>${warn}<span class="grow"></span><button type="button" class="btn btn-sm${busy ? " busy" : ""}" data-act="pred-refresh" ${busy ? "disabled" : ""}>${icon("sync", 14)}${busy ? "Updating…" : "Refresh"}</button></div>`;
+    const top = `<div class="pred-top">${tabs}${status}</div>`;
+    if (!P0) return `<div class="pred stack">${top}${busy ? `<section class="panel fx-wait"><span class="spin-dot"></span>Fetching prices…</section>`
+      : `<section class="panel">${empty("predict", "Predictions need a connection the first time", "Once the prices and their history have been fetched, the last figures and forecasts are kept here for when you are offline.", `<button class="btn btn-sm btn-primary" data-act="pred-refresh">Try again</button>`)}</section>`}${src(null)}</div>`;
+
+    /* how far it has moved: CoinGecko's figures, or worked out from the closes */
+    const closeAgo = k => { if (!h) return null; const i = daysBetween(h.from, addDays(tU, -k)); return i >= 0 && i < h.c.length ? h.c[i] : null; };
+    const moves = m && m.ch ? m.ch : [null, ...[1, 7, 14, 30, 365].map(k => { const c = closeAgo(k); return c ? (P0 / c - 1) * 100 : null; })];
+    const inBase = m && m.base && b !== "USD" ? money(Math.round(m.base * 100), { round: m.base >= 1000 }) : "";
+    const head = `<section class="panel coin pred-head"><header><span class="coin-mark" style="--c:${col}">${sy === "BTC" ? "₿" : "Ξ"}</span><div class="grow"><b>${name}</b><small>${sy} · US dollars</small></div></header>
+      <div class="pred-price"><span class="coin-v num">${usd(P0)}</span>${inBase ? `<span class="coin-s num">${inBase}</span>` : ""}</div>
+      <div class="pred-moves" role="list" aria-label="How far it has moved">${MOVES.map((label, i) => `<div role="listitem"><small>${label}</small>${chg(moves[i])}</div>`).join("")}</div></section>`;
+
+    /* the last 90 days, then the next three months */
+    const t = today(), end = plusMonths(t, 3), H = Math.min(PRED_H, daysBetween(t, end));
+    const barAt = d => { if (!h) return null; if (d === tU){ const lv = h.liveDay === tU ? h.live : null, o = lv ? lv[0] : lastC;
+        return o == null ? null : { d, o, h: Math.max(lv ? lv[1] : o, P0), l: Math.min(lv ? lv[2] : o, P0), c: P0, live: true }; }
+      const i = daysBetween(h.barFrom, d), r = i >= 0 && h.bars ? h.bars[i] : null; if (r) return { d, o: r[0], h: r[1], l: r[2], c: r[3] };
+      const j = daysBetween(h.from, d); return j >= 0 && j < h.c.length ? { d, o: null, h: null, l: null, c: h.c[j] } : null; };
+    const bars = []; for (let k = PRED_PAST - 1; k >= 0; k--){ const r = barAt(addDays(tU, -k)); if (r) bars.push(r); }
+    const sim = fit && fit.sim, at = (s, i) => P0 * Math.exp(s.q[i]), sAt = d => sim[Math.min(sim.length, d) - 1];
+    const bt = fit && fit.bt, c80 = bt ? bt.map(x => x.cover80) : null;
+    const accChip = c80 ? `<button type="button" class="acc-chip" data-act="pred-acc" title="How it predicts, and how often it has been right">Tested: 80% range held ${Math.round(Math.min(...c80) * 100)}–${Math.round(Math.max(...c80) * 100)}%</button>` : "";
+    let chartBody = "", cc = null;
+    if (bars.length > 1){
+      const label = `${name} in US dollars: the last ${PRED_PAST} days as candles${sim ? `, then the next 3 months. By ${fmtDate(end, true)} the middle path is at ${usd(at(sAt(H), 2))}, and 8 in 10 outcomes fall between ${usd(at(sAt(H), 0))} and ${usd(at(sAt(H), 4))}` : ""}.`;
+      cc = candleChart({ bars, P0, sim, days: H, w: predW(), label });
+    }
+    const legend = `<div class="pred-legend">${cc && cc.candles ? `<span><i class="k-up"></i>Up</span><span><i class="k-dn"></i>Down</span>` : `<span><i class="k-line"></i>Closes</span>`}<span><i class="k-mid"></i>Middle path</span><span><i class="k-50"></i>50% range</span><span><i class="k-80"></i>80% range</span>${cc && cc.candles ? `<span class="k-note">${cc.k > 1 ? "Each candle is " + cc.k + " days" : "Daily candles"}</span>` : ""}</div>`;
+    const method = `<p class="pred-method"><b>Method:</b> GARCH(1,1) volatility with Student-t errors · 4,000 bootstrapped Monte Carlo paths · a blended middle path. <button type="button" class="link" data-act="pred-acc">How it works, and how often it has been right</button></p>`;
+    if (sim){
+      const rows = [["1 week", 7], ["1 month", daysBetween(t, plusMonths(t, 1))], ["2 months", daysBetween(t, plusMonths(t, 2))], ["3 months", H]].map(([w, d]) => { const s = sAt(d);
+        return `<tr><td class="first">${w}<small class="muted">${fmtDate(addDays(t, d))}</small></td><td class="r num"><b>${usd(at(s, 2))}</b></td><td class="r num hide-m">${usdS(at(s, 1))}\u2009–\u2009${usdS(at(s, 3))}</td><td class="r num">${usdS(at(s, 0))}\u2009–\u2009${usdS(at(s, 4))}</td><td class="r last num hide-m">${pc(s.up)}</td></tr>`; }).join("");
+      chartBody = `${legend}<div class="pred-plot">${cc ? cc.svg : ""}</div>${method}
+        <div class="pred-tablewrap"><table class="table pred-table"><thead><tr><th class="first">In</th><th class="r">Middle</th><th class="r hide-m">50% range</th><th class="r">80% range</th><th class="r last hide-m">Higher than now</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+    } else chartBody = `${legend}<div class="pred-plot">${cc ? cc.svg : ""}</div>
+      <div class="pred-wait">${errs["fit-" + id] ? "The forecast could not be worked out just now." : learnFrom(id) || busy ? `<span class="spin-dot"></span>Working out the next three months…` : "The forecast needs the price history, which could not be fetched yet."}</div>`;
+    const chart = panel("Price and forecast", chartBody, { cls: "pred-chart", aside: accChip });
+
+    /* how it predicts, and how often it has been right */
+    let acc = "";
+    if (fit){
+      const g = fit.garch, half = Math.log(0.5) / Math.log(g.alpha + g.beta);
+      const steps = `<ol class="pred-steps">
+        <li><b>How big the swings will be</b><span>GARCH(1,1) with Student-t errors, fitted by maximum likelihood to ${fit.n.toLocaleString()} daily closes.</span><small>Calm and stormy spells come in runs; this measures how stormy it is now and how fast that fades${Number.isFinite(half) && half > 0 ? ` (half-way back to normal in about ${Math.round(half)} days)` : ""}.</small></li>
+        <li><b>Where the middle sits</b><span>An equal blend of a random walk, the long-run drift shrunk toward zero, and a damped trend (exponential smoothing).</span><small>Each alone has a poor record; blended, they rarely go far wrong.</small></li>
+        <li><b>How wide the ranges are</b><span>Filtered historical simulation: 4,000 Monte Carlo paths that replay ${name}’s own past daily moves in 20-day blocks, scaled to the swings expected each day.</span><small>The bands are where the middle 50% and 80% of those paths fall.</small></li></ol>`;
+      let tested;
+      if (bt){
+        const mid = bt.find(x => x.h === 30) || bt[0], rel = mid.errMid / mid.errFlat;
+        const rangeTxt = c80.every(c => Math.abs(c - .8) <= .08) ? "The 80% range held the price about as often as it says it would."
+          : c80.some(c => c < .72) ? "The ranges were at times too narrow: the price left the 80% range more often than 1 time in 5."
+          : c80.every(c => c > .88) ? "The ranges were cautious: wider than they needed to be." : "The 80% range held the price roughly as often as it says it would.";
+        const midTxt = rel < .97 ? "The middle path was a little more accurate than assuming no change." : rel > 1.03 ? "The middle path was a little less accurate than simply assuming no change, so read it as the centre of the range, not a target." : "The middle path was no more accurate than simply assuming no change, as is usual for something this widely traded, so read it as the centre of the range, not a target.";
+        const cell = f => bt.map((x, i) => `<td class="r num${i === bt.length - 1 ? " last" : ""}">${f(x)}</td>`).join("");
+        tested = `<h3 class="pred-h3">Tested on the last two years</h3><p class="pred-verdict">${rangeTxt} ${midTxt}</p>
+          <div class="pred-tablewrap"><table class="table pred-table pred-bt"><thead><tr><th class="first">Ahead</th>${bt.map((x, i) => `<th class="r${i === bt.length - 1 ? " last" : ""}">${x.h === 7 ? "1 week" : x.h === 30 ? "1 month" : "3 months"}</th>`).join("")}</tr></thead><tbody>
+            <tr><td class="first">80% range held</td>${cell(x => pc(x.cover80))}</tr>
+            <tr><td class="first">50% range held</td>${cell(x => pc(x.cover50))}</tr>
+            <tr><td class="first">Middle path off by</td>${cell(x => (x.errMid * 100).toFixed(1) + "%")}</tr>
+            <tr><td class="first">“No change” off by</td>${cell(x => (x.errFlat * 100).toFixed(1) + "%")}</tr>
+            <tr><td class="first">Up or down called right</td>${cell(x => x.dirOk != null ? pc(x.dirOk) : "—")}</tr></tbody></table></div>
+          <p class="pred-fine">${bt[0].n} forecasts, one a week, each made only from what was known on its day. A range that is right holds the price as often as its name says; a coin flip calls up or down right half the time.</p>`;
+      } else tested = `<h3 class="pred-h3">Tested on past years</h3><p class="pred-verdict">There is not enough history to test it yet: that needs a few years of daily closes, and only ${fit.n} have come in.</p>`;
+      /* the record on this device, as each forecast's day comes */
+      const sc = h ? scoreTrack(data.track[id], h) : [], first = (data.track[id] || [])[0], due = sc.filter(s => s.n);
+      const live = `<h3 class="pred-h3">Live record on this device</h3>${due.length ? `<div class="pred-tablewrap"><table class="table pred-table pred-live"><thead><tr><th class="first">Ahead</th><th class="r">Checked</th><th class="r">In 80% range</th><th class="r hide-m">In 50% range</th><th class="r last">Up or down right</th></tr></thead><tbody>
+          ${sc.map(s => `<tr><td class="first">${s.label}</td><td class="r num">${s.n}</td><td class="r num">${s.n ? s.in80 + " of " + s.n : "—"}</td><td class="r num hide-m">${s.n ? s.in50 + " of " + s.n : "—"}</td><td class="r last num">${s.dirN ? s.dirOk + " of " + s.dirN : "—"}</td></tr>`).join("")}</tbody></table></div>`
+        : `<p class="pred-verdict">${first ? `Tracking began with the close of ${fmtDate(first.d, true)}. Each day’s forecast is kept and checked when its day comes; the first one-week check is on ${fmtDate(addDays(first.d, 7), true)}.` : "Each day’s forecast will be kept here and checked when its day comes."}</p>`}`;
+      acc = `<section class="panel pred-acc" id="pred-acc"><header class="panel-h"><h2>How it predicts, and how often it has been right</h2></header><div class="panel-b">${steps}${tested}${live}
+        <details class="pred-how" ${ui.predHow ? "open" : ""}><summary>${icon("chevron", 14)}The fitted numbers, and the limits</summary>
+          <dl class="pred-fit">
+            <div><dt>Persistence (α + β)</dt><dd class="num">${(g.alpha + g.beta).toFixed(3)}</dd></div>
+            <div><dt>Shock weight (α)</dt><dd class="num">${g.alpha.toFixed(3)}</dd></div>
+            <div><dt>Tail thickness (ν)</dt><dd class="num">${g.nu.toFixed(1)}</dd></div>
+            <div><dt>Swings now · usual</dt><dd class="num">${pc(fit.vol.now)} · ${pc(fit.vol.longRun)} a year</dd></div>
+            <div><dt>Drift used</dt><dd class="num">${(fit.drift.mu * 36500).toFixed(1)}% a year (from ${(fit.drift.raw * 36500).toFixed(0)}%)</dd></div>
+            <div><dt>Trend damping (φ)</dt><dd class="num">${fit.holt.phi.toFixed(2)}</dd></div>
+          </dl>
+          <p>A shock unlike anything in the past is not in it, and no forecast of something this widely traded has reliably beaten “no change” for long. The ranges are the useful part.</p>
+        </details></div></section>`;
+    }
+
+    /* signals, in dollars */
+    const closes = h ? h.c.filter((_, i) => addDays(h.from, i) < tU).concat([P0]) : null, sg = closes && closes.length > 200 ? Model.signals(closes) : null;
+    let sig = "";
+    if (sg && sg.s200 != null){
+      const trend = P0 > sg.s50 && sg.s50 > sg.s200 ? "up" : P0 < sg.s50 && sg.s50 < sg.s200 ? "down" : "mixed";
+      const hot = sg.rsi > 70, cold = sg.rsi < 30, mood = cold ? "Oversold" : hot ? "Overbought" : sg.rsi < 45 ? "Weak" : sg.rsi > 55 ? "Firm" : "Neutral";
+      const lean = trend === "down" ? [cold ? "Down, and stretched" : "Leaning down", "neg", "▼"] : trend === "up" ? [hot ? "Up, and stretched" : "Leaning up", "pos", "▲"] : ["No clear lean", "muted", "◆"];
+      const vol = fit && fit.vol, ratio = vol ? vol.now / vol.longRun : 1, swing = ratio > 1.15 ? "Stormier than usual" : ratio < 0.85 ? "Calmer than usual" : "About usual";
+      const says = [];
+      says.push(trend === "down" ? `The trend is down. A close back above the 50-day average, ${usd(sg.s50)}, would be the first sign of a turn.${cold ? " The fall has been steep enough that a bounce would not be unusual, though bounces in a downtrend often fade." : ""}`
+        : trend === "up" ? `The trend is up. A close below the 50-day average, ${usd(sg.s50)}, would be the first sign it is fading.${hot ? " It has risen fast enough that a pullback would not be unusual." : ""}`
+        : `The averages disagree, so there is no clear trend to follow.`);
+      if (sim){ const s = sAt(H);
+        says.push(`Plan around the range, not the line: by ${fmtDate(end)}, 8 in 10 outcomes end between ${usd(at(s, 0))} and ${usd(at(s, 4))}.`);
+        says.push(`The chance of being higher by then is ${pc(s.up)}${Math.abs(s.up - .5) < .06 ? ", close to a coin flip" : ""}.`); }
+      if (vol && ratio > 1.15) says.push(`Swings are wider than usual, so the ranges are too. Stormy spells tend to calm, and the forecast expects that.`);
+      else if (vol && ratio < 0.85) says.push(`Swings are calmer than usual. Calm spells tend not to last, which is part of why the range widens.`);
+      sig = `<section class="panel pred-sig"><header class="panel-h"><h2>Signals</h2><div class="aside"><span class="lean ${lean[1]}">${lean[2]} ${lean[0]}</span></div></header><div class="panel-b">
+        <dl class="sig">
+          <div><dt>Trend</dt><dd><b>${trend === "up" ? "Up" : trend === "down" ? "Down" : "Mixed"}</b><small>50-day average ${usd(sg.s50)}, 200-day ${usd(sg.s200)}</small></dd></div>
+          <div><dt>Momentum</dt><dd><b>${mood} · RSI ${Math.round(sg.rsi)}</b><small>Over 14 days. Below 30 is oversold, above 70 overbought.</small></dd></div>
+          ${vol ? `<div><dt>Swings</dt><dd><b>${swing}</b><small>${pc(vol.now)} a year now, ${pc(vol.longRun)} usually. A typical month moves about ±${pc(vol.month)}.</small></dd></div>` : ""}
+          <div><dt>From the top</dt><dd><b>${sg.off > -0.005 ? "At its 1-year high" : pc(-sg.off) + " below its 1-year high"}</b><small>${usd(sg.hi)}</small></dd></div>
+        </dl>
+        <h3 class="pred-h3">What this suggests</h3><ul class="pred-says">${says.map(x => `<li>${x}</li>`).join("")}</ul>
+        <p class="pred-fine">Mechanical readings of past prices, not financial advice.</p></div></section>`;
+    }
+    const two = acc || sig ? `<div class="pred-two">${acc}${sig}</div>` : "";
+    return `<div class="pred stack">${top}<div class="pred-body stack">${head}${chart}${two}${src(h)}</div></div>`;
+  }
+  const src = h => `<p class="fx-src">Price now and its moves: <a href="https://www.coingecko.com" target="_blank" rel="noopener">CoinGecko</a>, every two minutes while this page is open. ${!h ? "" : h.src === "CoinGecko" ? `Neither Binance nor Coinbase could be reached, so the chart shows CoinGecko’s last ${h.c.length} daily closes and the forecast learns from those. ` : `Candles and the forecast’s ${h.c.length.toLocaleString()} daily closes: ${h.src === "Binance" ? `<a href="https://data.binance.vision" target="_blank" rel="noopener">Binance’s public market data</a> (USDT)` : `<a href="https://exchange.coinbase.com" target="_blank" rel="noopener">Coinbase</a>`}. `}Nothing about you is sent.</p>`;
+  /* Repainted whole; the button that had focus keeps it. */
+  function paint(){
+    if (ui.route !== "predictions") return; const host = $("#view .pred"); if (!host) return;
+    const a = document.activeElement, act = a && host.contains(a) && a.dataset ? a.dataset.act : null;
+    host.outerHTML = html();
+    if (act){ const n = $(`#view .pred [data-act="${act}"]`); if (n && !n.disabled) n.focus({ preventScroll: true }); }
+  }
+  document.addEventListener("toggle", ev => { if (ev.target.matches && ev.target.matches("details.pred-how")) ui.predHow = ev.target.open; }, true);
+  setInterval(() => { if (ui.route === "predictions" && document.visibilityState === "visible") refresh(false); }, 60e3);
+  return { html, refresh, paint, open(){ setTimeout(() => refresh(false), 0); } };
+})();
+function vPredictions(){ Predict.open(); return Predict.html(); }
+const VIEWS = { overview: vOverview, transactions: vTransactions, accounts: vAccounts, loans: vLoans, budgets: vBudgets, reports: vReports, rates: vRates, predictions: vPredictions, settings: vSettings };
 
 /* The blue pill glides from the page you left to the page you opened. */
 let navRoute = null, glideT = 0;
@@ -3411,7 +4014,7 @@ function openHistory(anchor){
   const first = $("#histpop .hi"); if (first) first.focus({ preventScroll: true });
 }
 const KEYS = [["New entry", "N"], ["Search", "/"], ["Command palette", "Ctrl K"], ["Undo", "Ctrl Z"], ["Redo", "Ctrl Shift Z"], ["History of changes", "H"],
-  ["Go to Overview", "G O"], ["Go to Accounts", "G A"], ["Go to Transactions", "G T"], ["Go to Loans", "G L"], ["Go to Budgets", "G B"], ["Go to Reports", "G R"], ["Go to Rates", "G C"], ["Go to Settings", "G S"],
+  ["Go to Overview", "G O"], ["Go to Accounts", "G A"], ["Go to Transactions", "G T"], ["Go to Loans", "G L"], ["Go to Budgets", "G B"], ["Go to Reports", "G R"], ["Go to Rates", "G C"], ["Go to Predictions", "G P"], ["Go to Settings", "G S"],
   ["Earlier or later period", "[ ]"], ["Previous or next page of entries", "Shift ← →"],
   ["Open the focused entry", "Enter"], ["Pick the focused entry", "X"], ["Delete the focused entry", "Delete"], ["Move between entries", "↑ ↓"],
   ["Hide or show amounts", "."], ["See every hidden figure, while held", "Alt"], ["A wider circle around the pointer, while held", "Shift"],
@@ -3422,7 +4025,7 @@ function openKeys(){ openDialog(`<form data-form="keys">${head("Keyboard")}<div 
 const eyeBtn = (cls = "") => `<button type="button" class="eye ${cls}" data-act="toggle-privacy" aria-pressed="${!!S.settings.privacy}" aria-label="${S.settings.privacy ? "Show amounts" : "Hide amounts"}" title="${S.settings.privacy ? "Show amounts" : "Hide amounts"}">${icon(S.settings.privacy ? "eyeoff" : "eye", 19)}</button>`;
 
 function render(){
-  if (!offered(ui.route)){ ui.route = "overview"; history.replaceState(null, "", "#/overview"); }
+  if (!offered(ui.route)){ const to = ui.route === "predictions" ? "rates" : "overview"; ui.route = to; history.replaceState(null, "", "#/" + to); }
   const route = VIEWS[ui.route] ? ui.route : "overview", meta = ROUTES.find(r => r[0] === route);
   document.title = meta[1] + " · Spend Tracker";
   $("#title").textContent = meta[1];
@@ -3828,7 +4431,8 @@ function itemLive(f){
 const sideBtn = (pop, ic, label, value) => `<div class="field full adv-at"><button type="button" class="btn adv-btn" data-act="side-open" data-pop="${pop}" aria-haspopup="dialog">${icon(ic, 16)}<span>${label}</span><span class="adv-v">${esc(value)}</span>${icon("chevron", 14)}</button></div>`;
 const sidePanel = (pop, title, sub, body) => `<div class="pop calc-pop adv-pop" id="${pop}" popover role="dialog" aria-labelledby="${pop}-t"><b id="${pop}-t">${title}</b><p class="calc-sub">${sub}</p>${body}<p class="calc-out" role="status"></p><div class="calc-f"><button type="button" class="btn btn-primary btn-sm" data-act="side-done">Done</button></div></div>`;
 function openSide(el, p, paint, o = {}){
-  const d = el.closest("dialog"), W = d.getBoundingClientRect().width, C = 360, G = 20, side = !phone() && innerWidth >= W + C + G + 48;
+  /* The sheet is centred in the room you can see, which a classic scrollbar (Windows) is not part of. */
+  const d = el.closest("dialog"), vw = document.documentElement.clientWidth, W = d.getBoundingClientRect().width, C = 360, G = 20, side = !phone() && vw >= W + C + G + 48;
   p.classList.toggle("side", side);
   /* Closing is the opening in reverse, in two beats: the panel folds back on
      its edge first, and the sheet glides home a moment later. */
@@ -3840,7 +4444,7 @@ function openSide(el, p, paint, o = {}){
   clearTimeout(d._home); d.style.transition = "";
   if (!openPop(p, el, paint, side ? { side: true } : { at: o.at || el, align: "start", w: C, h: o.h || 380 })) return false;
   /* Its height from layout, not from the screen: while it turns, its tilt makes it look taller than it is. */
-  if (side){ const z = zoomNow(), x0 = (innerWidth - (W + G + C)) / 2, ph = p.offsetHeight * z;
+  if (side){ const z = zoomNow(), x0 = (vw - (W + G + C)) / 2, ph = p.offsetHeight * z;
     Object.assign(p.style, { left: (x0 + W + G) / z + "px", right: "auto", top: Math.max(8, (innerHeight - ph) / 2) / z + "px", bottom: "auto", translate: "none", transformOrigin: "0 50%" });
     d.style.translate = (-(G + C) / 2 / z).toFixed(1) + "px 0";
     if (!reduceMotion() && !document.hidden) p.animate([{ transform: "perspective(1100px) rotateY(-78deg)", opacity: 0 }, { transform: "perspective(1100px) rotateY(0deg)", opacity: 1 }], { duration: 460, delay: 40, easing: "cubic-bezier(.23,1,.32,1)", fill: "backwards" }); }
@@ -4810,6 +5414,10 @@ const ACT = {
   "palette": openPalette, "pal-run": el => palRun(+el.dataset.key), "undo": undo, "close": closeDialog,
   "redo": () => redo(), "history": el => openHistory(el), "dues": el => openDues(el),
   "fx-refresh": () => Rates.refresh(true),
+  "pred-refresh": () => Predict.refresh(true),
+  "pred-acc": () => { const el = $("#view #pred-acc"); if (!el) return; const bar = $(".top"), off = (bar ? bar.getBoundingClientRect().height : 0) + 12;
+    window.scrollTo({ top: Math.max(0, el.getBoundingClientRect().top + window.scrollY - off), behavior: reduceMotion() ? "auto" : "smooth" });
+    const h = el.querySelector("h2"); if (h){ h.tabIndex = -1; h.focus({ preventScroll: true }); } },
   "fx-swap": () => { if (!ui.fx) return; const a = document.activeElement; if (a && a.closest && a.closest(".fx-conv")) a.blur();
     ui.fx.flip = !ui.fx.flip; Rates.paint();
     const b = $('#view [data-act="fx-swap"]'); if (b){ b.focus({ preventScroll: true }); nudge(b, [{ transform: "rotate(-180deg)" }, { transform: "none" }], 280); } },
@@ -5220,15 +5828,16 @@ document.addEventListener("scroll", () => { tip.hidden = true; }, true);
 
 /* Which way a page arrives: down the list, from below; a Settings section,
    from the side it sits on. The first page does not move. */
-let lastRoute = null, lastTab = null, lastLoan = null, enterT = 0;
+let lastRoute = null, lastTab = null, lastLoan = null, lastPred = null, enterT = 0;
 function enterView(){
-  const prevR = lastRoute, prevT = lastTab, prevL = lastLoan; lastRoute = ui.route; lastTab = ui.setTab; lastLoan = ui.loanTab;
+  const prevR = lastRoute, prevT = lastTab, prevL = lastLoan, prevP = lastPred; lastRoute = ui.route; lastTab = ui.setTab; lastLoan = ui.loanTab; lastPred = ui.predTab;
   if (prevR === null || reduceMotion() || document.hidden) return;
   const at = r => ROUTES.findIndex(x => x[0] === r), tabAt = k => SET_TABS.findIndex(x => x[0] === k), v = $("#view");
   let dx = 0, dy = 0, targets;
   if (ui.swipeDir){ dx = ui.swipeDir * 36; ui.swipeDir = 0; targets = [v]; v.style.transition = ""; v.style.transform = ""; v.style.opacity = ""; }
   else if (prevR !== ui.route){ dy = at(ui.route) > at(prevR) ? 14 : -14; targets = [v]; }
   else if (ui.route === "loans" && prevL !== ui.loanTab){ dx = LOAN_TABS.indexOf(ui.loanTab) > LOAN_TABS.indexOf(prevL) ? 18 : -18; targets = $$("#view .loan-body"); }
+  else if (ui.route === "predictions" && prevP !== ui.predTab){ const pi = k => PRED_TABS.findIndex(t => t[0] === k); dx = pi(ui.predTab) > pi(prevP) ? 18 : -18; targets = $$("#view .pred-body"); }
   else if (ui.route === "settings" && prevT !== ui.setTab){ dx = tabAt(ui.setTab) > tabAt(prevT) ? 18 : -18; targets = $$("#view .settings > :not(.tabs)"); }
   else return;
   v.style.setProperty("--ex", dx + "px"); v.style.setProperty("--ey", dy + "px");
@@ -5270,7 +5879,7 @@ function applyTxQuery(q, exact){
   ui.page = Math.max(1, parseInt(q.get("page"), 10) || 1);
   const box = $("#q"); if (box && box.value !== ui.f.q) box.value = ui.f.q;
 }
-const pageHash = () => "#/" + ui.route + (ui.route === "settings" ? "/" + ui.setTab : ui.route === "loans" ? "/" + ui.loanTab : "") + (ui.route === "transactions" ? txQuery() : "");
+const pageHash = () => "#/" + ui.route + (ui.route === "settings" ? "/" + ui.setTab : ui.route === "loans" ? "/" + ui.loanTab : ui.route === "predictions" ? "/" + ui.predTab : "") + (ui.route === "transactions" ? txQuery() : "");
 const txSig = () => JSON.stringify([ui.f, ui.sort, ui.page, S.settings.period, perPage()]);
 function modalURL(){
   let h = pageHash();
@@ -5341,6 +5950,7 @@ function placeLabel(){
   const r = ROUTES.find(x => x[0] === ui.route) || ROUTES[0]; let label = r[1];
   if (ui.route === "settings") label += " · " + ((SET_TABS.find(t => t[0] === ui.setTab) || [])[1] || "");
   if (ui.route === "loans") label += " · " + ui.loanTab[0].toUpperCase() + ui.loanTab.slice(1);
+  if (ui.route === "predictions") label += " · " + (PRED_TABS.find(t => t[0] === ui.predTab) || PRED_TABS[0])[1];
   if (ui.route === "transactions"){ const bits = [ui.f.kind !== "all" ? { expense: "Expenses", income: "Income", other: "Transfers & loans" }[ui.f.kind] : "",
       ui.f.account && accOf(ui.f.account) ? accOf(ui.f.account).name : "", ui.f.category && catOf(ui.f.category) ? catOf(ui.f.category).name : "", ui.f.q ? "“" + ui.f.q + "”" : ""].filter(Boolean);
     if (bits.length) label += " · " + bits.join(", "); }
@@ -5350,10 +5960,11 @@ function rememberPlace(){ const h = pageHash(); ui.recent.places = [{ h, ...plac
 function route(){
   /* Passing back over a step on the way forward again: the page stays as it is. */
   if (Hist.bounce) return;
-  const h = parseHash(), key = () => [ui.route, ui.setTab, ui.loanTab].join("|"), was = routed ? key() : "", st = history.state || {};
+  const h = parseHash(), key = () => [ui.route, ui.setTab, ui.loanTab, ui.predTab].join("|"), was = routed ? key() : "", st = history.state || {};
   ui.route = VIEWS[h.r] ? h.r : "overview";
   if (ui.route !== "rates") ui.fx = null;
   if (ui.route === "settings") ui.setTab = SET_TABS.some(t => t[0] === h.sub) ? h.sub : "appearance";
+  if (ui.route === "predictions" && PRED_TABS.some(t => t[0] === h.sub)) ui.predTab = h.sub;
   if (ui.route === "loans" && LOAN_TABS.includes(h.sub)){ if (ui.loanTab !== h.sub) ui.loanPage = 1; ui.loanTab = h.sub; }
   if (ui.route === "transactions") applyTxQuery(h.q, typeof st.tx === "string");
   const same = routed && was === key(), y = typeof st.y === "number" ? st.y : ui.restoreY != null ? ui.restoreY : 0;
@@ -5395,8 +6006,8 @@ window.addEventListener("hashchange", route);
 document.addEventListener("keydown", ev => { const r = ev.target.classList && ev.target.classList.contains("cx-row") ? ev.target : null;
   if (r && (ev.key === "Enter" || ev.key === " ")){ ev.preventDefault(); ACT["row-open"](r); } });
 /* Coming back online fetches fresh rates; going offline says the figures are the last ones kept. */
-addEventListener("online", () => { if (ui.route === "rates") Rates.refresh(false); });
-addEventListener("offline", () => { if (ui.route === "rates") Rates.refresh(false); });
+addEventListener("online", () => { if (ui.route === "rates") Rates.refresh(false); if (ui.route === "predictions") Predict.refresh(false); });
+addEventListener("offline", () => { if (ui.route === "rates") Rates.refresh(false); if (ui.route === "predictions") Predict.refresh(false); });
 matchMedia("(prefers-color-scheme: light)").addEventListener("change", () => { if (S.settings.theme === "system"){ applyTheme(); render(); } });
 /* Moving in from the earlier version of this app. Its records sit on this
    device under its own keys. The first time this version opens here, with
@@ -5484,14 +6095,14 @@ setInterval(() => { if (document.visibilityState === "visible") syncNow({ quiet:
 setInterval(paintSyncLine, 60 * 1000);
 paintSyncLine(); scheduleSync(800);
 /* For synctest.js: read the books back from storage, as a reload would. */
-Object.defineProperty(window, "__opus", { value: Object.freeze({ merge: mergeBooks, reload(){ S = load(); sync = readSync(); primeSigs(); bump(); past.length = 0; future.length = 0; log.length = 0; loadJournal(); applyTheme(); render(); paintSyncLine(); } }) });
+Object.defineProperty(window, "__opus", { value: Object.freeze({ merge: mergeBooks, model: Model, reload(){ S = load(); sync = readSync(); primeSigs(); bump(); past.length = 0; future.length = 0; log.length = 0; loadJournal(); applyTheme(); render(); paintSyncLine(); } }) });
 })();
 </script>
 <script>
 /* The build, stamped. The earlier build's Settings › About › "Check for a
    newer version" reads this line from the server and reloads when it differs,
    which is how a phone still on that build is brought onto this one. */
-var APP_BUILD = "opus-20261208-2230";
+var APP_BUILD = "opus-20261220-0231";
 /* Offline: the service worker keeps a copy of this page, so it opens with no
    signal, and fetches any newer copy in the background for next time. A
    worker cannot register from file://, which is how this file is opened on a
