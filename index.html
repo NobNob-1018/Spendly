@@ -1303,8 +1303,8 @@ form[data-form="loan"]:not(:has([name="dir"][value="borrowed"]:checked)) .dir-bo
    shape as well as colour (teal and red, checked for colour-blind readers in
    both themes). The forecast has its own colour, indigo, never the accent, so
    no accent can make it read as a candle. Text wears text inks. (dataviz) */
-.pred{ --up:#0E9384; --dn:#D92D20; --fc:#5856D6; }
-:root[data-theme="dark"] .pred{ --up:#26B5A2; --dn:#FF6158; --fc:#8582F0; }
+.pred{ --up:#0E9384; --dn:#D92D20; --fc:#5856D6; --mp:#B54708; }
+:root[data-theme="dark"] .pred{ --up:#26B5A2; --dn:#FF6158; --fc:#8582F0; --mp:#DB8420; }
 .spin-dot{ display:inline-block; flex:none; width:14px; height:14px; border-radius:50%; border:2px solid var(--sep); border-top-color:var(--ink-3); animation:spin .9s linear infinite; }
 .pred-top{ display:flex; flex-wrap:wrap; align-items:center; gap:12px 16px; }
 .pred-top .fx-status{ flex:1 1 320px; min-width:0; }
@@ -1322,7 +1322,8 @@ form[data-form="loan"]:not(:has([name="dir"][value="borrowed"]:checked)) .dir-bo
 .pred-legend .k-up{ width:8px; height:13px; border:1.5px solid var(--up); border-radius:2px; }
 .pred-legend .k-dn{ width:8px; height:13px; border-radius:2px; background:var(--dn); }
 .pred-legend .k-line{ width:16px; height:2px; border-radius:1px; background:var(--ink-2); }
-.pred-legend .k-mid{ width:18px; height:3px; background:radial-gradient(circle, var(--fc) 1.4px, transparent 1.6px) 0 50% / 6px 3px repeat-x; }
+.pred-legend .k-mp{ width:18px; height:3px; border-radius:2px; background:var(--mp); }
+.pred-legend .k-20{ width:12px; height:12px; border-radius:3px; background:color-mix(in srgb, var(--fc) 65%, transparent); }
 .pred-legend .k-50{ width:12px; height:12px; border-radius:3px; background:color-mix(in srgb, var(--fc) 30%, transparent); }
 .pred-legend .k-80{ width:12px; height:12px; border-radius:3px; background:color-mix(in srgb, var(--fc) 12%, transparent); }
 .pred-legend .k-note{ margin-left:auto; }
@@ -1334,13 +1335,21 @@ form[data-form="loan"]:not(:has([name="dir"][value="borrowed"]:checked)) .dir-bo
 .cdl-chart .cdl.dn .body{ fill:var(--dn); }
 .cdl-chart .line{ --c:var(--ink-2); }
 .cdl-chart .fan{ fill:var(--fc); stroke:none; }
-.cdl-chart .f80{ opacity:.12; } .cdl-chart .f50{ opacity:.2; }
-.cdl-chart .mid{ fill:none; stroke:var(--fc); stroke-width:2.5; stroke-dasharray:0 6; stroke-linecap:round; vector-effect:non-scaling-stroke; }
+.cdl-chart .f80{ opacity:.12; } .cdl-chart .f50{ opacity:.2; } .cdl-chart .f20{ opacity:.5; }
+/* The most probable path: amber, the far side of the wheel from the indigo bands, on a
+   casing of the card's colour (about 6:1 against the card, where the bare line is 2:1 on
+   the darkest band). Amber and the falling red never meet: one is only right of Today,
+   the other only left of it, and one is a line, the other filled bodies. (dataviz) */
+.cdl-chart .mp-case{ fill:none; stroke:var(--card); stroke-width:7; stroke-linejoin:round; stroke-linecap:round; opacity:.85; vector-effect:non-scaling-stroke; }
+.cdl-chart .mpath{ fill:none; stroke:var(--mp); stroke-width:3; stroke-linejoin:round; stroke-linecap:round; vector-effect:non-scaling-stroke; }
 .cdl-chart .now{ stroke:var(--ink-3); stroke-width:1.5; stroke-dasharray:3 4; vector-effect:non-scaling-stroke; }
 .cdl-chart .now-l{ fill:var(--ink-3); font-size:12px; font-weight:500; font-family:var(--font); }
 .cdl-chart .fc-l{ fill:var(--ink-2); font-weight:600; }
 .cdl-chart .end-l{ fill:var(--ink); font-size:12.5px; font-weight:600; font-family:var(--font); font-variant-numeric:tabular-nums; paint-order:stroke; stroke:var(--card); stroke-width:4px; stroke-linejoin:round; }
-.cdl-chart .dot{ fill:var(--fc); stroke:var(--card); stroke-width:2; }
+.cdl-chart .dot{ fill:var(--mp); stroke:var(--card); stroke-width:2; }
+/* the column's figures stay in the text colour; the swatch in its heading ties it to the line (dataviz) */
+.pred-table .pred-mp-h .k-mp{ display:inline-block; width:14px; height:3px; border-radius:2px; background:var(--mp); vertical-align:middle; margin-right:7px; }
+.pred-an td.first{ white-space:nowrap; }
 .acc-chip{ display:inline-flex; align-items:center; height:30px; padding:0 12px; border:0; border-radius:15px; background:var(--fill); color:var(--ink-2); font:600 13px/1 var(--font); white-space:nowrap; cursor:pointer; }
 @media (hover:hover){ .acc-chip:hover{ background:var(--hover); color:var(--ink); } }
 .pred-method{ margin-top:10px; color:var(--ink-2); font-size:14px; line-height:1.5; }
@@ -1348,10 +1357,10 @@ form[data-form="loan"]:not(:has([name="dir"][value="borrowed"]:checked)) .dir-bo
 .pred-method button.link{ display:inline; font-size:14px; font-weight:600; text-decoration:underline; text-underline-offset:2px; }
 .pred-wait{ display:flex; align-items:center; gap:10px; padding:14px 0 4px; color:var(--ink-3); font-size:14px; }
 .pred-tablewrap{ margin:12px -20px -14px; }
-.pred-acc .pred-tablewrap, .pred-sig .pred-tablewrap{ margin-bottom:0; }
+.pred-sig .pred-tablewrap{ margin-bottom:0; }
+.pred-table .pred-core{ color:var(--ink); font-weight:600; }
 .pred-table td{ white-space:nowrap; }
 .pred-table td small{ margin-left:8px; font-size:13px; }
-.pred-two{ display:grid; grid-template-columns:minmax(0,1.3fr) minmax(0,1fr); gap:var(--gap); align-items:start; }
 .lean{ display:inline-flex; align-items:center; gap:6px; height:28px; padding:0 12px; border-radius:14px; background:var(--fill); font-size:14px; font-weight:600; white-space:nowrap; }
 .sig{ display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:14px 20px; margin:4px 0 18px; }
 .sig dt{ color:var(--ink-3); font-size:13px; }
@@ -1359,7 +1368,13 @@ form[data-form="loan"]:not(:has([name="dir"][value="borrowed"]:checked)) .dir-bo
 .sig dd b{ font-size:16px; font-weight:600; }
 .sig dd small{ color:var(--ink-3); font-size:13px; line-height:1.4; }
 .pred-h3{ margin-bottom:8px; font:600 15px/1.3 var(--display); }
-.pred-acc .pred-h3{ margin-top:20px; }
+/* How it works: a window over the page. Its tables run edge to edge, their text in line with the rest. */
+.how-dlg .dlg-b{ display:block; padding-top:4px; }
+.how-dlg .pred-h3{ margin-top:22px; }
+.how-dlg .pred-tablewrap{ margin:12px -28px 0; }
+.how-dlg .table .first{ padding-left:28px; } .how-dlg .table .last{ padding-right:28px; }
+.how-dlg .table th:first-child, .how-dlg .table td:first-child{ background-size:calc(100% - 28px) 1px; }
+.pred-sig .sig{ grid-template-columns:repeat(4, minmax(0,1fr)); }
 .pred-steps{ display:flex; flex-direction:column; gap:12px; margin:4px 0 0; padding-left:20px; }
 .pred-steps li::marker{ color:var(--ink-3); font-weight:600; }
 .pred-steps b{ display:block; font-size:15px; font-weight:600; }
@@ -1378,7 +1393,12 @@ form[data-form="loan"]:not(:has([name="dir"][value="borrowed"]:checked)) .dir-bo
 .pred-fit{ display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:10px 20px; margin-top:8px; }
 .pred-fit dt{ color:var(--ink-3); font-size:13px; }
 .pred-fit dd{ font-weight:600; }
-@media (max-width:1100px){ .pred-two{ grid-template-columns:minmax(0,1fr); } }
+@media (max-width:1100px){ .pred-sig .sig{ grid-template-columns:repeat(2, minmax(0,1fr)); }
+  /* the date goes under its row's name, so five columns fit a tablet */
+  .pred-table td small{ display:block; margin:1px 0 0; font-size:12px; line-height:1.2; } }
+/* On a tablet the chance of being higher leaves the table; it is still in the chart's hover and the Signals. */
+@media (max-width:1000px){ .pred-chart .pred-table .hide-t{ display:none; } .pred-chart .pred-table tr > :nth-last-child(2){ padding-right:20px; }
+  .pred-table .pred-mp-h .k-mp{ display:block; margin:0 0 6px auto; } }
 @media (max-width:620px){ .pred-moves{ grid-template-columns:repeat(3, minmax(0,1fr)); } .sig, .pred-fit{ grid-template-columns:minmax(0,1fr); } .pred-price .coin-v{ font-size:28px; }
   .pred-legend .k-note{ margin-left:0; } .pred-table td{ font-size:15px; } .pred-table td small{ display:block; margin:1px 0 0; font-size:12px; line-height:1.2; } .pred-bt td.first, .pred-live td.first{ white-space:normal; } }
 /* Loans & investments: a hairline between the loan tabs and the item tabs; an
@@ -2959,8 +2979,10 @@ function ModelFactory(){
   }
 
   /* N paths of h days. For each day kept: the 10/25/50/75/90% points of the
-     cumulative log return, and the share of paths above where they started. */
-  const QS = [0.1, 0.25, 0.5, 0.75, 0.9], BLOCK = 20;
+     cumulative log return (q); the 40% and 60% points (c), between which the
+     likeliest fifth of outcomes falls, where the paths bunch most; and the share
+     of paths above where they started. */
+  const QS = [0.1, 0.25, 0.5, 0.75, 0.9], CORE = [0.4, 0.6], BLOCK = 20;
   function simulate(P, s2next, m, N, seed, days){
     const h = m.length, r = rng(seed), z = P.z, nz = z.length, L = Math.min(BLOCK, nz - 1);
     const cols = days || Array.from({ length: h }, (_, k) => k + 1), at = new Map(cols.map((d, i) => [d, i])), cum = cols.map(() => new Float64Array(N));
@@ -2971,12 +2993,52 @@ function ModelFactory(){
         const c = at.get(k + 1); if (c !== undefined) cum[c][i] = R;
         s2 = P.omega + P.alpha * e * e + P.beta * s2; } }
     return cols.map((d, c) => { const a = cum[c]; let up = 0; for (let i = 0; i < N; i++) if (a[i] > 0) up++; a.sort();
-      return { day: d, q: QS.map(q => a[Math.min(N - 1, Math.floor(q * N))]), up: up / N }; });
+      const p = q => a[Math.min(N - 1, Math.floor(q * N))];
+      return { day: d, q: QS.map(p), c: CORE.map(p), up: up / N }; });
   }
   const logs = closes => { const y = Float64Array.from(closes, Math.log), r = new Float64Array(y.length - 1); for (let t = 1; t < y.length; t++) r[t - 1] = y[t] - y[t - 1]; return { y, r }; };
 
+  /* The most probable path. Of every day in the long history, the AK most like
+     today: how far the price had moved over a week, a month, three and six
+     months, each against the swings of its time; how far below its 1-year high
+     it stood; how stormy it was against its usual. What each of them did next,
+     scaled to today's swings and weighted by how close a match it was, averaged
+     day by day. Everything about a day is known on that day, so a test from any
+     past day uses only what came before it. */
+  const AK = 20, ASEP = 15, AF = 6;
+  function analogPrep(y){
+    const n = y.length, r = new Float64Array(n); for (let t = 1; t < n; t++) r[t] = y[t] - y[t - 1];
+    const S = new Float64Array(n + 1), Q = new Float64Array(n + 1);
+    for (let t = 0; t < n; t++){ S[t + 1] = S[t] + r[t]; Q[t + 1] = Q[t] + r[t] * r[t]; }
+    const sd = (a, b) => { const k = b - a + 1, m = (S[b + 1] - S[a]) / k; return Math.sqrt(Math.max(1e-12, (Q[b + 1] - Q[a] - k * m * m) / (k - 1))); };
+    const s90 = new Float64Array(n), f = new Array(n).fill(null), FS = [], FQ = [];
+    for (let i = 0; i < AF; i++){ FS.push(new Float64Array(n + 1)); FQ.push(new Float64Array(n + 1)); }
+    for (let t = 0; t < n; t++){
+      if (t >= 365){ const s = sd(t - 89, t), s365 = sd(t - 364, t); let hi = -Infinity; for (let i = t - 364; i <= t; i++) if (y[i] > hi) hi = y[i];
+        s90[t] = s; f[t] = [(y[t] - y[t - 7]) / (s * Math.sqrt(7)), (y[t] - y[t - 30]) / (s * Math.sqrt(30)), (y[t] - y[t - 90]) / (s * Math.sqrt(90)),
+          (y[t] - y[t - 180]) / (s * Math.sqrt(180)), (y[t] - hi) / (s * Math.sqrt(365)), Math.log(s / s365)]; }
+      for (let i = 0; i < AF; i++){ const v = f[t] ? f[t][i] : 0; FS[i][t + 1] = FS[i][t] + v; FQ[i][t + 1] = FQ[i][t] + v * v; } }
+    return { y, n, s90, f, FS, FQ };
+  }
+  /* The path from day T, h days long, and the past days it came from. */
+  function analogAt(A, T, h){
+    const { y, f, s90, FS, FQ } = A; if (!f[T] || T - h - 365 < 300) return null;
+    const cnt = T - 365 + 1, sc = [];
+    for (let i = 0; i < AF; i++){ const m = (FS[i][T + 1] - FS[i][365]) / cnt; sc.push(Math.sqrt(Math.max(1e-12, (FQ[i][T + 1] - FQ[i][365]) / cnt - m * m))); }
+    const c = []; for (let t = 365; t + h <= T; t++){ let d = 0; for (let i = 0; i < AF; i++){ const z = (f[t][i] - f[T][i]) / sc[i]; d += z * z; } c.push([Math.sqrt(d), t]); }
+    c.sort((a, b) => a[0] - b[0]); const pick = [];
+    for (const x of c){ if (pick.every(p => Math.abs(p[1] - x[1]) >= ASEP)) pick.push(x); if (pick.length === AK) break; }
+    const bw = pick[Math.floor(pick.length / 2)][0] || 1, w = pick.map(p => Math.exp(-0.5 * (p[0] / bw) ** 2)), W = w.reduce((a, b) => a + b, 0);
+    const m = new Float64Array(h);
+    for (let k = 0; k < h; k++){ let v = 0; pick.forEach((p, i) => { v += w[i] * (y[p[1] + k + 1] - y[p[1]]) * s90[T] / s90[p[1]]; }); m[k] = v / W; }
+    /* a week's average around each day, narrowing at the ends: the day-to-day wiggle of an average of 20 is noise, not a forecast */
+    const sm = new Float64Array(h); for (let k = 0; k < h; k++){ const hw = Math.min(3, k, h - 1 - k); let v = 0; for (let i = k - hw; i <= k + hw; i++) v += m[i]; sm[k] = v / (2 * hw + 1); }
+    return { m: sm, pick: pick.map((p, i) => ({ t: p[1], d: p[0], w: w[i] / W })) };
+  }
+
   function forecast(closes, h, o = {}){
-    const { y, r } = logs(closes), P = fitGarch(r), H = fitHolt(y), mid = middle(r, y, H, h), s2 = P.s2[P.s2.length - 1];
+    const { y, r } = logs(closes), P = fitGarch(r), H = fitHolt(y), s2 = P.s2[P.s2.length - 1];
+    const an = o.A ? analogAt(o.A, o.A.n - 1, h) : null, mid = an ? { m: an.m, drift: shrunkDrift(r), an } : middle(r, y, H, h);
     const sim = simulate(P, s2, mid.m, o.paths || 4000, o.seed || 1);
     return { P, H, mid, sim, vol: { now: Math.sqrt(s2 * 365), longRun: Math.sqrt(P.v * 365), month: Math.sqrt(s2 * 30) } };
   }
@@ -2984,17 +3046,17 @@ function ModelFactory(){
   function backtest(closes, o = {}){
     const HZ = o.horizons || [7, 30, 90], test = o.test || 730, step = o.step || 7, N = o.paths || 800;
     const { y, r } = logs(closes), maxH = Math.max(...HZ), n = y.length, train = n - test - maxH; if (train < 365) return null;
-    const P = fitGarch(r.slice(0, train - 1)), H = fitHolt(y.slice(0, train)), s2 = filter(Float64Array.from(r, x => x - P.mu), P);
-    const acc = HZ.map(h => ({ h, n: 0, in80: 0, in50: 0, errMid: 0, errFlat: 0, brier: 0, brier0: 0, dir: 0 }));
+    const P = fitGarch(r.slice(0, train - 1)), H = fitHolt(y.slice(0, train)), s2 = filter(Float64Array.from(r, x => x - P.mu), P), A = o.A, off = A ? A.n - n : 0;
+    const acc = HZ.map(h => ({ h, n: 0, in80: 0, in50: 0, in20: 0, errMid: 0, errFlat: 0, brier: 0, brier0: 0, dir: 0 }));
     let seed = 7;
     for (let t0 = train; t0 + maxH < n; t0 += step){
-      const mid = middle(r, y, H, maxH, t0 + 1), sim = simulate(P, s2[t0], mid.m, N, seed++, HZ);
+      const an = A ? analogAt(A, t0 + off, maxH) : null, mid = an || middle(r, y, H, maxH, t0 + 1), sim = simulate(P, s2[t0], mid.m, N, seed++, HZ);
       sim.forEach((s, i) => { const R = y[t0 + s.day] - y[t0], a = acc[i], real = Math.exp(R), hit = R > 0 ? 1 : 0;
-        a.n++; if (R >= s.q[0] && R <= s.q[4]) a.in80++; if (R >= s.q[1] && R <= s.q[3]) a.in50++;
-        a.errMid += Math.abs(real - Math.exp(s.q[2])) / real; a.errFlat += Math.abs(real - 1) / real;
+        a.n++; if (R >= s.q[0] && R <= s.q[4]) a.in80++; if (R >= s.q[1] && R <= s.q[3]) a.in50++; if (R >= s.c[0] && R <= s.c[1]) a.in20++;
+        a.errMid += Math.abs(real - Math.exp(mid.m[s.day - 1])) / real; a.errFlat += Math.abs(real - 1) / real;
         a.brier += (s.up - hit) ** 2; a.brier0 += 0.25; if ((s.up > .5) === (R > 0)) a.dir++; });
     }
-    return acc.map(a => ({ h: a.h, n: a.n, cover80: a.in80 / a.n, cover50: a.in50 / a.n, errMid: a.errMid / a.n, errFlat: a.errFlat / a.n, brier: a.brier / a.n, brier0: a.brier0 / a.n, dirOk: a.dir / a.n }));
+    return acc.map(a => ({ h: a.h, n: a.n, cover80: a.in80 / a.n, cover50: a.in50 / a.n, cover20: a.in20 / a.n, errMid: a.errMid / a.n, errFlat: a.errFlat / a.n, brier: a.brier / a.n, brier0: a.brier0 / a.n, dirOk: a.dir / a.n }));
   }
 
   /* The usual chart signals, from daily closes (the last one is now). */
@@ -3009,12 +3071,18 @@ function ModelFactory(){
   }
 
   /* Everything the page needs, as plain numbers a worker can send back. */
-  function run(closes, h, seed){
-    const f = forecast(closes, h, { paths: 4000, seed }), bt = backtest(closes), r4 = x => Math.round(x * 1e5) / 1e5;
-    return { n: closes.length, sim: f.sim.map(s => ({ day: s.day, q: s.q.map(r4), up: r4(s.up) })), vol: f.vol,
-      drift: { mu: f.mid.drift.mu, raw: f.mid.drift.raw, w: f.mid.drift.w }, garch: { alpha: f.P.alpha, beta: f.P.beta, nu: f.P.nu }, holt: f.H, bt };
+  /* early: the closes from before the first of closes, from an older source. The
+     swings and the ranges learn from closes alone, the recent years; the most
+     probable path searches all of it. */
+  function run(closes, h, seed, early){
+    const long = early && early.length ? early.concat(closes) : closes, off = long.length - closes.length, r4 = x => Math.round(x * 1e5) / 1e5;
+    const A = long.length >= 365 + h + 400 ? analogPrep(Float64Array.from(long, Math.log)) : null;
+    const f = forecast(closes, h, { paths: 4000, seed, A }), bt = backtest(closes, { A }), an = f.mid.an;
+    return { n: closes.length, early: off, sim: f.sim.map(s => ({ day: s.day, q: s.q.map(r4), c: s.c.map(r4), up: r4(s.up) })), mp: Array.from(f.mid.m, r4), vol: f.vol,
+      drift: { mu: f.mid.drift.mu, raw: f.mid.drift.raw, w: f.mid.drift.w }, garch: { alpha: f.P.alpha, beta: f.P.beta, nu: f.P.nu }, holt: f.H, bt,
+      an: an ? { k: an.pick.length, days: long.length, rose: an.pick.filter(p => A.y[p.t + h] > A.y[p.t]).length, top: an.pick.slice(0, 5).map(p => ({ i: p.t - off, w: r4(p.w), r30: r4(A.y[p.t + 30] - A.y[p.t]), r91: r4(A.y[p.t + 91] - A.y[p.t]) })) } : null };
   }
-  return { rng, fitGarch, fitHolt, shrunkDrift, simulate, forecast, backtest, signals, run, QS, BLOCK };
+  return { rng, fitGarch, fitHolt, shrunkDrift, simulate, forecast, backtest, signals, run, analogPrep, analogAt, QS, CORE, BLOCK, AK };
 }
 const Model = ModelFactory();
 
@@ -3069,26 +3137,26 @@ const Brain = (() => {
   function worker(){
     if (tried) return w; tried = true;
     try{
-      const src = `const Model = (${ModelFactory.toString()})();\nonmessage = e => { const d = e.data; let out = null, err = ""; try{ out = Model.run(d.closes, d.h, d.seed); }catch(x){ err = String(x && x.message || x); } postMessage({ id: d.id, out, err }); };`;
+      const src = `const Model = (${ModelFactory.toString()})();\nonmessage = e => { const d = e.data; let out = null, err = ""; try{ out = Model.run(d.closes, d.h, d.seed, d.early); }catch(x){ err = String(x && x.message || x); } postMessage({ id: d.id, out, err }); };`;
       w = new Worker(URL.createObjectURL(new Blob([src], { type: "text/javascript" })));
       w.onmessage = e => { const p = wait.get(e.data.id); if (!p) return; wait.delete(e.data.id); if (e.data.err) p.no(new Error(e.data.err)); else p.ok(e.data.out); };
       w.onerror = ev => { if (ev.preventDefault) ev.preventDefault(); const all = [...wait.values()]; wait.clear(); w = null; all.forEach(p => p.here()); };
     }catch(e){ w = null; }
     return w;
   }
-  const run = (closes, h, seed) => new Promise((ok, no) => {
-    const here = () => setTimeout(() => { try{ ok(Model.run(closes, h, seed)); }catch(e){ no(e); } }, 40);
+  const run = (closes, h, seed, early) => new Promise((ok, no) => {
+    const here = () => setTimeout(() => { try{ ok(Model.run(closes, h, seed, early)); }catch(e){ no(e); } }, 40);
     const k = worker(); if (!k) return here();
-    const id = ++seq; wait.set(id, { ok, no, here }); k.postMessage({ id, closes, h, seed });
+    const id = ++seq; wait.set(id, { ok, no, here }); k.postMessage({ id, closes, h, seed, early });
   });
   return { run };
 })();
 
 /* The chart: the last 90 days as candles (several days to a candle when a day
    would be too thin to see), a line where only closes are known; then, in a
-   shaded area past Today, the dotted middle path inside its 50% and 80%
-   ranges, all starting from the price now. Prices on the right, as on a
-   trading screen. */
+   shaded area past Today, the most probable path in its own colour, inside
+   three bands that bend with it, all starting from the price now. Prices on
+   the right, as on a trading screen. */
 function candleChart(o){
   const W = o.w, Hh = W < 500 ? 260 : 330, L = 8, R = 58, T = 30, B = 28, pw = W - L - R, ph = Hh - T - B;
   const bars = o.bars, n = bars.length, fut = o.sim ? o.sim.slice(0, o.days) : [], N = n + (fut.length || o.days), P0 = o.P0;
@@ -3101,6 +3169,8 @@ function candleChart(o){
     groups.unshift({ a, b, d0: bars[a].d, d1: bars[b].d, o: full ? seg[0].o : null, c: seg[seg.length - 1].c, h: full ? Math.max(...seg.map(r => r.h)) : null, l: full ? Math.min(...seg.map(r => r.l)) : null, live: b === n - 1 && bars[b].live }); }
   const candles = groups.length && groups.every(g => g.o != null);
   const vals = []; groups.forEach(g => vals.push(candles ? g.h : g.c, candles ? g.l : g.c)); fut.forEach(s => vals.push(at(s, 0), at(s, 4))); vals.push(P0);
+  /* the most probable path; a forecast kept before it existed uses the middle of the paths */
+  const mpAt = j => o.mp && o.mp[j] != null ? P0 * Math.exp(o.mp[j]) : at(fut[j], 2); fut.forEach((s, j) => vals.push(mpAt(j)));
   let lo = Math.min(...vals), hi = Math.max(...vals); const pad = (hi - lo) * .06 || hi * .05; lo = Math.max(0, lo - pad); hi += pad;
   const y = v => T + ph - (v - lo) / (hi - lo) * ph, step = niceStep((hi - lo) / 5);
   let g = `<rect class="fut-bg" x="${f1(tx)}" y="${T - 6}" width="${f1(W - R - tx)}" height="${f1(ph + 6)}"/>`;
@@ -3112,16 +3182,22 @@ function candleChart(o){
     g += `<text class="axis" x="${f1(xi)}" y="${Hh - 8}" text-anchor="middle">${MON[+d.slice(5, 7) - 1]}${d.slice(5, 7) === "01" ? " ’" + d.slice(2, 4) : ""}</text>`; }
   /* the forecast, from the price now */
   if (fut.length){
-    const start = `M${f1(tx)} ${f1(y(P0))}`, edge = i => fut.map((s, j) => `L${f1(x(n + j))} ${f1(y(at(s, i)))}`).join(""), back = i => fut.map((s, j) => `L${f1(x(n + j))} ${f1(y(at(s, i)))}`).reverse().join("");
-    g += `<path class="fan f80" d="${start}${edge(4)}${back(0)}Z"/><path class="fan f50" d="${start}${edge(3)}${back(1)}Z"/><path class="mid" d="${start}${edge(2)}"/>`;
+    /* three bands, each darker than the one around it: 8 in 10 outcomes, 5 in 10, and the likeliest 2 in 10 */
+    const start = `M${f1(tx)} ${f1(y(P0))}`, path = (v, rev) => { const p = fut.map((s, j) => `L${f1(x(n + j))} ${f1(y(v(s, j)))}`); return (rev ? p.reverse() : p).join(""); };
+    const band = (cls, hi, lo) => `<path class="fan ${cls}" d="${start}${path(hi)}${path(lo, 1)}Z"/>`;
+    g += band("f80", s => at(s, 4), s => at(s, 0)) + band("f50", s => at(s, 3), s => at(s, 1));
+    if (fut.every(s => s.c)) g += band("f20", s => P0 * Math.exp(s.c[1]), s => P0 * Math.exp(s.c[0]));
+    /* the most probable path, in its own colour, on a casing of the card's so it reads on every band */
+    const mp = `${start}${path((s, j) => mpAt(j))}`;
+    g += `<path class="mp-case" d="${mp}"/><path class="mpath" d="${mp}"/>`;
   }
   g += `<line class="now" x1="${f1(tx)}" x2="${f1(tx)}" y1="${T - 6}" y2="${T + ph}"/><text class="now-l" x="${f1(tx - 6)}" y="${T - 12}" text-anchor="end">Today</text><text class="now-l fc-l" x="${f1(tx + 6)}" y="${T - 12}">Forecast</text>`;
   /* the past */
   if (candles) groups.forEach(c => { const up = c.c >= c.o, cx = (x(c.a) + x(c.b)) / 2, bw = Math.max(1.5, (c.b - c.a + 1) * dx * .66), top = y(Math.max(c.o, c.c)), bot = y(Math.min(c.o, c.c));
     g += `<g class="cdl ${up ? "up" : "dn"}"><line class="wick" x1="${f1(cx)}" x2="${f1(cx)}" y1="${f1(y(c.h))}" y2="${f1(top)}"/><line class="wick" x1="${f1(cx)}" x2="${f1(cx)}" y1="${f1(bot)}" y2="${f1(y(c.l))}"/><rect class="body" x="${f1(cx - bw / 2)}" y="${f1(top)}" width="${f1(bw)}" height="${f1(Math.max(1, bot - top))}"/></g>`; });
   else g += `<path class="line" d="${groups.map((c, i) => (i ? "L" : "M") + f1((x(c.a) + x(c.b)) / 2) + " " + f1(y(c.c))).join(" ")}"/>`;
-  /* where the ranges and the middle path end, written once, at the right */
-  if (fut.length){ const e = fut[fut.length - 1], tags = [[at(e, 4), -6], [at(e, 2), -7], [at(e, 0), 15]]; let lastY = -99;
+  /* where the ranges and the most probable path end, written once, at the right */
+  if (fut.length){ const e = fut[fut.length - 1], tags = [[at(e, 4), -6], [mpAt(fut.length - 1), -7], [at(e, 0), 15]]; let lastY = -99;
     tags.forEach(([v, off]) => { const ty = y(v) + off; if (Math.abs(ty - lastY) < 15) return; lastY = ty;
       g += `<text class="end-l" x="${f1(W - R - 4)}" y="${f1(ty)}" text-anchor="end">${esc(usdS(v))}</text>`; }); }
   /* a column for each candle and each day ahead, for the tooltip */
@@ -3130,18 +3206,18 @@ function candleChart(o){
     const lines = candles ? [["Open", usd(c.o)], ["High", usd(c.h)], ["Low", usd(c.l)], [c.live ? "Now" : "Close", usd(c.c)], ["Change", chg(c.o, c.c)]] : [["Close", usd(c.c)]];
     g += `<g class="col" ${tipAttr(when + (c.live ? " · so far" : ""), lines)}><rect class="hit" x="${f1(x0)}" y="${T}" width="${f1(x1 - x0)}" height="${ph}"/></g>`; });
   fut.forEach((s, j) => { const x0 = Math.max(tx, x(n + j) - dx / 2), x1 = Math.min(W - R, x(n + j) + dx / 2);
-    g += `<g class="col" ${tipAttr(fmtDate(dayAt(n + j), true) + " · forecast", [["Middle", usd(at(s, 2))], ["50% range", usdS(at(s, 1)) + "\u2009–\u2009" + usdS(at(s, 3))], ["80% range", usdS(at(s, 0)) + "\u2009–\u2009" + usdS(at(s, 4))], ["Higher than now", Math.round(s.up * 100) + "%"]])}><rect class="hit" x="${f1(x0)}" y="${T}" width="${f1(x1 - x0)}" height="${ph}"/></g>`; });
+    g += `<g class="col" ${tipAttr(fmtDate(dayAt(n + j), true) + " · forecast", [["Most probable", usd(mpAt(j))], ...(s.c ? [["Most likely", usdS(P0 * Math.exp(s.c[0])) + "\u2009–\u2009" + usdS(P0 * Math.exp(s.c[1]))]] : []), ["50% range", usdS(at(s, 1)) + "\u2009–\u2009" + usdS(at(s, 3))], ["80% range", usdS(at(s, 0)) + "\u2009–\u2009" + usdS(at(s, 4))], ["Higher than now", Math.round(s.up * 100) + "%"]])}><rect class="hit" x="${f1(x0)}" y="${T}" width="${f1(x1 - x0)}" height="${ph}"/></g>`; });
   g += `<circle class="dot" cx="${f1(tx)}" cy="${f1(y(P0))}" r="4.5"/>`;
   return { svg: `<svg class="chart cdl-chart" viewBox="0 0 ${W} ${Hh}" role="img" aria-label="${esc(o.label)}">${g}</svg>`, k, candles };
 }
 
 const Predict = (() => {
-  const blank = b => ({ base: b || "", market: null, hist: null, fits: {}, track: {} });
+  const blank = b => ({ base: b || "", market: null, hist: null, fits: {}, track: {}, deep: {} });
   let data = blank(), raw, busy = false, errs = {}; const working = new Set();
   const read = () => { let r = null; try{ r = localStorage.getItem(PRED_KEY); }catch(e){} if (r === raw) return; raw = r;
     try{ data = Object.assign(blank(), JSON.parse(r || "null") || {}); }catch(e){ data = blank(); }
     /* the first version kept its history in pesos, under other names */
-    delete data.long; delete data.year; if (!data.track) data.track = {}; if (!data.fits) data.fits = {}; };
+    delete data.long; delete data.year; if (!data.track) data.track = {}; if (!data.fits) data.fits = {}; if (!data.deep) data.deep = {}; };
   const write = () => { try{ raw = JSON.stringify(data); localStorage.setItem(PRED_KEY, raw); }catch(e){} };
   const base = () => String(S.settings.currency || "PHP").toUpperCase();
   async function get(url){
@@ -3181,6 +3257,37 @@ const Predict = (() => {
     for (const t of tries){ try{ const got = await t(); if (got.rows.length > (whole ? 300 : 0)) return got; }catch(e){} }
     return whole ? null : history(id, sy, true);
   }
+  /* The years before the exchange history: Bitstamp has Bitcoin from September
+     2011, Coinbase has Ether from May 2016. Fetched once, up to a few days past
+     where the exchange history starts, and kept; old closes do not change. */
+  const DEEP = { bitcoin: [["Bitstamp", "btcusd", "2011-09-01"], ["Coinbase", "BTC", "2015-07-20"]], ethereum: [["Coinbase", "ETH", "2016-05-18"], ["Bitstamp", "ethusd", "2017-08-17"]] };
+  async function bitstampFrom(pair, from, until){
+    const out = []; let start = Date.parse(from + "T00:00:00Z") / 1000;
+    for (let p = 0; p < 8; p++){ const j = await get(`https://www.bitstamp.net/api/v2/ohlc/${pair}/?step=86400&limit=1000&start=${start}`), o = (j && j.data && j.data.ohlc) || [];
+      if (!o.length) break; o.forEach(k => out.push({ d: utcDay(+k.timestamp * 1000), c: +k.close }));
+      if (o.length < 1000 || out[out.length - 1].d >= until) break; start = +o[o.length - 1].timestamp + 86400; }
+    return out;
+  }
+  async function coinbaseFrom(sy, from, until){
+    const out = [], u = Date.parse(until + "T00:00:00Z"); let s = Date.parse(from + "T00:00:00Z");
+    for (let p = 0; p < 16 && s <= u; p++){ const e = s + 299 * 864e5, page = await get(`https://api.exchange.coinbase.com/products/${sy}-USD/candles?granularity=86400&start=${new Date(s).toISOString()}&end=${new Date(e).toISOString()}`);
+      if (Array.isArray(page)) page.forEach(k => out.push({ d: utcDay(k[0] * 1000), c: +k[4] })); s = e + 864e5; }
+    return out;
+  }
+  async function deepFetch(id, until){
+    for (const [src, sy, from] of DEEP[id] || []){
+      try{ const rows = src === "Bitstamp" ? await bitstampFrom(sy, from, until) : await coinbaseFrom(sy, from, until), m = new Map();
+        rows.forEach(r => { if (r.c > 0 && r.d <= addDays(until, 30)) m.set(r.d, r.c); }); const ds = [...m.keys()].sort(); if (ds.length < 400) continue;
+        const c = []; let p = m.get(ds[0]); for (let d = ds[0]; d <= ds[ds.length - 1]; d = addDays(d, 1)){ if (m.has(d)) p = m.get(d); c.push(r2(p)); }
+        return { at: Date.now(), src, from: ds[0], c }; }catch(e){} }
+    return null;
+  }
+  /* The older closes, up to the day before the exchange history, brought to its level where the two meet. */
+  function earlyOf(id, h){
+    const dp = data.deep[id]; if (!dp || !dp.c || !h) return null; const j = daysBetween(dp.from, h.from);
+    if (j < 365 || j >= dp.c.length || !(dp.c[j] > 0)) return null; const k = h.c[0] / dp.c[j];
+    return dp.c.slice(0, j).map(v => Math.round(v * k * 100) / 100);
+  }
   function ingest(id, got, whole){
     const old = !whole && data.hist.coins[id], m = new Map();
     if (old && old.src === got.src){ old.c.forEach((c, i) => m.set(addDays(old.from, i), { c }));
@@ -3216,11 +3323,15 @@ const Predict = (() => {
         const h = await history(id, sy, whole, old && old.src); if (h && ingest(id, h, whole || !old || old.src !== h.src)) ok++; }
       if (ok){ data.hist.at = Date.now(); if (full && ok === COINS.length) data.hist.full = Date.now(); delete errs.hist; got = true; } else errs.hist = true;
     }
+    /* the older years, once */
+    for (const [id] of COINS){ const h = learnFrom(id), dp = data.deep[id];
+      if (!h || (dp && (dp.c ? daysBetween(dp.from, h.from) < dp.c.length : Date.now() - dp.at < 864e5))) continue;
+      data.deep[id] = (await deepFetch(id, addDays(h.from, 3))) || { at: Date.now() }; got = true; }
     busy = false; if (got) write(); paint(); think();
   }
   const learnFrom = id => { const h = data.hist && data.hist.coins[id]; return h && h.c.length > 60 ? h : null; };
-  /* "v2": the forecast also counts how often it called up or down right. */
-  const keyOf = h => "v2:" + h.src + ":" + addDays(h.from, h.c.length - 1) + ":" + h.c.length;
+  /* "v4": the most probable path, from the whole history (v3: the most likely band; v2: up or down right). */
+  const keyOf = (h, E) => "v4:" + h.src + ":" + addDays(h.from, h.c.length - 1) + ":" + h.c.length + ":" + (E ? E.length : 0);
   /* Each day's forecast is kept, to be checked when its day comes. */
   function remember(id, f, h){
     const list = data.track[id] || (data.track[id] = []); if (!f.sim || list.some(t => t.d === f.last)) return false;
@@ -3234,16 +3345,76 @@ const Predict = (() => {
     read(); let kept = false;
     COINS.forEach(([id]) => { const h = learnFrom(id); if (!h) return; const f = data.fits[id];
       if (f && remember(id, f, h)) kept = true;
-      if (busy || working.has(id)) return; const key = keyOf(h); if (f && f.key === key) return;
+      if (busy || working.has(id)) return; const E = earlyOf(id, h), key = keyOf(h, E); if (f && f.key === key) return;
       const last = addDays(h.from, h.c.length - 1);
       working.add(id); delete errs["fit-" + id]; paint();
-      Brain.run(h.c, PRED_H, daysBetween("2000-01-01", last))
-        .then(out => { read(); const nf = { key, src: h.src, last, ...out }; data.fits[id] = nf; remember(id, nf, learnFrom(id) || h); write(); })
+      Brain.run(h.c, PRED_H, daysBetween("2000-01-01", last), E)
+        .then(out => { read(); const nf = { key, src: h.src, last, deepSrc: E ? data.deep[id].src : null, ...out }; data.fits[id] = nf; remember(id, nf, learnFrom(id) || h); write(); })
         .catch(() => { errs["fit-" + id] = true; })
         .finally(() => { working.delete(id); paint(); }); });
     if (kept) write();
   }
 
+  /* How it predicts, and how often it has been right: the window "How it works" opens. */
+  function how(id, name, fit, h){
+    const bt = fit.bt, c80 = bt ? bt.map(x => x.cover80) : null, an = fit.an, c0 = addDays(fit.last, -(fit.n - 1)), since = addDays(c0, -(fit.early || 0));
+    const pm = v => { const p = Math.round(Math.abs((Math.exp(v) - 1) * 100)); return p ? (v > 0 ? "▲ " : "▼ ") + p + "%" : "0%"; }, pth = an ? "most probable path" : "middle path";
+    const g = fit.garch, half = Math.log(0.5) / Math.log(g.alpha + g.beta);
+    const steps = `<ol class="pred-steps">
+      <li><b>How big the swings will be</b><span>GARCH(1,1) with Student-t errors, fitted by maximum likelihood to ${fit.n.toLocaleString()} daily closes.</span><small>Calm and stormy spells come in runs; this measures how stormy it is now and how fast that fades${Number.isFinite(half) && half > 0 ? ` (half-way back to normal in about ${Math.round(half)} days)` : ""}.</small></li>
+      ${an ? `<li><b>Where it most probably goes</b><span>Of every day since ${fmtDate(since, true)}, the ${an.k} that looked most like today: how far ${name} had moved over a week, a month, three and six months, how far below its 1-year high it stood, and how stormy it was. What each did over the next three months, scaled to today’s swings and weighted by how close a match it was, averaged day by day into the most probable path.</span><small>${an.days.toLocaleString()} days searched${fit.deepSrc ? `, the years before ${fmtDate(c0, true)} from ${fit.deepSrc}` : ""}. The ranges are drawn around this path.</small>
+        <div class="pred-tablewrap"><table class="table pred-table pred-an"><thead><tr><th class="first">Closest past moments</th><th class="r">A month later</th><th class="r last">Three months later</th></tr></thead><tbody>
+          ${an.top.map(m => `<tr><td class="first">${fmtDate(addDays(c0, m.i), true)}</td><td class="r num">${pm(m.r30)}</td><td class="r last num">${pm(m.r91)}</td></tr>`).join("")}</tbody></table></div>
+        ${an.rose != null ? `<small>Of all ${an.k}, ${an.rose} ended higher three months later and ${an.k - an.rose} lower${an.rose > 2 && an.k - an.rose > 2 ? ": similar moments went both ways, which is why the ranges stay wide" : ""}.</small>` : ""}</li>`
+      : `<li><b>Where the middle sits</b><span>An equal blend of a random walk, the long-run drift shrunk toward zero, and a damped trend (exponential smoothing).</span><small>Each alone has a poor record; blended, they rarely go far wrong. With a few more years of history this becomes the most probable path from the most similar past moments.</small></li>`}
+      <li><b>How wide the ranges are</b><span>Filtered historical simulation: 4,000 Monte Carlo paths that replay ${name}’s own past daily moves in 20-day blocks, scaled to the swings expected each day.</span><small>The bands are where the middle 20%, 50% and 80% of those paths fall. The narrowest and darkest is where they bunch most: the likeliest outcomes.</small></li></ol>`;
+    let tested;
+    if (bt){
+      const mid = bt.find(x => x.h === 30) || bt[0], rel = mid.errMid / mid.errFlat;
+      const rangeTxt = c80.every(c => Math.abs(c - .8) <= .08) ? "The 80% range held the price about as often as it says it would."
+        : c80.some(c => c < .72) ? "The ranges were at times too narrow: the price left the 80% range more often than 1 time in 5."
+        : c80.every(c => c > .88) ? "The ranges were cautious: wider than they needed to be." : "The 80% range held the price roughly as often as it says it would.";
+      const P = pth[0].toUpperCase() + pth.slice(1), far = (bt.find(x => x.h === 90) || bt[bt.length - 1]), rel3 = far.errMid / far.errFlat;
+      const midTxt = (rel < .97 ? `The ${pth} was a little more accurate than assuming no change over a month.` : rel > 1.03 ? `Over a month, the ${pth} was a little less accurate than simply assuming no change.` : `Over a month, the ${pth} was about as accurate as simply assuming no change.`)
+        + (rel3 > 1.1 ? ` Over three months it was further off than “no change”: read it as what similar moments did, not a target.` : ` Read it as the centre of the range, not a target.`);
+      const cell = f => bt.map((x, i) => `<td class="r num${i === bt.length - 1 ? " last" : ""}">${f(x)}</td>`).join("");
+      tested = `<h3 class="pred-h3">Tested on the last two years</h3><p class="pred-verdict">${rangeTxt} ${midTxt}</p>
+        <div class="pred-tablewrap"><table class="table pred-table pred-bt"><thead><tr><th class="first">Ahead</th>${bt.map((x, i) => `<th class="r${i === bt.length - 1 ? " last" : ""}">${x.h === 7 ? "1 week" : x.h === 30 ? "1 month" : "3 months"}</th>`).join("")}</tr></thead><tbody>
+          <tr><td class="first">80% range held</td>${cell(x => pc(x.cover80))}</tr>
+          <tr><td class="first">50% range held</td>${cell(x => pc(x.cover50))}</tr>
+          <tr><td class="first">Most likely (20%) held</td>${cell(x => x.cover20 != null ? pc(x.cover20) : "—")}</tr>
+          <tr><td class="first">${P} off by</td>${cell(x => (x.errMid * 100).toFixed(1) + "%")}</tr>
+          <tr><td class="first">“No change” off by</td>${cell(x => (x.errFlat * 100).toFixed(1) + "%")}</tr>
+          <tr><td class="first">Up or down called right</td>${cell(x => x.dirOk != null ? pc(x.dirOk) : "—")}</tr></tbody></table></div>
+        <p class="pred-fine">${bt[0].n} forecasts, one a week, each made only from what was known on its day. A range that is right holds the price as often as its name says, so the most likely band, the narrowest, about 2 times in 10; a coin flip calls up or down right half the time.</p>`;
+    } else tested = `<h3 class="pred-h3">Tested on past years</h3><p class="pred-verdict">There is not enough history to test it yet: that needs a few years of daily closes, and only ${fit.n} have come in.</p>`;
+    /* the record on this device, as each forecast's day comes */
+    const sc = h ? scoreTrack(data.track[id], h) : [], first = (data.track[id] || [])[0], due = sc.filter(s => s.n);
+    const live = `<h3 class="pred-h3">Live record on this device</h3>${due.length ? `<div class="pred-tablewrap"><table class="table pred-table pred-live"><thead><tr><th class="first">Ahead</th><th class="r">Checked</th><th class="r">In 80% range</th><th class="r hide-m">In 50% range</th><th class="r last">Up or down right</th></tr></thead><tbody>
+        ${sc.map(s => `<tr><td class="first">${s.label}</td><td class="r num">${s.n}</td><td class="r num">${s.n ? s.in80 + " of " + s.n : "—"}</td><td class="r num hide-m">${s.n ? s.in50 + " of " + s.n : "—"}</td><td class="r last num">${s.dirN ? s.dirOk + " of " + s.dirN : "—"}</td></tr>`).join("")}</tbody></table></div>`
+      : `<p class="pred-verdict">${first ? `Tracking began with the close of ${fmtDate(first.d, true)}. Each day’s forecast is kept and checked when its day comes; the first one-week check is on ${fmtDate(addDays(first.d, 7), true)}.` : "Each day’s forecast will be kept here and checked when its day comes."}</p>`}`;
+    return `${steps}${tested}${live}
+      <details class="pred-how" ${ui.predHow ? "open" : ""}><summary>${icon("chevron", 14)}The fitted numbers, and the limits</summary>
+        <dl class="pred-fit">
+          <div><dt>Persistence (α + β)</dt><dd class="num">${(g.alpha + g.beta).toFixed(3)}</dd></div>
+          <div><dt>Shock weight (α)</dt><dd class="num">${g.alpha.toFixed(3)}</dd></div>
+          <div><dt>Tail thickness (ν)</dt><dd class="num">${g.nu.toFixed(1)}</dd></div>
+          <div><dt>Swings now · usual</dt><dd class="num">${pc(fit.vol.now)} · ${pc(fit.vol.longRun)} a year</dd></div>
+          ${an ? `<div><dt>History searched</dt><dd class="num">since ${fmtDate(since, true)}</dd></div>
+          <div><dt>Past moments averaged</dt><dd class="num">${an.k}, at least 15 days apart</dd></div>`
+          : `<div><dt>Drift used</dt><dd class="num">${(fit.drift.mu * 36500).toFixed(1)}% a year (from ${(fit.drift.raw * 36500).toFixed(0)}%)</dd></div>
+          <div><dt>Trend damping (φ)</dt><dd class="num">${fit.holt.phi.toFixed(2)}</dd></div>`}
+        </dl>
+        <p>A shock unlike anything in the past is not in it, and no forecast of something this widely traded has reliably beaten “no change” for long. The ranges are the useful part.</p>
+      </details>`;
+  }
+  let howLast = "";
+  const howNow = () => { read(); const tab = PRED_TABS.find(t => t[0] === ui.predTab) || PRED_TABS[0], [id, name] = COINS[tab[2]], fit = data.fits[id];
+    return fit ? how(id, name, fit, data.hist && data.hist.coins[id]) : ""; };
+  function openHow(){
+    const b = howNow(); if (!b) return; howLast = b;
+    openDialog(`<form data-form="pred-how">${head("How it predicts, and how often it has been right")}<div class="dlg-b">${b}</div></form>`, "wide how-dlg");
+  }
   const pc = x => Math.round(x * 100) + "%";
   const chg = v => v == null ? `<b class="muted">—</b>` : `<b class="${v >= 0 ? "pos" : "neg"}">${v >= 0 ? "▲" : "▼"} ${Math.abs(v).toFixed(2)}%</b>`;
   function html(){
@@ -3278,67 +3449,27 @@ const Predict = (() => {
       const j = daysBetween(h.from, d); return j >= 0 && j < h.c.length ? { d, o: null, h: null, l: null, c: h.c[j] } : null; };
     const bars = []; for (let k = PRED_PAST - 1; k >= 0; k--){ const r = barAt(addDays(tU, -k)); if (r) bars.push(r); }
     const sim = fit && fit.sim, at = (s, i) => P0 * Math.exp(s.q[i]), sAt = d => sim[Math.min(sim.length, d) - 1];
+    /* the most probable path at day d ahead; a forecast kept before it existed uses the middle of the paths */
+    const mpD = d => fit && fit.mp ? P0 * Math.exp(fit.mp[Math.min(fit.mp.length, d) - 1]) : at(sAt(d), 2), an = fit && fit.an;
+    const since = an ? addDays(fit.last, -(fit.n - 1) - (fit.early || 0)) : null;
     const bt = fit && fit.bt, c80 = bt ? bt.map(x => x.cover80) : null;
     const accChip = c80 ? `<button type="button" class="acc-chip" data-act="pred-acc" title="How it predicts, and how often it has been right">Tested: 80% range held ${Math.round(Math.min(...c80) * 100)}–${Math.round(Math.max(...c80) * 100)}%</button>` : "";
     let chartBody = "", cc = null;
     if (bars.length > 1){
-      const label = `${name} in US dollars: the last ${PRED_PAST} days as candles${sim ? `, then the next 3 months. By ${fmtDate(end, true)} the middle path is at ${usd(at(sAt(H), 2))}, and 8 in 10 outcomes fall between ${usd(at(sAt(H), 0))} and ${usd(at(sAt(H), 4))}` : ""}.`;
-      cc = candleChart({ bars, P0, sim, days: H, w: predW(), label });
+      const label = `${name} in US dollars: the last ${PRED_PAST} days as candles${sim ? `, then the next 3 months. By ${fmtDate(end, true)} the most probable path is at ${usd(mpD(H))}${sAt(H).c ? `, the likeliest 2 in 10 outcomes fall between ${usd(P0 * Math.exp(sAt(H).c[0]))} and ${usd(P0 * Math.exp(sAt(H).c[1]))}` : ""}, and 8 in 10 outcomes fall between ${usd(at(sAt(H), 0))} and ${usd(at(sAt(H), 4))}` : ""}.`;
+      cc = candleChart({ bars, P0, sim, mp: fit && fit.mp, days: H, w: predW(), label });
     }
-    const legend = `<div class="pred-legend">${cc && cc.candles ? `<span><i class="k-up"></i>Up</span><span><i class="k-dn"></i>Down</span>` : `<span><i class="k-line"></i>Closes</span>`}<span><i class="k-mid"></i>Middle path</span><span><i class="k-50"></i>50% range</span><span><i class="k-80"></i>80% range</span>${cc && cc.candles ? `<span class="k-note">${cc.k > 1 ? "Each candle is " + cc.k + " days" : "Daily candles"}</span>` : ""}</div>`;
-    const method = `<p class="pred-method"><b>Method:</b> GARCH(1,1) volatility with Student-t errors · 4,000 bootstrapped Monte Carlo paths · a blended middle path. <button type="button" class="link" data-act="pred-acc">How it works, and how often it has been right</button></p>`;
+    const legend = `<div class="pred-legend">${cc && cc.candles ? `<span><i class="k-up"></i>Up</span><span><i class="k-dn"></i>Down</span>` : `<span><i class="k-line"></i>Closes</span>`}<span><i class="k-mp"></i>Most probable path</span>${sim && sim[0].c ? `<span><i class="k-20"></i>Most likely (20%)</span>` : ""}<span><i class="k-50"></i>50% range</span><span><i class="k-80"></i>80% range</span>${cc && cc.candles ? `<span class="k-note">${cc.k > 1 ? "Each candle is " + cc.k + " days" : "Daily candles"}</span>` : ""}</div>`;
+    const method = `<p class="pred-method"><b>Method:</b> ${an ? `the path from the ${an.k} past moments most like today, searched since ${MON[+since.slice(5, 7) - 1]} ${since.slice(0, 4)}` : "a blended middle path"} · GARCH(1,1) volatility with Student-t errors · 4,000 bootstrapped Monte Carlo paths around it. <button type="button" class="link" data-act="pred-acc">How it works, and how often it has been right</button></p>`;
     if (sim){
       const rows = [["1 week", 7], ["1 month", daysBetween(t, plusMonths(t, 1))], ["2 months", daysBetween(t, plusMonths(t, 2))], ["3 months", H]].map(([w, d]) => { const s = sAt(d);
-        return `<tr><td class="first">${w}<small class="muted">${fmtDate(addDays(t, d))}</small></td><td class="r num"><b>${usd(at(s, 2))}</b></td><td class="r num hide-m">${usdS(at(s, 1))}\u2009–\u2009${usdS(at(s, 3))}</td><td class="r num">${usdS(at(s, 0))}\u2009–\u2009${usdS(at(s, 4))}</td><td class="r last num hide-m">${pc(s.up)}</td></tr>`; }).join("");
+        return `<tr><td class="first">${w}<small class="muted">${fmtDate(addDays(t, d))}</small></td><td class="r num pred-mp"><b>${usd(mpD(d))}</b></td><td class="r num pred-core">${s.c ? usdS(P0 * Math.exp(s.c[0])) + "\u2009–\u2009" + usdS(P0 * Math.exp(s.c[1])) : "—"}</td><td class="r num">${usdS(at(s, 0))}\u2009–\u2009${usdS(at(s, 4))}</td><td class="r last num hide-m hide-t">${pc(s.up)}</td></tr>`; }).join("");
       chartBody = `${legend}<div class="pred-plot">${cc ? cc.svg : ""}</div>${method}
-        <div class="pred-tablewrap"><table class="table pred-table"><thead><tr><th class="first">In</th><th class="r">Middle</th><th class="r hide-m">50% range</th><th class="r">80% range</th><th class="r last hide-m">Higher than now</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+        <div class="pred-tablewrap"><table class="table pred-table"><thead><tr><th class="first">In</th><th class="r pred-mp-h"><i class="k-mp" aria-hidden="true"></i>Most probable</th><th class="r">Most likely</th><th class="r">80% range</th><th class="r last hide-m hide-t">Higher than now</th></tr></thead><tbody>${rows}</tbody></table></div>`;
     } else chartBody = `${legend}<div class="pred-plot">${cc ? cc.svg : ""}</div>
       <div class="pred-wait">${errs["fit-" + id] ? "The forecast could not be worked out just now." : learnFrom(id) || busy ? `<span class="spin-dot"></span>Working out the next three months…` : "The forecast needs the price history, which could not be fetched yet."}</div>`;
     const chart = panel("Price and forecast", chartBody, { cls: "pred-chart", aside: accChip });
 
-    /* how it predicts, and how often it has been right */
-    let acc = "";
-    if (fit){
-      const g = fit.garch, half = Math.log(0.5) / Math.log(g.alpha + g.beta);
-      const steps = `<ol class="pred-steps">
-        <li><b>How big the swings will be</b><span>GARCH(1,1) with Student-t errors, fitted by maximum likelihood to ${fit.n.toLocaleString()} daily closes.</span><small>Calm and stormy spells come in runs; this measures how stormy it is now and how fast that fades${Number.isFinite(half) && half > 0 ? ` (half-way back to normal in about ${Math.round(half)} days)` : ""}.</small></li>
-        <li><b>Where the middle sits</b><span>An equal blend of a random walk, the long-run drift shrunk toward zero, and a damped trend (exponential smoothing).</span><small>Each alone has a poor record; blended, they rarely go far wrong.</small></li>
-        <li><b>How wide the ranges are</b><span>Filtered historical simulation: 4,000 Monte Carlo paths that replay ${name}’s own past daily moves in 20-day blocks, scaled to the swings expected each day.</span><small>The bands are where the middle 50% and 80% of those paths fall.</small></li></ol>`;
-      let tested;
-      if (bt){
-        const mid = bt.find(x => x.h === 30) || bt[0], rel = mid.errMid / mid.errFlat;
-        const rangeTxt = c80.every(c => Math.abs(c - .8) <= .08) ? "The 80% range held the price about as often as it says it would."
-          : c80.some(c => c < .72) ? "The ranges were at times too narrow: the price left the 80% range more often than 1 time in 5."
-          : c80.every(c => c > .88) ? "The ranges were cautious: wider than they needed to be." : "The 80% range held the price roughly as often as it says it would.";
-        const midTxt = rel < .97 ? "The middle path was a little more accurate than assuming no change." : rel > 1.03 ? "The middle path was a little less accurate than simply assuming no change, so read it as the centre of the range, not a target." : "The middle path was no more accurate than simply assuming no change, as is usual for something this widely traded, so read it as the centre of the range, not a target.";
-        const cell = f => bt.map((x, i) => `<td class="r num${i === bt.length - 1 ? " last" : ""}">${f(x)}</td>`).join("");
-        tested = `<h3 class="pred-h3">Tested on the last two years</h3><p class="pred-verdict">${rangeTxt} ${midTxt}</p>
-          <div class="pred-tablewrap"><table class="table pred-table pred-bt"><thead><tr><th class="first">Ahead</th>${bt.map((x, i) => `<th class="r${i === bt.length - 1 ? " last" : ""}">${x.h === 7 ? "1 week" : x.h === 30 ? "1 month" : "3 months"}</th>`).join("")}</tr></thead><tbody>
-            <tr><td class="first">80% range held</td>${cell(x => pc(x.cover80))}</tr>
-            <tr><td class="first">50% range held</td>${cell(x => pc(x.cover50))}</tr>
-            <tr><td class="first">Middle path off by</td>${cell(x => (x.errMid * 100).toFixed(1) + "%")}</tr>
-            <tr><td class="first">“No change” off by</td>${cell(x => (x.errFlat * 100).toFixed(1) + "%")}</tr>
-            <tr><td class="first">Up or down called right</td>${cell(x => x.dirOk != null ? pc(x.dirOk) : "—")}</tr></tbody></table></div>
-          <p class="pred-fine">${bt[0].n} forecasts, one a week, each made only from what was known on its day. A range that is right holds the price as often as its name says; a coin flip calls up or down right half the time.</p>`;
-      } else tested = `<h3 class="pred-h3">Tested on past years</h3><p class="pred-verdict">There is not enough history to test it yet: that needs a few years of daily closes, and only ${fit.n} have come in.</p>`;
-      /* the record on this device, as each forecast's day comes */
-      const sc = h ? scoreTrack(data.track[id], h) : [], first = (data.track[id] || [])[0], due = sc.filter(s => s.n);
-      const live = `<h3 class="pred-h3">Live record on this device</h3>${due.length ? `<div class="pred-tablewrap"><table class="table pred-table pred-live"><thead><tr><th class="first">Ahead</th><th class="r">Checked</th><th class="r">In 80% range</th><th class="r hide-m">In 50% range</th><th class="r last">Up or down right</th></tr></thead><tbody>
-          ${sc.map(s => `<tr><td class="first">${s.label}</td><td class="r num">${s.n}</td><td class="r num">${s.n ? s.in80 + " of " + s.n : "—"}</td><td class="r num hide-m">${s.n ? s.in50 + " of " + s.n : "—"}</td><td class="r last num">${s.dirN ? s.dirOk + " of " + s.dirN : "—"}</td></tr>`).join("")}</tbody></table></div>`
-        : `<p class="pred-verdict">${first ? `Tracking began with the close of ${fmtDate(first.d, true)}. Each day’s forecast is kept and checked when its day comes; the first one-week check is on ${fmtDate(addDays(first.d, 7), true)}.` : "Each day’s forecast will be kept here and checked when its day comes."}</p>`}`;
-      acc = `<section class="panel pred-acc" id="pred-acc"><header class="panel-h"><h2>How it predicts, and how often it has been right</h2></header><div class="panel-b">${steps}${tested}${live}
-        <details class="pred-how" ${ui.predHow ? "open" : ""}><summary>${icon("chevron", 14)}The fitted numbers, and the limits</summary>
-          <dl class="pred-fit">
-            <div><dt>Persistence (α + β)</dt><dd class="num">${(g.alpha + g.beta).toFixed(3)}</dd></div>
-            <div><dt>Shock weight (α)</dt><dd class="num">${g.alpha.toFixed(3)}</dd></div>
-            <div><dt>Tail thickness (ν)</dt><dd class="num">${g.nu.toFixed(1)}</dd></div>
-            <div><dt>Swings now · usual</dt><dd class="num">${pc(fit.vol.now)} · ${pc(fit.vol.longRun)} a year</dd></div>
-            <div><dt>Drift used</dt><dd class="num">${(fit.drift.mu * 36500).toFixed(1)}% a year (from ${(fit.drift.raw * 36500).toFixed(0)}%)</dd></div>
-            <div><dt>Trend damping (φ)</dt><dd class="num">${fit.holt.phi.toFixed(2)}</dd></div>
-          </dl>
-          <p>A shock unlike anything in the past is not in it, and no forecast of something this widely traded has reliably beaten “no change” for long. The ranges are the useful part.</p>
-        </details></div></section>`;
-    }
 
     /* signals, in dollars */
     const closes = h ? h.c.filter((_, i) => addDays(h.from, i) < tU).concat([P0]) : null, sg = closes && closes.length > 200 ? Model.signals(closes) : null;
@@ -3353,7 +3484,10 @@ const Predict = (() => {
         : trend === "up" ? `The trend is up. A close below the 50-day average, ${usd(sg.s50)}, would be the first sign it is fading.${hot ? " It has risen fast enough that a pullback would not be unusual." : ""}`
         : `The averages disagree, so there is no clear trend to follow.`);
       if (sim){ const s = sAt(H);
-        says.push(`Plan around the range, not the line: by ${fmtDate(end)}, 8 in 10 outcomes end between ${usd(at(s, 0))} and ${usd(at(s, 4))}.`);
+        if (an){ const m1 = mpD(daysBetween(t, plusMonths(t, 1))), mH = mpD(H);
+          says.push(`The most probable path, from the ${an.k} past moments since ${since.slice(0, 4)} most like this one, ${m1 >= P0 ? "rises" : "falls"} to ${usd(m1)} in a month and ${mH >= m1 ? (mH >= P0 ? "goes on to" : "recovers to") : (mH >= P0 ? "eases to" : "slips to")} ${usd(mH)} by ${fmtDate(end)}.`); }
+        if (s.c) says.push(`Most likely, by ${fmtDate(end)} it is between ${usd(P0 * Math.exp(s.c[0]))} and ${usd(P0 * Math.exp(s.c[1]))}: the middle 2 in 10 of the simulated outcomes, where they bunch most.`);
+        says.push(`Allow for more than that: 8 in 10 outcomes end between ${usd(at(s, 0))} and ${usd(at(s, 4))}.`);
         says.push(`The chance of being higher by then is ${pc(s.up)}${Math.abs(s.up - .5) < .06 ? ", close to a coin flip" : ""}.`); }
       if (vol && ratio > 1.15) says.push(`Swings are wider than usual, so the ranges are too. Stormy spells tend to calm, and the forecast expects that.`);
       else if (vol && ratio < 0.85) says.push(`Swings are calmer than usual. Calm spells tend not to last, which is part of why the range widens.`);
@@ -3367,8 +3501,7 @@ const Predict = (() => {
         <h3 class="pred-h3">What this suggests</h3><ul class="pred-says">${says.map(x => `<li>${x}</li>`).join("")}</ul>
         <p class="pred-fine">Mechanical readings of past prices, not financial advice.</p></div></section>`;
     }
-    const two = acc || sig ? `<div class="pred-two">${acc}${sig}</div>` : "";
-    return `<div class="pred stack">${top}<div class="pred-body stack">${head}${chart}${two}${src(h)}</div></div>`;
+    return `<div class="pred stack">${top}<div class="pred-body stack">${head}${chart}${sig}${src(h)}</div></div>`;
   }
   const src = h => `<p class="fx-src">Price now and its moves: <a href="https://www.coingecko.com" target="_blank" rel="noopener">CoinGecko</a>, every two minutes while this page is open. ${!h ? "" : h.src === "CoinGecko" ? `Neither Binance nor Coinbase could be reached, so the chart shows CoinGecko’s last ${h.c.length} daily closes and the forecast learns from those. ` : `Candles and the forecast’s ${h.c.length.toLocaleString()} daily closes: ${h.src === "Binance" ? `<a href="https://data.binance.vision" target="_blank" rel="noopener">Binance’s public market data</a> (USDT)` : `<a href="https://exchange.coinbase.com" target="_blank" rel="noopener">Coinbase</a>`}. `}Nothing about you is sent.</p>`;
   /* Repainted whole; the button that had focus keeps it. */
@@ -3377,10 +3510,12 @@ const Predict = (() => {
     const a = document.activeElement, act = a && host.contains(a) && a.dataset ? a.dataset.act : null;
     host.outerHTML = html();
     if (act){ const n = $(`#view .pred [data-act="${act}"]`); if (n && !n.disabled) n.focus({ preventScroll: true }); }
+    const hb = dlg.open && dlg.classList.contains("how-dlg") && dlg.querySelector(".dlg-b");
+    if (hb){ const b = howNow(); if (b && b !== howLast){ howLast = b; const st = hb.scrollTop; hb.innerHTML = b; hb.scrollTop = st; } }
   }
   document.addEventListener("toggle", ev => { if (ev.target.matches && ev.target.matches("details.pred-how")) ui.predHow = ev.target.open; }, true);
   setInterval(() => { if (ui.route === "predictions" && document.visibilityState === "visible") refresh(false); }, 60e3);
-  return { html, refresh, paint, open(){ setTimeout(() => refresh(false), 0); } };
+  return { html, refresh, paint, openHow, open(){ setTimeout(() => refresh(false), 0); } };
 })();
 function vPredictions(){ Predict.open(); return Predict.html(); }
 const VIEWS = { overview: vOverview, transactions: vTransactions, accounts: vAccounts, loans: vLoans, budgets: vBudgets, reports: vReports, rates: vRates, predictions: vPredictions, settings: vSettings };
@@ -4432,7 +4567,8 @@ const sideBtn = (pop, ic, label, value) => `<div class="field full adv-at"><butt
 const sidePanel = (pop, title, sub, body) => `<div class="pop calc-pop adv-pop" id="${pop}" popover role="dialog" aria-labelledby="${pop}-t"><b id="${pop}-t">${title}</b><p class="calc-sub">${sub}</p>${body}<p class="calc-out" role="status"></p><div class="calc-f"><button type="button" class="btn btn-primary btn-sm" data-act="side-done">Done</button></div></div>`;
 function openSide(el, p, paint, o = {}){
   /* The sheet is centred in the room you can see, which a classic scrollbar (Windows) is not part of. */
-  const d = el.closest("dialog"), vw = document.documentElement.clientWidth, W = d.getBoundingClientRect().width, C = 360, G = 20, side = !phone() && vw >= W + C + G + 48;
+  /* W is the sheet's laid-out width: its rectangle is still scaled down while it opens. */
+  const d = el.closest("dialog"), vw = document.documentElement.clientWidth, W = d.offsetWidth * zoomNow(), C = 360, G = 20, side = !phone() && vw >= W + C + G + 48;
   p.classList.toggle("side", side);
   /* Closing is the opening in reverse, in two beats: the panel folds back on
      its edge first, and the sheet glides home a moment later. */
@@ -5415,9 +5551,7 @@ const ACT = {
   "redo": () => redo(), "history": el => openHistory(el), "dues": el => openDues(el),
   "fx-refresh": () => Rates.refresh(true),
   "pred-refresh": () => Predict.refresh(true),
-  "pred-acc": () => { const el = $("#view #pred-acc"); if (!el) return; const bar = $(".top"), off = (bar ? bar.getBoundingClientRect().height : 0) + 12;
-    window.scrollTo({ top: Math.max(0, el.getBoundingClientRect().top + window.scrollY - off), behavior: reduceMotion() ? "auto" : "smooth" });
-    const h = el.querySelector("h2"); if (h){ h.tabIndex = -1; h.focus({ preventScroll: true }); } },
+  "pred-acc": () => Predict.openHow(),
   "fx-swap": () => { if (!ui.fx) return; const a = document.activeElement; if (a && a.closest && a.closest(".fx-conv")) a.blur();
     ui.fx.flip = !ui.fx.flip; Rates.paint();
     const b = $('#view [data-act="fx-swap"]'); if (b){ b.focus({ preventScroll: true }); nudge(b, [{ transform: "rotate(-180deg)" }, { transform: "none" }], 280); } },
@@ -6102,7 +6236,7 @@ Object.defineProperty(window, "__opus", { value: Object.freeze({ merge: mergeBoo
 /* The build, stamped. The earlier build's Settings › About › "Check for a
    newer version" reads this line from the server and reloads when it differs,
    which is how a phone still on that build is brought onto this one. */
-var APP_BUILD = "opus-20261220-0231";
+var APP_BUILD = "opus-20261220-1754";
 /* Offline: the service worker keeps a copy of this page, so it opens with no
    signal, and fetches any newer copy in the background for next time. A
    worker cannot register from file://, which is how this file is opened on a
