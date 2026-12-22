@@ -2904,18 +2904,15 @@ function vRates(){ Rates.open(); return Rates.html(); }
      over the same number of days from each, divided by the swings of its time
      and multiplied by today's, is one way things could go from here.
    - The ranges: the distance 8 in 10 (and 5 in 10) of those moves stayed inside.
-   - The 10% forecast: the furthest day until which 8 in 10 (and 9 in 10) of
-     them had never closed more than 10% from where they started.
-   - The expected candles: a quarter of the last month's trend, fading 5% a day.
-     Tested, that shape missed by as much as "no change" (100.6% of its miss on
-     Bitcoin, 100.0% on Ether) and every stronger one by more. They stop on the
-     last day whose average miss over the past starts was 10% or less, a calm
-     spell never assumed to last, and after three weeks at most.
+   - The predicted candles: two real stretches of three months, see picker.
+   Learning from the whole history instead, equally or with recent years
+   counting more, scored no better on either coin; nor did eight other ways
+   to read today's swings.
    - The test: the same sum from every week since there was history enough, each
      from what was known on its day, against what happened. */
 function ModelFactory(){
   const TOL = .1, WIN = 1460, STEP = 3, YEAR = 365, FEW = 40, AHEAD = [7, 30, 91, 181];
-  /* The predicted candles: three months make a stretch, and two of them a forecast; a pick stands for a week, so a few more days are kept;
+  /* The predicted candles: three months make a stretch, and two of them a forecast; a few more days are kept for a device that has been offline;
      and which share of all the swings from lowest to highest counts as usual. */
   const SPAN = 91, LONG = 106, USUAL = [.4, .6];
   const rng = seed => { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; }; };
@@ -3016,7 +3013,7 @@ function ModelFactory(){
 
   /* Everything the page needs, as plain numbers a worker can send back.
      early: the closes from before the first of closes, from an older source.
-     back: how many days before the last close the predicted candles were picked. */
+     back: how many days before the last close to pick the predicted candles (0: at that close, as the test does). */
   function run(closes, H, early, back = 0){
     const long = early && early.length ? early.concat(closes) : closes, off = long.length - closes.length, r5 = x => Math.round(x * 1e5) / 1e5, A = prep(long), T = A.n - 1, f = look(A, T, H), bt = backtest(A), now = moves(A, T, 7);
     if (!f) throw new Error("too little history");
@@ -3267,12 +3264,11 @@ const Predict = (() => {
     busy = false; if (got) write(); paint(); think();
   }
   const learnFrom = id => { const h = data.hist && data.hist.coins[id]; return h && h.c.length > 60 ? h : null; };
-  /* "v8": six months of predicted candles (v7: three; v6: a few nearly flat ones; v5: the 10% forecast; v4: the most probable path). */
-  const keyOf = (h, E) => "v8:" + h.src + ":" + addDays(h.from, h.c.length - 1) + ":" + h.c.length + ":" + (E ? E.length : 0);
+  /* "v10": the candles are picked at every close (v8: every Sunday; v9 never went out; v7: three months of them; v6: a few nearly flat ones; v5: the 10% forecast; v4: the most probable path). */
+  const keyOf = (h, E) => "v10:" + h.src + ":" + addDays(h.from, h.c.length - 1) + ":" + h.c.length + ":" + (E ? E.length : 0);
   /* A forecast kept from an older method is not shown; a new one is on its way. */
   const fitOf = id => { const f = data.fits[id]; return f && f.r80 && (f.path === null || (f.path && f.path.parts)) ? f : null; };
-  /* The predicted candles are picked at Sunday's close and stand for a week, so the days they show do not slide along every morning. */
-  const sinceSunday = d => new Date(d + "T00:00:00Z").getUTCDay();
+
   const coinNow = () => COINS[(PRED_TABS.find(t => t[0] === ui.predTab) || PRED_TABS[0])[2]];
   /* Each day's forecast is kept, to be checked when its day comes. */
   function remember(id, f, h){
@@ -3294,7 +3290,8 @@ const Predict = (() => {
       out.push({ o, c, h: Math.max(o, c) * Math.exp(Math.max(0, up)), l: Math.min(o, c) * Math.exp(-Math.max(0, dn)) }); o = c; }
     return out;
   }
-  /* A new forecast once a day, when a new close has come in. */
+  /* A new forecast once a day, when a new close has come in: ranges and candles both. Candles left standing for a week were further off
+     (over a month, Bitcoin 11.7% against 11.1%, Ether 14.1% against 13.8%). */
   function think(){
     read(); let kept = false;
     COINS.forEach(([id]) => { const h = learnFrom(id); if (!h) return; const f = fitOf(id);
@@ -3302,7 +3299,7 @@ const Predict = (() => {
       if (busy || working.has(id)) return; const E = earlyOf(id, h), key = keyOf(h, E); if (f && f.key === key) return;
       const last = addDays(h.from, h.c.length - 1);
       working.add(id); delete errs["fit-" + id]; paint();
-      Brain.run(h.c, PRED_H, E, sinceSunday(last))
+      Brain.run(h.c, PRED_H, E)
         .then(out => { read(); const nf = { key, src: h.src, last, deepSrc: E ? data.deep[id].src : null, ...out }; data.fits[id] = nf; remember(id, nf, learnFrom(id) || h); write(); })
         .catch(() => { errs["fit-" + id] = true; })
         .finally(() => { working.delete(id); paint(); }); });
@@ -3316,7 +3313,7 @@ const Predict = (() => {
       <li><b>How big the swings are now</b><span>The usual size of a daily move over the last 90 days and over the last year, blended.</span><small>Calm and stormy spells come in runs, so recent swings say how far the next ones may reach. The year keeps one storm from taking over.</small></li>
       <li><b>What could happen from here</b><span>Volatility-scaled historical simulation: what ${name} did from ${fit.starts} past dates, every third day of ${four}, each scaled to today’s swings.</span><small>No bell curve is assumed, so its sudden jumps count too.</small></li>
       <li><b>The ranges</b><span>How far 8 in 10 of them, and 5 in 10, had moved by each day ahead, up or down alike.</span><small>They sit evenly around the price now, because which way it goes could not be forecast.</small></li>
-      ${fit.path ? `<li><b>The predicted candles</b><span>${fit.path.parts.length > 1 ? `Two real stretches of ${name}’s past, three months each, one after the other: from ${fmtDate(partDay(fit, 0), true)}, then from ${fmtDate(partDay(fit, 1), true)}.` : `A real three months of ${name}’s past, from ${fmtDate(partDay(fit, 0), true)}.`} Day by day, with their own highs and lows, scaled to today’s swings. They are picked for rises and falls of the usual size, for keeping to the 80% range on all or nearly all days, and for running closest to all the other stretches.</span><small>Their overall drift is taken out, so each ends about where the price is now: a forecast of higher or lower did not pass the tests. They are picked at Sunday’s close and stand for a week.</small></li>` : ""}</ol>
+      ${fit.path ? `<li><b>The predicted candles</b><span>${fit.path.parts.length > 1 ? `Two real stretches of ${name}’s past, three months each, one after the other: from ${fmtDate(partDay(fit, 0), true)}, then from ${fmtDate(partDay(fit, 1), true)}.` : `A real three months of ${name}’s past, from ${fmtDate(partDay(fit, 0), true)}.`} Day by day, with their own highs and lows, scaled to today’s swings. They are picked for rises and falls of the usual size, for keeping to the 80% range on all or nearly all days, and for running closest to all the other stretches.</span><small>Their overall drift is taken out, so each ends about where the price is now: a forecast of higher or lower did not pass the tests. They are picked again after every daily close, and start from the price now.</small></li>` : ""}</ol>
       <h3 class="pred-h3">What the predicted candles can tell you</h3><p class="pred-verdict">How big the rises and falls ahead are likely to be. Not the days they come on, or which comes first: about 670 ways of calling that were tested on Bitcoin’s history (trends, averages, cycles, the most similar past moments and machine learning, on prices, trading, network and futures data), and none beat “no change” in every period.</p>`;
     let tested;
     if (bt && bt.h.length){
@@ -3401,9 +3398,9 @@ const Predict = (() => {
       cc = candleChart({ bars, P0, fc: fit, days: H, path, w: predW(), label });
     }
     const span = `<div class="seg pred-span" role="group" aria-label="How far ahead the chart shows">${[["3", "3 months"], ["6", "6 months"]].map(([k, l]) => `<button type="button" data-act="pred-span" data-key="${k}" aria-pressed="${six === (k === "6")}">${l}</button>`).join("")}</div>`;
-    const legend = `<div class="pred-legend">${cc && cc.candles ? `<span><i class="k-up"></i>Up</span><span><i class="k-dn"></i>Down</span>` : `<span><i class="k-line"></i>Closes</span>`}${path.length ? `<span><i class="k-pup"></i><i class="k-pdn"></i>Predicted up and down</span>` : ""}<span><i class="k-50"></i>50% range</span><span><i class="k-80"></i>80% range</span>${cc && cc.candles ? `<span class="k-note">${cc.k > 1 ? "Each candle is " + cc.k + " days" : "Daily candles"}</span>` : ""}</div>`;
+    const legend = `<div class="pred-legend">${cc && cc.candles ? `<span><i class="k-up"></i>Up</span><span><i class="k-dn"></i>Down</span>` : `<span><i class="k-line"></i>Closes</span>`}${path.length ? `<span><i class="k-pup"></i><i class="k-pdn"></i>Prediction</span>` : ""}<span><i class="k-50"></i>50% range</span><span><i class="k-80"></i>80% range</span>${cc && cc.candles ? `<span class="k-note">${cc.k > 1 ? "Each candle is " + cc.k + " days" : "Daily candles"}</span>` : ""}</div>`;
     if (fit){
-      const method = `<p class="pred-method"><b>Method:</b> volatility-scaled historical simulation, from ${fit.starts} past dates.${path.length ? ` The predicted candles replay ${name}’s own days from ${fmtDate(partDay(fit, 0), true)} on${six && fit.path.parts.length > 1 ? `, then from ${fmtDate(partDay(fit, 1), true)} on` : ""}, at today’s swings. How big the rises and falls are is forecast; the days they come on are not.` : ""} <button type="button" class="link" data-act="pred-acc">How it works, and how often it has been right</button></p>`;
+      const method = `<p class="pred-method"><b>Method:</b> volatility-scaled historical simulation, from ${fit.starts} past dates, up to the close of ${fmtDate(fit.last, true)}.${path.length ? ` The predicted candles replay ${name}’s own days from ${fmtDate(partDay(fit, 0), true)} on${six && fit.path.parts.length > 1 ? `, then from ${fmtDate(partDay(fit, 1), true)} on` : ""}, at today’s swings. How big the rises and falls are is forecast; the days they come on are not.` : ""} <button type="button" class="link" data-act="pred-acc">How it works, and how often it has been right</button></p>`;
       const two = ([a, b]) => usdS(a) + "\u2009–\u2009" + usdS(b);
       const rows = [["1 week", 7], ["1 month", daysBetween(t, plusMonths(t, 1))], ["3 months", daysBetween(t, plusMonths(t, 3))], ["6 months", daysBetween(t, plusMonths(t, 6))]].map(([w, d]) =>
         `<tr><td class="first">${w}<small class="muted">${fmtDate(addDays(t, d))}</small></td><td class="r num pred-core">${two(rng80(d))}</td><td class="r num">${two(rng50(d))}</td><td class="r last num">${pc(fit.near[Math.min(fit.near.length, d) - 1])}</td></tr>`).join("");
@@ -6177,7 +6174,7 @@ Object.defineProperty(window, "__opus", { value: Object.freeze({ merge: mergeBoo
 /* The build, stamped. The earlier build's Settings › About › "Check for a
    newer version" reads this line from the server and reloads when it differs,
    which is how a phone still on that build is brought onto this one. */
-var APP_BUILD = "opus-20261222-0546";
+var APP_BUILD = "opus-20261222-1310";
 /* Offline: the service worker keeps a copy of this page, so it opens with no
    signal, and fetches any newer copy in the background for next time. A
    worker cannot register from file://, which is how this file is opened on a
