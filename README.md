@@ -54,13 +54,19 @@ sw.js                   keeps it working offline and up to date
 manifest.webmanifest    name, colours and icons for the home screen
 icon-v2*                the icons
 .nojekyll               lets GitHub Pages serve the files as they are
+source/                 the app as it is worked on (spendly.html), its build and its checks
 tools/serve.js          a small local server for trying it out
 backup/                 earlier versions of the app, no longer worked on
 ```
 
-`index.html` is a built file: it is generated from a source kept outside this
-repository, so a change made to it here is lost at the next build. Raise
-`VERSION` in `sw.js` with every release, so phones drop the old copy.
+`index.html` is a built file: a change made to it here is lost at the next build.
+Edit `source/spendly.html`, then:
+
+```bash
+node source/build.js     # writes index.html
+```
+
+Raise `VERSION` in `sw.js` with every release, so phones drop the old copy.
 
 To try it locally:
 
