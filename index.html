@@ -115,15 +115,15 @@ a{ color:inherit; -webkit-tap-highlight-color:transparent; }
   padding:20px 14px 22px; background:var(--side); border-right:1px solid var(--sep); }
 .brand{ display:flex; align-items:center; padding:6px 12px 26px; }
 .brand b{ font:700 20px/1.2 var(--display); letter-spacing:-.022em; }
-.nav{ display:flex; flex-direction:column; gap:4px; }
+.nav{ position:relative; }
 .nav a{ display:flex; align-items:center; gap:13px; height:44px; padding:0 12px; border-radius:11px;
-  color:var(--ink); font-size:16px; font-weight:500; text-decoration:none; transition:background-color .15s var(--out); }
+  color:var(--ink); font-size:16px; font-weight:500; text-decoration:none; }
 .nav a .ic{ color:var(--accent-ink); }
-/* Where you are is the one filled row. */
-.nav a[aria-current="page"]{ background:var(--accent); color:#fff; font-weight:600; }
+/* Where you are is the one filled row: the blue behind it is .nav-pill. */
+.nav a[aria-current="page"]{ color:#fff; font-weight:600; }
 .nav a[aria-current="page"] .ic{ color:#fff; }
 /* Settings sits apart from the pages above it, by a hairline rather than a gap. */
-.nav .nav-gap{ height:1px; margin:4px 12px; background:var(--sep); }
+.nav .nav-gap{ height:1px; margin:0 12px; background:var(--sep); }
 .side-foot{ margin-top:auto; flex:none; padding:16px 12px 0; border-top:1px solid var(--sep); }
 .side-foot .k{ font-size:13px; color:var(--ink-3); }
 .side-foot .v{ font:700 22px/1.25 var(--display); letter-spacing:-.025em; }
@@ -826,8 +826,8 @@ dialog{ max-height:calc(100dvh / var(--zoom, 1) - 24px); max-width:calc(100vw / 
 .chart text.val{ transition:opacity .24s var(--out); }
 :root[data-privacy="on"] .chart text.val{ opacity:0; }
 :root[data-privacy="on"] :is(.chart text.val.pv-lit, .panel:has(:focus-visible) .chart text.val){ opacity:1; }
-@supports (-webkit-text-security:disc){ :root[data-privacy="on"] .lim input:not(.pv-lit):not(:focus){ -webkit-text-security:disc; } }
-@supports not (-webkit-text-security:disc){ :root[data-privacy="on"] .lim input:not(.pv-lit):not(:focus){ filter:blur(6px); } }
+@supports (-webkit-text-security:disc){ :root[data-privacy="on"] :is(.lim input, .bs input.num:not(:placeholder-shown)):not(.pv-lit):not(:focus){ -webkit-text-security:disc; } }
+@supports not (-webkit-text-security:disc){ :root[data-privacy="on"] :is(.lim input, .bs input.num:not(:placeholder-shown)):not(.pv-lit):not(:focus){ filter:blur(6px); } }
 
 
 /* ---- the controls Settings uses ---- */
@@ -873,12 +873,18 @@ dialog{ max-height:calc(100dvh / var(--zoom, 1) - 24px); max-width:calc(100vw / 
 /* The sidebar: a highlight follows the pointer between items, and the blue
    pill glides to the page you open. */
 .nav-wrap{ position:relative; }
-.nav a{ position:relative; z-index:1; transition:background-color .15s var(--out), color .2s var(--out); }
-.nav-hl, .nav-glide{ position:absolute; left:0; right:0; top:0; height:44px; border-radius:11px; pointer-events:none; }
-.nav-hl{ background:var(--fill); opacity:0; transition:transform .22s var(--out), height .22s var(--out), opacity .16s var(--out); }
-.nav-glide{ background:var(--accent); transition:transform .3s var(--out), height .3s var(--out); }
-.nav a.arriving{ background:transparent; color:var(--ink); }
-.nav a.arriving .ic{ color:var(--accent-ink); }
+/* Every row is put in its place by a transform (placeNav), so the rows under a
+   group, the group itself and the blue pill all move on one clock, and none of
+   it waits for the page that is being drawn beside it. */
+.nav > *, .nav-sub > a{ position:absolute; top:0; left:0; right:0; }
+.nav > *{ z-index:1; transition:transform var(--nav-t) var(--sheet); }
+.nav a, .nav a .ic{ transition:color .14s var(--out); }
+.nav > a{ transition:transform var(--nav-t) var(--sheet), color .14s var(--out); }
+.nav a[aria-current="page"], .nav a[aria-current="page"] .ic{ transition-delay:0s, .07s; }
+.nav-sub a[aria-current="page"], .nav a[aria-current="page"] .ic{ transition-delay:.07s; }
+.nav-hl, .nav-pill{ position:absolute; left:0; right:0; top:0; height:60px; border-radius:11px; pointer-events:none; }
+.nav-hl{ background:var(--fill); opacity:0; }
+.nav-pill{ background:var(--accent); }
 .cb-gap{ flex:none; width:22px; }
 
 /* ---------- more motion ------------------------------------------------------ */
@@ -1172,7 +1178,7 @@ dialog.pal[open]{ animation:pal-in .16s var(--out); transform-origin:50% 0; }
 :root[data-privacy="on"].pv-peek :is(.num, .day-h span){ filter:none !important; -webkit-text-stroke:0 !important; }
 :root[data-privacy="on"].pv-peek .side-foot .num{ --veil:0 !important; }
 :root[data-privacy="on"].pv-peek .chart text.val{ opacity:1; }
-:root[data-privacy="on"].pv-peek .lim input{ -webkit-text-security:none; filter:none; }
+:root[data-privacy="on"].pv-peek :is(.lim input, .bs input.num){ -webkit-text-security:none; filter:none; }
 
 /* The large title goes up into the bar as the page scrolls, in step with it. */
 @supports (animation-timeline:scroll()){
@@ -1639,6 +1645,100 @@ form[data-form="loan"]:not(:has([name="dir"][value="borrowed"]:checked)) .dir-bo
 .arch-list.cx-list{ margin-top:12px; }
 :root[data-motion="reduce"] :is(.cx-more, .cx-top > .ic){ transition:none; }
 @media (prefers-reduced-motion:reduce){ :root:not([data-motion="full"]) :is(.cx-more, .cx-top > .ic){ transition:none; } }
+/* ---------- pages inside a page ----------------------------------------------
+   Bill Calendar and Bill Splitter sit under Budgets in the sidebar, Rates and
+   Predictions under Loans & investments: set in a little and a size smaller, so
+   they read as part of it. An arrow on the page above says they are there. */
+.nav a.sub{ height:38px; margin-left:20px; gap:11px; padding:0 10px; font-size:15px; }
+.nav-wrap{ --nav-t:.28s; }
+.nav-hl{ transition:transform .22s var(--out), clip-path .22s var(--out), opacity .16s var(--out); }
+.nav-pill{ transition:transform var(--nav-t) var(--sheet), clip-path var(--nav-t) var(--sheet); }
+/* A group is uncovered from the top down. Its lower edge and the row below it
+   start together, end together and share a curve, so one never crosses the other. */
+.nav-sub{ clip-path:inset(-4px -4px 100% -4px); opacity:0; visibility:hidden; }
+.nav-sub.open{ clip-path:inset(-4px); opacity:1; visibility:visible; }
+.nav > .nav-sub{ transition:transform var(--nav-t) var(--sheet), clip-path var(--nav-t) var(--sheet), opacity .16s var(--out), visibility 0s var(--nav-t); }
+.nav > .nav-sub.open{ transition:transform var(--nav-t) var(--sheet), clip-path var(--nav-t) var(--sheet), opacity .2s var(--out) .04s, visibility 0s; }
+.nav-wrap.still :is(.nav > *, .nav a, .nav .ic, .nav-chev, .nav-pill){ transition:none; }
+:root[data-motion="reduce"] :is(.nav > *, .nav > .nav-sub, .nav > .nav-sub.open, .nav-chev, .nav-pill, .nav-hl){ transition:none; }
+@media (prefers-reduced-motion:reduce){ :root:not([data-motion="full"]) :is(.nav > *, .nav > .nav-sub, .nav > .nav-sub.open, .nav-chev, .nav-pill, .nav-hl){ transition:none; } }
+:root[data-targets="on"] .nav a.sub{ height:48px; }
+.nav-chev{ flex:none; display:grid; margin-left:auto; transition:transform var(--nav-t) var(--sheet); }
+.nav a .nav-chev .ic{ color:var(--ink-3); }
+.nav a[aria-current="page"] .nav-chev .ic{ color:#fff; }
+.nav a[aria-expanded="true"] .nav-chev{ transform:rotate(90deg); }
+.more-pop .mb.sub{ margin-right:calc(var(--x) + 26px); }
+.more-pop .mb.sub .mb-c{ width:44px; height:44px; }
+
+/* ---------- the bill splitter ------------------------------------------------ */
+.bs-way{ display:flex; gap:8px; } .bs-way:empty{ display:none; } @media (max-width:480px){ .bs-way .more{ display:none; } }
+.bs-g{ display:grid; grid-template-columns:minmax(0,1.5fr) minmax(320px,1fr); gap:var(--gap); align-items:start; }
+.bs-side{ position:sticky; top:calc(var(--top-h) + 12px); min-width:0; }
+@media (max-width:1120px){ .bs-g{ grid-template-columns:minmax(0,1fr); } .bs-side{ position:static; } }
+.bs-start .meter{ width:min(280px, 100%); margin:14px 0 4px; } .bs-start .meter i{ transition:width .2s linear; }
+.bs-start .btn-ghost{ margin-top:8px; }
+.bs-top{ display:flex; align-items:flex-start; gap:18px; } .bs-top .fields{ flex:1; min-width:0; } .bs-top .att-o{ flex:none; width:92px; height:124px; margin-top:26px; }
+/* Who is there. */
+.bs-ppl{ display:grid; gap:14px; }
+.bs-ps{ display:flex; flex-wrap:wrap; gap:8px; margin:0; padding:0; list-style:none; }
+.bs-ps li{ display:flex; align-items:center; gap:9px; max-width:100%; height:44px; padding:0 14px 0 5px; border-radius:999px; background:var(--inset); font-weight:500; }
+.bs-ps .glyph, .bs-r .glyph{ width:34px; height:34px; font-size:14px; }
+.bs-ps li:has(.bs-x){ padding-right:4px; }
+.bs-x{ position:relative; flex:none; display:grid; place-items:center; width:30px; height:30px; margin-left:-4px; padding:0; border:0; border-radius:50%; background:none; color:var(--ink-3); }
+.bs-x::after{ content:""; position:absolute; inset:-7px -4px; }
+.bs-add1{ display:flex; gap:8px; } .bs-add1 .input{ flex:1; min-width:0; } .bs-add1 .btn, .bs-add .btn{ flex:none; }
+/* The names under an item. Not chosen is an outline; chosen is filled, with a check. */
+.bs-w{ display:flex; gap:8px; margin:0 -20px; padding:4px 20px; overflow-x:auto; scrollbar-width:none; overscroll-behavior-x:contain; }
+.bs-w::-webkit-scrollbar{ display:none; }
+.bs-w.cut{ -webkit-mask-image:linear-gradient(90deg, #000 calc(100% - 56px), transparent calc(100% - 4px)); mask-image:linear-gradient(90deg, #000 calc(100% - 56px), transparent calc(100% - 4px)); }
+.bs-w.cutl{ -webkit-mask-image:linear-gradient(90deg, transparent 4px, #000 56px); mask-image:linear-gradient(90deg, transparent 4px, #000 56px); }
+.bs-w.cut.cutl{ -webkit-mask-image:linear-gradient(90deg, transparent 4px, #000 56px calc(100% - 56px), transparent calc(100% - 4px)); mask-image:linear-gradient(90deg, transparent 4px, #000 56px calc(100% - 56px), transparent calc(100% - 4px)); }
+.bs-c{ flex:none; display:inline-flex; align-items:center; gap:6px; height:36px; max-width:200px; padding:0 14px; border:0; border-radius:999px; background:none; box-shadow:inset 0 0 0 1.5px color-mix(in srgb, var(--ink-3) 42%, transparent);
+  color:var(--ink); font:500 15px/1 var(--body, inherit); font-family:inherit; white-space:nowrap; cursor:pointer; transition:transform .12s var(--out); }
+.bs-c:active{ transform:scale(.97); }
+.bs-c .ic{ flex:none; margin-left:-3px; }
+.bs-c[aria-pressed="true"], .bs-c.many, .bs-c:has(input:checked){ background:var(--accent); box-shadow:none; color:#fff; font-weight:600; }
+.bs-c input{ position:absolute; opacity:0; pointer-events:none; } .bs-c:has(input:not(:checked)) .ic{ display:none; } .bs-c:has(input:focus-visible){ outline:3px solid var(--focus); outline-offset:2px; }
+.bs-c.many{ gap:0; padding:0 4px; max-width:none; } .bs-c.many:active{ transform:none; }
+.bs-c.many button{ display:inline-flex; align-items:center; justify-content:center; gap:6px; min-width:30px; height:36px; padding:0; border:0; border-radius:999px; background:none; color:inherit; font:inherit; font-size:18px; cursor:pointer; }
+.bs-c.many .nm{ padding:0 8px 0 10px; font-size:15px; } .bs-c.many b{ min-width:16px; text-align:center; font-variant-numeric:tabular-nums; }
+.bs-w.wrap{ flex-wrap:wrap; margin:0; padding:2px 0; overflow:visible; }
+/* An item, and what it comes to. */
+.bs-i{ position:relative; padding:4px 20px 12px; }
+.bs-i.x{ padding-bottom:4px; }
+.bs-i::after, .bs-add::after{ content:""; position:absolute; left:20px; right:0; bottom:0; height:1px; background:var(--sep); }
+.bs-n{ display:flex; align-items:center; gap:14px; width:100%; min-height:var(--row); padding:8px 0; border:0; border-radius:10px; background:none; color:inherit; font:inherit; text-align:left; cursor:pointer; }
+.bs-n .grow, .bs-r .grow{ min-width:0; } .bs-n .grow b, .bs-r .grow b, .bs-n .desc-sub, .bs-r .desc-sub{ display:block; } .bs-n b, .bs-r b{ font-weight:600; line-height:1.35; } .bs-n > b, .bs-r > b{ flex:none; font-variant-numeric:tabular-nums; }
+.bs-n .desc-sub .warn, .bs-n .warn{ color:var(--warn); font-weight:500; }
+.bs-add{ position:relative; display:grid; grid-template-columns:minmax(0,1fr) 68px 124px auto; gap:8px; padding:14px 20px 16px; } .bs-add .err{ grid-column:1 / -1; } .bs-add .err:empty{ display:none; }
+.bs-more{ padding:8px 6px 2px; }
+.bs-sum{ display:grid; gap:4px; padding:10px 20px 12px; } .bs-sum > div{ display:flex; justify-content:space-between; color:var(--ink-3); font-variant-numeric:tabular-nums; } .bs-sum .t{ color:var(--ink); font:600 19px/1.3 var(--display); letter-spacing:-.015em; }
+.bs-sum > .bs-off{ flex-wrap:wrap; align-items:center; gap:8px 14px; padding-top:4px; } .bs-off .bs-chk{ flex:1 1 220px; }
+.bs-chk{ display:flex; align-items:flex-start; gap:8px; margin:0; padding:0; border:0; background:none; color:var(--ink-3); font:inherit; font-size:14px; line-height:1.4; text-align:left; } .bs-chk .ic{ flex:none; margin-top:2px; } .bs-chk.warn{ color:var(--warn); } .bs-chk.pos{ color:var(--pos); }
+button.bs-chk{ cursor:pointer; } button.bs-chk span{ text-decoration:underline; text-underline-offset:3px; text-decoration-color:color-mix(in srgb, currentColor 45%, transparent); }
+/* Each one's share. */
+.bs-sumr .sp-bar{ height:12px; margin:12px 20px 4px; background:var(--fill); }
+.bs-rs{ padding:6px 0; }
+.bs-r{ display:flex; align-items:center; gap:12px; width:100%; min-height:58px; padding:8px 16px 8px 20px; border:0; background:none; color:inherit; font:inherit; text-align:left; cursor:pointer; }
+.bs-r > b{ font-size:17px; } .bs-r > .ic{ flex:none; color:var(--ink-3); transition:transform .2s cubic-bezier(.23,1,.32,1); } .bs-r[aria-expanded="true"] > .ic{ transform:rotate(90deg); }
+.sp-more ul.bs-d{ padding:0 20px 10px 66px; } .sp-more .bs-d li{ align-items:flex-start; justify-content:space-between; padding:8px 0; line-height:1.35; } .bs-d li > span:first-child{ display:grid; min-width:0; } .bs-d small{ color:var(--ink-3); font-size:13px; } .bs-d li > .num{ flex:none; } .bs-d .s{ font-weight:600; }
+.bs-sumr > .bs-chk{ margin:2px 20px 14px; }
+.bs-acts{ display:flex; flex-wrap:wrap; align-items:center; gap:8px; padding:14px 20px 18px; border-top:1px solid var(--sep); } .bs-acts .btn{ flex:1 1 auto; } .bs-in{ display:inline-flex; align-items:center; gap:6px; padding:0 8px; font-weight:600; }
+.list > .li.bs-old{ padding:0 12px 0 20px; }
+.bs-old .bs-n{ flex:1; min-width:0; }
+/* Adding it to the books. */
+.bs-bk{ display:grid; border-radius:16px; background:var(--inset); padding:4px 16px; margin:4px 0; } .bs-bk .sw-row{ min-height:58px; padding:8px 0; cursor:default; } .bs-bk label.sw-row{ cursor:pointer; } .bs-bk .sw-row + .sw-row{ border-top:1px solid var(--sep); } .bs-bk .sw-row > b{ flex:none; font-weight:600; font-variant-numeric:tabular-nums; }
+.bs-book:has([name="paid"][value="mine"]:checked) .bs-owe{ display:none; }
+form[data-form="bs-extra"] :is(.how-order, .how-even, .how-some){ display:none; }
+form[data-form="bs-extra"]:has([name="how"][value="order"]:checked) .how-order, form[data-form="bs-extra"]:has([name="how"][value="even"]:checked) .how-even, form[data-form="bs-extra"]:has([name="how"][value="some"]:checked) small.how-some{ display:block; }
+form[data-form="bs-extra"]:has([name="how"][value="some"]:checked) .field.how-some{ display:flex; }
+@media (max-width:820px){
+  .bs-w{ margin:0 -16px; padding:4px 16px; } .bs-i{ padding-left:16px; padding-right:16px; } .bs-i::after, .bs-add::after{ left:16px; } .bs-c, .bs-c.many button{ height:40px; } .bs-c.many button{ min-width:36px; }
+  .bs-add{ grid-template-columns:64px minmax(0,1fr) auto; padding:14px 16px 16px; } .bs-add > .input:first-child{ grid-column:1 / -1; }
+  .bs-sum{ padding-left:16px; padding-right:16px; } .bs-r{ padding:8px 12px 8px 16px; } .bs-sumr .sp-bar{ margin-left:16px; margin-right:16px; } .sp-more ul.bs-d{ padding:0 16px 10px 62px; } .bs-sumr > .bs-chk{ margin-left:16px; margin-right:16px; } .bs-acts{ padding:14px 16px 16px; }
+  .bs-top:not(:has(.att-o)) .fields{ grid-template-columns:repeat(2, minmax(0,1fr)); } .bs-top{ gap:14px; } .bs-top .att-o{ width:76px; height:104px; } .list > .li.bs-old{ padding:0 8px 0 16px; } }
+:root[data-targets="on"] :is(.bs-c, .bs-c.many button){ height:44px; }
+@media (hover:hover){ .bs-c:not([aria-pressed="true"], .many):hover{ background:var(--fill); } .bs-c:has(input:checked):hover{ background:var(--accent); } .bs-r:hover{ background:var(--hover); } .bs-x:hover{ background:var(--fill-2); color:var(--ink); } .bs-n:hover .grow > b{ text-decoration:underline; text-underline-offset:3px; text-decoration-thickness:1px; } }
 </style>
 </head>
 <body>
@@ -1648,7 +1748,7 @@ form[data-form="loan"]:not(:has([name="dir"][value="borrowed"]:checked)) .dir-bo
     <div class="brand">
       <b>Spend Tracker</b>
     </div>
-    <div class="nav-wrap"><span class="nav-hl" aria-hidden="true"></span><nav class="nav" id="nav" aria-label="Sections"></nav></div>
+    <div class="nav-wrap"><span class="nav-hl" aria-hidden="true"></span><span class="nav-pill" aria-hidden="true"></span><nav class="nav" id="nav" aria-label="Sections"></nav></div>
     <div class="side-foot"><div class="k">Net worth</div><div class="side-v"><div class="v num" id="side-nw">—</div><span id="side-eye"></span></div><div class="s" id="side-ch"></div><a class="side-sync" id="side-sync" href="#/settings/sync" hidden></a></div>
   </aside>
   <div class="main">
@@ -1675,6 +1775,7 @@ form[data-form="loan"]:not(:has([name="dir"][value="borrowed"]:checked)) .dir-bo
 <div id="toasts" role="status" aria-live="polite"></div>
 <div class="tip" id="tip" hidden></div>
 <input type="file" id="file" accept="application/json,.json" hidden>
+<input type="file" id="bs-file" accept="image/*" hidden aria-label="A photo of a receipt">
 <script>
 (() => {
 "use strict";
@@ -2282,6 +2383,8 @@ Object.assign(PATH, {
   clip:'<path d="M19.500 11.500l-7.800 7.800a4.600 4.600 0 0 1-6.500-6.500l8.300-8.300a3.100 3.100 0 0 1 4.400 4.400l-8.200 8.200a1.500 1.500 0 0 1-2.200-2.200l7.400-7.300"/>',
   file:'<path d="M6.500 3h7.500l4.500 4.500V21h-12zM14 3v4.500h4.500"/>',
   bills:'<path d="M5.500 3.500h13v17l-2.200-1.500-2.150 1.500-2.150-1.500-2.150 1.500-2.150-1.500-2.200 1.500z"/><path d="M9 8.500h6M9 12.500h6"/>',
+  calendar:'<rect x="3.500" y="5" width="17" height="15.500" rx="2.500"/><path d="M3.500 10h17M8 3v4M16 3v4M8 14h.01M12 14h.01M16 14h.01M8 17h.01M12 17h.01"/>',
+  split:'<path d="M12 21v-7.500L5.500 7M12 13.500L18.500 7M5 11.500V6.500h5M19 11.500V6.500h-5"/>',
   item:'<path d="M3.500 12.200V4.500a1 1 0 0 1 1-1h7.700l8.300 8.300a1 1 0 0 1 0 1.400l-7.300 7.300a1 1 0 0 1-1.400 0z"/><circle cx="8.200" cy="8.200" r="1.400"/>'
 });
 
@@ -2418,9 +2521,10 @@ function makeToasts(){
     if (!host) return;
     const el = document.createElement("div");
     el.className = "toast" + (o.tone ? " " + o.tone : "");
-    el.innerHTML = `<span>${esc(text)}</span>${o.undo ? `<button type="button" data-act="undo">Undo</button><i class="life" aria-hidden="true"></i>` : ""}`;
+    el.innerHTML = `<span>${esc(text)}</span>${o.undo ? `<button type="button" ${typeof o.undo === "function" ? "" : 'data-act="undo"'}>Undo</button><i class="life" aria-hidden="true"></i>` : ""}`;
     const t = { el, left: o.ms || (o.undo ? 6000 : 3200), at: 0, timer: 0, h: 0 };
     if (o.undo) el.style.setProperty("--life", t.left + "ms");
+    if (typeof o.undo === "function") el.querySelector("button").addEventListener("click", () => { drop(t); o.undo(); });
     host.appendChild(el); t.h = el.offsetHeight || 44; list.push(t);
     while (list.length > 4) drop(list[0], true);
     layout(); if (open) hold(t); else run(t); drag(t);
@@ -2438,10 +2542,22 @@ function toast(text, o = {}){ (toast.stack || (toast.stack = makeToasts())).add(
 const ROUTES = [
   ["overview", "Overview", "overview", "O"], ["accounts", "Accounts", "accounts", "A"],
   ["transactions", "Transactions", "tx", "T"], ["loans", "Loans & investments", "loans", "L"],
+  ["rates", "Rates", "rates", "C", "loans"], ["predictions", "Predictions", "predict", "P", "loans"],
   ["budgets", "Budgets", "budgets", "B"], ["reports", "Reports", "reports", "R"],
-  ["rates", "Rates", "rates", "C"], ["predictions", "Predictions", "predict", "P"],
   ["settings", "Settings", "settings", "S"]
 ];
+/* Pages that belong to Budgets. Each has an address under it, a title of its
+   own, and its own row in the sidebar, set in beneath Budgets. */
+const SUBS = [["bills", "Bill Calendar", "calendar", "I"], ["splitter", "Bill Splitter", "split", "D"]];
+const subNow = () => ui.route === "budgets" ? SUBS.find(x => x[0] === ui.budTab) : undefined;
+/* Every page in the order the sidebar shows them. A fifth value names the page
+   it sits under: Rates and Predictions under Loans & investments, the two bill
+   pages under Budgets. */
+const PAGES_ALL = ROUTES.flatMap(r => r[0] === "budgets" ? [r, ...SUBS.map(s => ["budgets/" + s[0], s[1], s[2], s[3], "budgets"])] : [r]);
+const hasUnder = id => PAGES_ALL.some(r => r[4] === id);
+/* The group a page belongs to, itself or the page it sits under; "" for one on its own. */
+const groupOf = id => { const r = PAGES_ALL.find(x => x[0] === id); return !r ? "" : r[4] || (hasUnder(id) ? id : ""); };
+const pageNow = () => { const s = subNow(); return s ? "budgets/" + s[0] : ui.route; };
 const PERIOD_ROUTES = new Set(["overview", "transactions", "reports"]);
 /* Reports is a page of wide charts and tables. A phone does not offer it at all:
    no link, no menu entry, and its address opens Overview instead. */
@@ -2850,17 +2966,17 @@ function vLoans(){
 const budKinds = () => Object.keys(BUD_KIND).filter(k => budIds().some(id => { const c = catOf(id); return c && c.kind === "expense" && budOpt(id).every === k; }));
 const budView = () => { const ks = budKinds(), every = ks.includes(ui.budKind) ? ui.budKind : ks.includes("month") ? "month" : ks[0] || "month", now = budStart(every, today()), at = ui.budAt && ui.budAt < now ? budStart(every, ui.budAt) : now;
   return { ks, every, start: at, now, current: at === now }; };
-/* Limits by kind, and, past a line, Bills: what is due rather than what is allowed. */
-const budTab = () => ui.budTab === "bills" ? "bills" : budView().every;
+/* Budgets by kind. Its calendar of bills and its splitter are pages of their own. */
+const budTab = () => ui.budTab || budView().every;
 const budTabs = () => { const ks = budKinds(), at = budTab(), a = (k, l) => `<a href="#/budgets/${k}" ${k === at ? 'aria-current="page"' : ""}>${l}</a>`;
-  return `<nav class="seg tabs bud-kinds" aria-label="Budgets and bills">${ks.length > 1 ? ks.map(k => a(k, BUD_KIND[k])).join("") : a(ks[0] || "month", "Budgets")}<span class="tab-gap" role="separator"></span>${a("bills", "Bills")}</nav>`; };
+  return ks.length > 1 ? `<nav class="seg tabs bud-kinds" aria-label="Kinds of budget">${ks.map(k => a(k, BUD_KIND[k])).join("")}</nav>` : ""; };
 /* The part of a budget that came from the one before is its own stretch of the
    bar, past the line where the limit ends, and the same mark stands beside
    its figure. What is spent runs over it once the limit itself is used up. */
 const carryBar = b => b.carry ? `<em style="left:${(b.lim / b.room * 100).toFixed(2)}%"></em>` : "";
 const carryText = (v, more = "") => `<span class="carry"><i></i><span class="num">+${money(v, { round: true })}</span> carried${more || " over"}</span>`;
 const budTip = (name, b) => tipAttr(name, [["Limit", money(b.lim)], ...(b.carry ? [["Carried over", "+" + money(b.carry)]] : []), ["Spent", money(b.spent)], [b.room - b.spent < 0 ? "Over by" : "Left", money(Math.abs(b.room - b.spent))]]);
-const vBudgets = () => `<div class="stack">${budTabs()}<div class="bud-body">${ui.budTab === "bills" ? vBills() : vLimits()}</div></div>`;
+const vBudgets = () => ui.budTab === "bills" ? vBills() : ui.budTab === "splitter" ? Splitter.view() : `<div class="stack">${budTabs()}<div class="bud-body">${vLimits()}</div></div>`;
 function vLimits(){
   const { every, start, current } = budView(), end = budEnd(every, start), now = today();
   const days = daysBetween(start, end) + 1, day = current ? daysBetween(start, now) + 1 : days, mark = day / days * 100;
@@ -3016,7 +3132,7 @@ const SETTINGS = {
       return `<div class="li rec"><span class="grow"><b class="truncate">${esc(r.desc || (c ? c.name : KIND_LABEL[r.kind] || "Entry"))}</b><span class="desc-sub">${repText(r.every, r.until)}${nx ? " · next " + fmtDate(nx, true) : " · finished"}${a ? " · " + esc(a.name) : ""}</span></span>
         <span class="num rec-amt${r.kind === "income" ? " pos" : ""}">${r.kind === "transfer" ? money(r.amount) : money((r.kind === "income" ? 1 : -1) * r.amount, { plus: true })}</span>
         <button class="btn btn-sm" data-act="rec-open" data-id="${r.id}">Edit</button><button class="btn btn-sm btn-ghost" data-act="rec-stop" data-id="${r.id}">Stop</button></div>`; }).join("")}</div></section>
-    <p class="fine">Each is added on its own when its day comes, and can then be changed or deleted like any entry. Edit opens its latest entry, where Repeat changes what comes next. Stop ends it and keeps the entries already made. <a class="link" href="#/budgets/bills">Expenses that repeat are also under Budgets, in Bills</a></p>`; },
+    <p class="fine">Each is added on its own when its day comes, and can then be changed or deleted like any entry. Edit opens its latest entry, where Repeat changes what comes next. Stop ends it and keeps the entries already made. <a class="link" href="#/budgets/bills">Expenses that repeat are also in Bill Calendar, under Budgets</a></p>`; },
   budgets: () => { const order = Object.keys(BUD_KIND), cats = S.categories.filter(c => c.kind === "expense" && S.budgets[c.id] > 0).sort((a, b) => order.indexOf(budOpt(a.id).every) - order.indexOf(budOpt(b.id).every));
     const totals = order.map(k => [k, cats.reduce((s, c) => s + (budOpt(c.id).every === k ? S.budgets[c.id] : 0), 0)]).filter(x => x[1]);
     if (!cats.length) return `<section class="panel">${empty("budgets", "No budgets yet", "A budget is a weekly, monthly or yearly limit on one kind of spending. Add one, and the Budgets page shows how it is going.", `<button class="btn btn-primary" data-act="add-budget">${icon("plus", 15)}Add budget</button>`)}</section>`;
@@ -3037,7 +3153,7 @@ const SETTINGS = {
           + (n ? setRow("Back up with photos and files", (n === 1 ? "1 file" : n + " files") + ", " + kb + ". Each is kept only on the device it was added on, so back up on that one.", `<button class="btn btn-sm" data-act="export-files">${icon("download", 14)}Export all</button>`) : ""); })()}
       ${setRow("Restore or import", "A backup from this app, or one from the original app.", `<button class="btn btn-sm" data-act="import">${icon("upload", 14)}Import</button>`)}
       ${setRow("Sample data", "Six months of invented figures to explore with.", `<button class="btn btn-sm" data-act="sample">Load sample</button>`)}
-      ${setRow("Erase everything", "Removes every account, entry, loan, budget and file from this device.", `<button class="btn btn-sm btn-danger" data-act="erase">Erase</button>`)}
+      ${setRow("Erase everything", "Removes every account, entry, loan, budget, bill split and file from this device.", `<button class="btn btn-sm btn-danger" data-act="erase">Erase</button>`)}
     </section>
     <p class="fine">Spend Tracker · Opus-Generated · ${S.tx.length.toLocaleString()} entries, ${S.accounts.length} accounts, ${S.loans.length} loans</p>`,
   keyboard: () => { const keys = KEYS;
@@ -3057,7 +3173,8 @@ const PAGE_ACTIONS = {
     const held = (S.items || []).filter(it => !itemParts(it).sale).length, add = investTab() && !(ui.loanTab === "holding" && !held);
     return `<select class="input select-sm" data-change="loan-per" aria-label="Cards per page">${options(CARD_PER, String(cardPer()))}</select>`
       + (add ? `<button class="btn" data-act="new-item">${icon("plus", 15)}Add item</button>` : ""); },
-  budgets: () => { if (ui.budTab === "bills") return billRules().length ? `<button class="btn" data-act="add-bill">${icon("plus", 15)}Add bill</button>` : "";
+  budgets: () => { if (ui.budTab === "splitter") return Splitter.action();
+    if (ui.budTab === "bills") return billRules().length ? `<button class="btn" data-act="add-bill">${icon("plus", 15)}Add bill</button>` : "";
     const v = budView(), w = v.every;
     return (v.current ? "" : `<button class="btn btn-ghost btn-sm" data-act="bud-step" data-key="0">This ${w}</button>`) +
       `<div class="stepper"><button type="button" class="icon-btn prev" data-act="bud-step" data-key="-1" aria-label="Previous ${w}" data-label="Previous">${icon("chevron", 18)}</button><b>${spanText(w, v.start)}</b><button type="button" class="icon-btn" data-act="bud-step" data-key="1" aria-label="Next ${w}" data-label="Next" ${v.current ? "disabled" : ""}>${icon("chevron", 18)}</button></div><a class="btn" href="#/settings/budgets">${icon("edit", 15)}Edit budgets</a>`; }
@@ -3762,16 +3879,44 @@ const Predict = (() => {
 function vPredictions(){ Predict.open(); return Predict.html(); }
 const VIEWS = { overview: vOverview, transactions: vTransactions, accounts: vAccounts, loans: vLoans, budgets: vBudgets, reports: vReports, rates: vRates, predictions: vPredictions, settings: vSettings };
 
-/* The blue pill glides from the page you left to the page you opened. */
-let navRoute = null, glideT = 0;
-function glideNav(fromTop, fromH, to){
-  const wrap = $(".nav-wrap"); $$(".nav-glide", wrap).forEach(x => x.remove());
-  const g = document.createElement("span"); g.className = "nav-glide"; g.setAttribute("aria-hidden", "true");
-  g.style.transition = "none"; g.style.height = fromH + "px"; g.style.transform = `translateY(${fromTop}px)`; wrap.prepend(g);
-  to.classList.add("arriving"); void g.offsetWidth; g.style.transition = "";
-  g.style.transform = `translateY(${to.offsetTop}px)`; g.style.height = to.offsetHeight + "px";
-  clearTimeout(glideT); glideT = setTimeout(() => { g.remove(); $$("#nav .arriving").forEach(x => x.classList.remove("arriving")); }, 330);
+/* The sidebar. A page with others under it shows them only while you are on it
+   or on one of them; pressing it again while you are there folds them away.
+   The rows are made once and stay. A change only says what is open and where
+   you are, and gives each row its new place; the stylesheet moves them there,
+   so drawing the page again, or a second press halfway, never breaks a move off. */
+let navRoute = null, navShut = false, navMoving = 0;
+const navSpot = new Map();
+function drawNav(at){
+  const nav = $("#nav"), wrap = $(".nav-wrap"), fresh = !nav.firstElementChild;
+  if (fresh){ const row = ([id, label, ic, , under]) => `<a href="#/${id}" data-page="${id}"${under ? ' class="sub"' : ""}${hasUnder(id) ? ` aria-controls="under-${id}"` : ""}>${icon(ic, under ? 18 : 20)}<span>${label}</span>${hasUnder(id) ? `<span class="nav-chev">${icon("chevron", 14)}</span>` : ""}</a>`;
+    nav.innerHTML = PAGES_ALL.filter(r => !r[4]).map(r => (r[0] === "settings" ? `<div class="nav-gap" role="separator"></div>` : "") + row(r) +
+      (hasUnder(r[0]) ? `<div class="nav-sub" id="under-${r[0]}" role="group" aria-label="${r[1]}">${PAGES_ALL.filter(x => x[4] === r[0]).map(row).join("")}</div>` : "")).join(""); }
+  if (navRoute !== at) navShut = false;
+  const open = navShut ? "" : groupOf(at); let changed = navRoute !== at;
+  $$("a", nav).forEach(a => { const id = a.dataset.page; if (id === at) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); if (hasUnder(id)) a.setAttribute("aria-expanded", String(id === open)); });
+  $$(".nav-sub", nav).forEach(g => { const on = g.id === "under-" + open; if (g.classList.contains("open") !== on) changed = true; g.classList.toggle("open", on); g.inert = !on; });
+  if (changed){ $(".nav-hl").style.opacity = "0"; clearTimeout(navMoving); navMoving = setTimeout(() => { navMoving = 0; const a = wrap.querySelector(".nav a:hover"); if (a && matchMedia("(hover:hover)").matches) hoverNav(a); }, 290); }
+  const still = fresh || !navSpot.size; if (still) wrap.classList.add("still"); placeNav(); if (still){ void nav.offsetWidth; wrap.classList.remove("still"); }
+  navRoute = at;
 }
+/* Where each row belongs once everything has come to rest, counted from the rows' own heights. */
+function placeNav(){
+  const nav = $("#nav"), GAP = 4; if (!nav.offsetWidth){ navSpot.clear(); return; } let y = 0;
+  const put = (el, v) => { const t = `translateY(${v}px)`; if (el.style.transform !== t) el.style.transform = t; };
+  for (const el of nav.children){
+    if (el.classList.contains("nav-gap")){ put(el, y + GAP); y += 9 + GAP; continue; }
+    if (el.classList.contains("nav-sub")){ let h = 0; for (const a of el.children){ put(a, h); navSpot.set(a, { y: y + h, h: a.offsetHeight, x: a.offsetLeft }); h += a.offsetHeight + GAP; }
+      el.style.height = h - GAP + "px"; put(el, y); if (el.classList.contains("open")) y += h; continue; }
+    put(el, y); navSpot.set(el, { y, h: el.offsetHeight, x: 0 }); y += el.offsetHeight + GAP; }
+  nav.style.height = y - GAP + "px";
+  const cur = navSpot.get(nav.querySelector("[aria-current]")), pill = $(".nav-pill"); pill.hidden = !cur; if (cur) overNav(pill, cur);
+}
+/* The pill and the pointer's highlight are one tall strip each, cut to the size of the row they lie under. */
+const overNav = (el, s) => { el.style.transform = `translateY(${s.y}px)`; el.style.clipPath = `inset(0 0 ${60 - s.h}px ${s.x}px round 11px)`; };
+/* The highlight appears in place, then slides; it never slides in from nowhere, and it waits while the rows are moving. */
+function hoverNav(a){ const hl = $(".nav-hl"), s = navSpot.get(a); if (navMoving || !s) return;
+  if (a.getAttribute("aria-current") === "page"){ hl.style.opacity = "0"; return; }
+  const fresh = hl.style.opacity !== "1"; if (fresh) hl.style.transition = "none"; overNav(hl, s); if (fresh){ void hl.offsetWidth; hl.style.transition = ""; } hl.style.opacity = "1"; }
 /* ---- motion helpers ---- */
 /* Segmented controls are drawn afresh on every change, so the old thumb is
    measured first and a slide is laid over the new one. */
@@ -4036,7 +4181,7 @@ const BGS = [
 const Lens = (() => {
   const NS = "http://www.w3.org/2000/svg", POOL = 12, R0 = 104;
   let R = R0;
-  const SEL = ":is(.num:not(input):not(:has(.num)), .day-h span):not(.side-foot *, .tip *), .chart text.val, .lim input";
+  const SEL = ":is(.num:not(input):not(:has(.num)), .day-h span):not(.side-foot *, .tip *), .chart text.val, .lim input, .bs input.num";
   const DOT = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2 2"><radialGradient id="g"><stop offset=".56" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><circle cx="1" cy="1" r="1" fill="url(#g)"/></svg>');
   const size = new WeakMap(), lit = new Map();
   let defs = null, slots = [], list = null, x = -1e5, y = -1e5, pend = 0, on = false, linger = 0;
@@ -4054,7 +4199,7 @@ const Lens = (() => {
     document.body.appendChild(defs);
     slots = [...defs.querySelectorAll("filter")].map(f => ({ f, id: f.id, d: f.querySelector("feMorphology"), b: f.querySelector("feGaussianBlur"), m: f.querySelector("feImage"), el: null }));
   }
-  const plain = el => el.matches(".chart text.val, .lim input");
+  const plain = el => el.matches(".chart text.val, .lim input, .bs input.num");
   function drop(el){ const slot = lit.get(el); if (slot) slot.el = null; el.style.removeProperty("filter"); el.classList.remove("pv-lit"); lit.delete(el); }
   function flush(){
     pend = 0;
@@ -4391,7 +4536,7 @@ function openHistory(anchor){
   const first = $("#histpop .hi"); if (first) first.focus({ preventScroll: true });
 }
 const KEYS = [["New entry", "N"], ["Search", "/"], ["Command palette", "Ctrl K"], ["Undo", "Ctrl Z"], ["Redo", "Ctrl Shift Z"], ["History of changes", "H"],
-  ["Go to Overview", "G O"], ["Go to Accounts", "G A"], ["Go to Transactions", "G T"], ["Go to Loans", "G L"], ["Go to Budgets", "G B"], ["Go to Bills, in Budgets", "G I"], ["Go to Reports", "G R"], ["Go to Rates", "G C"], ["Go to Predictions", "G P"], ["Go to Settings", "G S"],
+  ["Go to Overview", "G O"], ["Go to Accounts", "G A"], ["Go to Transactions", "G T"], ["Go to Loans", "G L"], ["Go to Rates", "G C"], ["Go to Predictions", "G P"], ["Go to Budgets", "G B"], ["Go to Bill Calendar", "G I"], ["Go to Bill Splitter", "G D"], ["Go to Reports", "G R"], ["Go to Settings", "G S"],
   ["Earlier or later period", "[ ]"], ["Previous or next page of entries", "Shift ← →"],
   ["Open the focused entry", "Enter"], ["Pick the focused entry", "X"], ["Delete the focused entry", "Delete"], ["Move between entries", "↑ ↓"],
   ["Hide or show amounts", "."], ["See every hidden figure, while held", "Alt"], ["A wider circle around the pointer, while held", "Shift"],
@@ -4403,16 +4548,10 @@ const eyeBtn = (cls = "") => `<button type="button" class="eye ${cls}" data-act=
 
 function render(){
   if (!offered(ui.route)){ const to = ui.route === "predictions" ? "rates" : "overview"; ui.route = to; history.replaceState(null, "", "#/" + to); }
-  const route = VIEWS[ui.route] ? ui.route : "overview", meta = ROUTES.find(r => r[0] === route);
+  const route = VIEWS[ui.route] ? ui.route : "overview", at = pageNow(), meta = PAGES_ALL.find(r => r[0] === at) || ROUTES[0];
   document.title = meta[1] + " · Spend Tracker";
   $("#title").textContent = meta[1];
-  const was = $("#nav [aria-current]"), wasTop = was ? was.offsetTop : null, wasH = was ? was.offsetHeight : 0;
-  $("#nav").innerHTML = ROUTES.map(([id, label, ic], i) =>
-    (id === "settings" ? `<div class="nav-gap" role="separator"></div>` : "") + `<a href="#/${id}" ${id === route ? 'aria-current="page"' : ""}>${icon(ic, 20)}<span>${label}</span></a>`).join("");
-  { const cur = $("#nav [aria-current]");
-    if (navRoute !== route){ $(".nav-hl").style.opacity = "0";
-      if (cur && wasTop !== null && navRoute !== null && !reduceMotion() && !document.hidden && !phone()) glideNav(wasTop, wasH, cur); }
-    navRoute = route; }
+  drawNav(at);
   /* The phone's tab bar follows the sidebar's order: Accounts, then Activity. */
   $("#tabbar").innerHTML = [["overview", "Overview", "overview"], ["accounts", "Accounts", "accounts"]].map(([id, l, ic]) => `<a href="#/${id}" ${id === route ? 'aria-current="page"' : ""}>${icon(ic, 22)}${l}</a>`).join("") +
     `<button type="button" class="add" data-act="new-tx" aria-label="New entry"><span>${icon("plus", 22)}</span></button>` +
@@ -4442,6 +4581,7 @@ function render(){
   if (ui.privFx){ ui.privFx = false; privacyFx(); }
   view.classList.toggle("has-af", !!view.querySelector(".af"));
   Scrub.build(); stuckHeads();
+  if (at === "budgets/splitter") Splitter.settle();
   { const hp = $("#histpop"); if (hp && popOpen(hp)) paintHistory(); }
   paintBell(); { const dp = $("#duespop"); if (dp && popOpen(dp)) paintDues(); }
   refreshMoneyLog();
@@ -5048,12 +5188,14 @@ const Files = (() => {
     /* Asked once, so the browser does not clear the files when it runs short of room. */
     try{ if (navigator.storage && navigator.storage.persist && !(await navigator.storage.persisted())) navigator.storage.persist().catch(() => {}); }catch(e){}
   }
+  /* One file kept for something other than an entry: the photo of a receipt being split. */
+  async function keep(f){ const s = await small(f); if (!s.blob.size || s.blob.size > CAP) return null; const m = { id: uid("f"), name: s.name, type: s.type, size: s.blob.size }; await put([{ ...m, blob: s.blob, at: Date.now() }]); return m; }
   const drop = id => { if (!draft) return; draft.files = (draft.files || []).filter(m => m.id !== id); paint(); const b = dlg.querySelector('[data-act="file-add"]'); if (b) b.focus({ preventScroll: true }); };
   /* Pictures open here. A PDF opens in its own tab. Anything else is only ever
      downloaded: opened here, a page or a drawing could run as part of this app. */
   let url = "";
   async function show(id){
-    const m = ((draft && draft.files) || []).find(x => x.id === id); if (!m) return; let r; try{ r = await get(id); }catch(e){}
+    const m = ((draft && draft.files) || []).concat(Splitter.files()).find(x => x.id === id); if (!m) return; let r; try{ r = await get(id); }catch(e){}
     if (!r) return toast("“" + m.name + "” is on the device it was added on. Files do not travel with sync.", { ms: 5000 });
     const pic = PIC.test(r.type), pdf = r.type === "application/pdf"; free(); url = URL.createObjectURL(new Blob([r.blob], { type: pic || pdf ? r.type : "application/octet-stream" }));
     fdlg.innerHTML = `<header class="dlg-h"><h2 id="fv-t" class="truncate">${esc(m.name)}</h2><button type="button" class="icon-btn" data-act="file-close" aria-label="Close" data-label="Close">${icon("x")}</button></header>
@@ -5064,7 +5206,7 @@ const Files = (() => {
   const free = () => { const u = url; url = ""; if (u) setTimeout(() => URL.revokeObjectURL(u), 60000); };
   fdlg.addEventListener("close", () => { free(); fdlg.innerHTML = ""; });
   /* Every file some entry refers to, now or if a change is undone. */
-  function wanted(){ const s = new Set(), add = t => ((t && t.files) || []).forEach(m => s.add(m.id)); S.tx.forEach(add);
+  function wanted(){ const s = new Set(), add = t => ((t && t.files) || []).forEach(m => s.add(m.id)); S.tx.forEach(add); add({ files: Splitter.files() });
     [...past, ...future, ...log].forEach(h => (((h.patch || {}).tx) || []).forEach(([, b, a]) => { add(b); add(a); })); return s; }
   async function sweep(){
     const f = flag(); if (!f) return;
@@ -5082,14 +5224,544 @@ const Files = (() => {
     for (const m of listed()){ const t = files && Object.prototype.hasOwnProperty.call(files, m.id) ? files[m.id] : null; if (typeof t !== "string" || !ID.test(m.id)) continue;
       try{ const b = Uint8Array.from(atob(t), c => c.charCodeAt(0)); list.push({ id: m.id, name: String(m.name), type: String(m.type || ""), size: b.length, blob: new Blob([b], { type: String(m.type || "") }), at: Date.now() }); }catch(e){} }
     if (list.length) await put(list); return list.length; }
-  return { row, fill, add, drop, show, sweep, pack, unpack, listed, sizeText, erase: () => { if (flag()) flag("erase"); }, get busy(){ return busy > 0; } };
+  return { row, fill, add, keep, drop, show, sweep, pack, unpack, listed, sizeText, erase: () => { if (flag()) flag("erase"); }, get busy(){ return busy > 0; } };
+})();
+
+/* ---- a receipt's text, turned into items ----
+   Lines come from a photo or from pasted text. Each amount goes with the words
+   on its line or just above it; the lines a receipt adds for itself (service
+   charge, tax, tip, discount) are kept apart, and the ones that only restate a
+   sum are left out. A receipt says its own total, so the result is checked
+   against it: where a price and "2 @ 80.00" disagree, or a tax may or may not
+   be in the prices, the reading that adds up is the one taken. Many receipts
+   print prices in whole pesos ("Chicken skin 218") and only the total with
+   centavos, so each text is read both ways, with and without whole numbers
+   counted as prices. */
+const Receipt = (() => {
+  const letters = v => (String(v).match(/\p{L}/gu) || []).length;
+  const NUM = "\\d{1,3}(?:,\\d{3})+(?:\\.\\d{1,2})?|\\d+\\.\\d{1,2}|\\d+,\\d{2}";
+  const num = v => { let t = String(v).replace(/[^\d.,]/g, ""); if (/^\d+,\d{2}$/.test(t)) t = t.replace(",", "."); return Math.round(parseFloat(t.replace(/,/g, "")) * 100); };
+  /* The amount a line ends with, if it does: not a price each ("@ 80.00"), and not the tail of a number that was cut short. */
+  function endAmount(t, whole){
+    const m = new RegExp("^(.*?)(\\(|[-−–]\\s?)?(?:[₱$€£¥#]|php|rp\\.?|\\b[pfr](?=\\d))?\\s*(" + NUM + (whole ? "|\\d{2,6}" : "") + ")\\s*(\\)|-)?\\s*(?:php|[a-z*]{1,2})?\\s*[.|]?$", "i").exec(t); if (!m) return null;
+    const before = m[1], at = t.lastIndexOf(m[3]); if (/[\d.,]/.test(t[at - 1] || "") || /(?:@|\b\d{1,3}\s*[x×]|\bat)\s*$/i.test(before)) return null;
+    if (/\d[/:-]$/.test(before)) return null;
+    return { label: before.trim(), a: num(m[3]) * (m[2] || m[4] ? -1 : 1), short: /\.\d$/.test(m[3]), w: /^\d+$/.test(m[3]) };
+  }
+  /* "2 x Iced tea", "1 pcs @ 240.00", "Iced tea 2 @ 80.00", "Iced tea 2 80.00": how many, at how much each, of what. */
+  function count(label, a, whole){
+    const t = label.trim(); let m;
+    const N = "(\\d{1,3})", U = "(?:pcs?|pc|x|×|ea|units?|orders?|btl|bot)\\.?", P = "(" + NUM + (whole ? "|\\d{2,6}" : "") + ")";
+    if ((m = new RegExp("^(?:₱|#|php|rp|p)?\\.?\\s?" + P + "\\s*(?:@|x|×|\\*)\\s*" + N + "\\s*(?:" + U + ")?$", "i").exec(t)) && +m[2]) return { n: +m[2], unit: num(m[1]), name: "" };
+    if ((m = new RegExp("^" + N + "\\s*(?:" + U + ")?\\s*(?:@|x|×|at)\\s*" + P + "?\\s*(.*)$", "i").exec(t)) && +m[1]) return { n: +m[1], unit: m[2] ? num(m[2]) : 0, name: m[3] };
+    if ((m = new RegExp("^" + N + "\\s*" + U + "\\s*\\S{0,2}\\s*" + P + "\\s*(.*)$", "i").exec(t)) && +m[1]) return { n: +m[1], unit: num(m[2]), name: m[3] };
+    if ((m = new RegExp("^(.*?)\\s+" + N + "\\s*(?:" + U + ")?\\s*(?:@|x|×|at)\\s*" + P + "\\s*$", "i").exec(t)) && +m[2]) return { n: +m[2], unit: num(m[3]), name: m[1] };
+    if ((m = new RegExp("^(.*?)\\s+" + N + "\\s+" + P + "$").exec(t)) && +m[2] && +m[2] * num(m[3]) === a) return { n: +m[2], unit: num(m[3]), name: m[1] };
+    if ((m = new RegExp("^" + N + "\\s*" + U + "\\s+(.+)$", "i").exec(t)) && +m[1]){ const r = new RegExp("^(.*?)\\s+" + P + "$").exec(m[2]); return r ? { n: +m[1], unit: num(r[2]), name: r[1] } : { n: +m[1], unit: 0, name: m[2] }; }
+    if ((m = new RegExp("^" + N + "\\s+(\\p{L}.*)$", "u").exec(t)) && +m[1] && (a == null || a % +m[1] === 0)){ const r = new RegExp("^(.*?)\\s+" + P + "$").exec(m[2]); return r ? { n: +m[1], unit: num(r[2]), name: r[1] } : { n: +m[1], unit: 0, name: m[2] }; }
+    if ((m = /^(.*\p{L}.*?)\s*[x×]\s*(\d{1,2})$/iu.exec(t)) && +m[2]) return { n: +m[2], unit: 0, name: m[1] };
+    return { n: 0, unit: 0, name: t };
+  }
+  const SMALL = /^(and|of|with|w|the|in|on|sa|ng|na|at|de|la|a)$/i;
+  function tidy(v){
+    let t = String(v || "").replace(/^\s*[x×]{1,2}\s+(?=\p{L}{2})/iu, "").replace(/[_~|\\]+/g, " ").replace(/\.{2,}/g, " ").replace(/\s+/g, " ").replace(/^[^\p{L}\p{N}(]+|[^\p{L}\p{N})%]+$/gu, "").trim();
+    if (letters(t) < 2) return "";
+    const caps = (t.match(/\p{Lu}/gu) || []).length; if (t === t.toUpperCase() || (caps > 3 && caps > letters(t) * .6)) t = t.toLowerCase().replace(/\p{L}[\p{L}'’]*/gu, (w, i) => i && SMALL.test(w) ? w : w[0].toUpperCase() + w.slice(1));
+    return t.slice(0, 60);
+  }
+  /* A photo turns "Subtotal" into "Subttl" or "Sub Tofal": a long word a letter or two off one of these is that word. */
+  const KNOWN = ["subtotal", "discount", "service", "total", "amount"];
+  const apart = (a, b) => { let r = Array.from({ length: b.length + 1 }, (_, i) => i); for (let i = 1; i <= a.length; i++){ const n = [i]; for (let j = 1; j <= b.length; j++) n[j] = Math.min(r[j] + 1, n[j - 1] + 1, r[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); r = n; } return r[b.length]; };
+  const near1 = w => w.length < 5 || KNOWN.includes(w) ? w : KNOWN.find(k => w[0] === k[0] && Math.abs(w.length - k.length) < 3 && apart(w, k) <= (k.length > 7 ? 2 : 1)) || w;
+  function kindOf(label){
+    const t = " " + label.toLowerCase().replace(/[^\p{L}\p{N}%/&.-]+/gu, " ").replace(/\p{L}{5,}/gu, near1).replace(/\bsu[a-z]\W{0,2} ?total\b/, "subtotal").replace(/(\p{L})\.(?=\s|$)/gu, "$1").trim() + " ";
+    if (/ less:? vat | vat (exemption|discount|relief) /.test(t)) return "lessvat";
+    if (/ (disc|disc\.|discount|discounts|senior|pwd|sc\/pwd|voucher|coupon) /.test(t) && !/before disc/.test(t)) return "discount";
+    if (/ (service|serv\.?|svc\.?|svs) ?(charge|chg|chrg|ch|crg|fee)?\.? /.test(t)) return "service";
+    if (/ (tip|tips|gratuity) /.test(t)) return "tip";
+    if (/ delivery (fee|charge) | packaging | take ?out charge | corkage /.test(t)) return "other";
+    if (/ (city|manila|makati|quezon|taguig|pasig|pasay|cebu|davao|laguna|cavite|rizal|bulacan|philippines|street|avenue|barangay|brgy\.?|zip) $/.test(t)) return "skip";
+    if (/ sub ?-?total /.test(t) || /^ (food |gross |total |net )?sales /.test(t) && !/vat|excl|exempt|zero|net/.test(t) || /^ gross( amount)? $/.test(t)) return "sub";
+    if (/ (am\S{2,4} due|amt\.? due|total due|grand ?total|total amount|bill total|total bill|balance due|total payable|please pay) /.test(t)) return "total";
+    if (/^ total \d+ (items?|pcs?) /.test(t)) return "total"; if (/^ total (no of )?(items?|qty|quantity|guests?|pax) /.test(t)) return "skip";
+    /* a speck in front of it does not make it something else */
+    if (/^ (\S{1,3} )?total /.test(t) && !/ (items?|qty|quantity|disc\w*|vat|tax|sales|paid|change|cash|tender\w*|guests?|pax) /.test(t)) return "total";
+    if (/ (vat|tax|gst|hst|pst|sst) /.test(t)) return / (vat ?able|exempt|excl\.?|exclusive|zero|net|less|reg|tin|sales?) /.test(t) ? "skip" : "tax";
+    if (/ (vatable|vat-able|excl\.?|zero.?rated|net|change|cash|gcash|maya|card|visa|mastercard|amex|debit|credit|tender(ed)?|payment|paid|rounding|tin|cashier|server|staff|served by|terminal|pos|guests?|pax|covers|invoice|receipt|approval|ref(erence)?|balance|loyalty|points) /.test(t) || /^ (table|date|time|bill|order|check|or|si|min|s\/n|sn|no|qty|description|items?|thank|tel|phone|start) /.test(t) && !/ (juice|soup|rice) /.test(t)) return "skip";
+    return "item";
+  }
+  const MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
+  /* The first date in it that is not in the future. Written as 03/04, it is read whichever way puts it nearer to today. */
+  function dateIn(texts, now){
+    const p2 = n => String(n).padStart(2, "0"), ok = (y, m, d) => { y = +y; if (y < 100) y += 2000; m = +m; d = +d; if (m < 1 || m > 12 || d < 1 || d > new Date(y, m, 0).getDate()) return ""; const at = y + "-" + p2(m) + "-" + p2(d); return at <= now && at > (+now.slice(0, 4) - 3) + now.slice(4) ? at : ""; };
+    for (const t of texts){ let m;
+      if ((m = /\b(20\d\d)[-/.](\d{1,2})[-/.](\d{1,2})\b/.exec(t))){ const a = ok(m[1], m[2], m[3]); if (a) return a; }
+      if ((m = /\b(\d{1,2})[-/.](\d{1,2})[-/.](20\d\d|\d\d)\b/.exec(t))){ const a = [ok(m[3], m[1], m[2]), ok(m[3], m[2], m[1])].filter(Boolean).sort(); if (a.length) return a[a.length - 1]; }
+      if ((m = /\b([a-z]{3})[a-z]*\.?[ -](\d{1,2})(?:st|nd|rd|th)?,?[ -]+(20\d\d|\d\d)\b/i.exec(t))){ const a = ok(m[3], MONTHS.indexOf(m[1].toLowerCase()) + 1, m[2]); if (a) return a; }
+      if ((m = /\b(\d{1,2})(?:st|nd|rd|th)?[ -]([a-z]{3})[a-z]*\.?,?[ -]+(20\d\d|\d\d)\b/i.exec(t))){ const a = ok(m[3], MONTHS.indexOf(m[2].toLowerCase()) + 1, m[1]); if (a) return a; } }
+    return ""; }
+  /* Every way of choosing from a short list, fewest changes first. */
+  const choices = n => Array.from({ length: 1 << n }, (_, i) => i).sort((a, b) => bits(a) - bits(b) || a - b), bits = i => { let c = 0; while (i){ c += i & 1; i >>= 1; } return c; };
+  const NAMES = { service: "Service charge", tax: "Tax", tip: "Tip", discount: "Discount", lessvat: "Less VAT", other: "" };
+
+  /* What the lines say it comes to, off by how much of its own total. */
+  const comes = r => r.items.reduce((s, x) => s + x.a, 0) + r.extras.reduce((s, x) => s + (x.kind === "discount" ? -x.a : x.a), 0), off = r => r.total && r.items.length ? Math.abs(comes(r) - r.total) / r.total : 9;
+  function parse(rows, now){
+    const a = pass(rows, now, false), b = pass(rows, now, true);
+    if (a.fits || !b.items.length) return a; if (b.fits || !a.items.length) return b;
+    return off(a) <= off(b) && (a.total || a.items.length >= b.items.length) ? a : b; }
+  /* A quantity in a column of its own goes in front, and a figure split by a space is one figure again. */
+  const straight = t => String(t).replace(/\b(rp|php|p)\.\s?(?=\d)/gi, "$1").replace(/^(.*\p{L}.*?)\s{2,}(\d{1,2})\s+(?=\S*\d)/u, "$2 pcs $1  ").replace(/(\d),\s(?=\d{3}(?!\d))/g, "$1,").replace(/(\d)\s?\.\s(?=\d{2}(?!\d))/g, "$1.").replace(/(\d)\s+(?=[.,]\d{2,3}(?!\d))/g, "$1").replace(/\s+/g, " ").trim();
+  function pass(rows, now, whole){
+    const src = rows.map(r => typeof r === "string" ? { t: r, c: 100 } : r).map(r => ({ t: straight(r.t), c: r.c })).filter(r => r.t);
+    const L = src.map((r, i) => { const a = endAmount(r.t, whole); return a ? { ...a, c: r.c, i } : { label: r.t, a: null, c: r.c, i }; });
+    /* Above the items stand dates and numbers of its own: a whole number up there is not a price. */
+    if (whole){ const end = L.findIndex(r => r.a != null && /^(sub|total)$/.test(kindOf(r.label))), top = src.slice(0, end < 0 ? src.length : end).reduce((h, r, i) => /\d{1,2}[-/]\d{1,2}[-/]\d{2,4}|\d{1,2}:\d{2}|\b(tin|vat reg|tel|cashier|invoice|receipt|qty|description|table|order) ?(no|#|:|\b)/i.test(r.t) ? i : h, -1);
+      if (L.some((r, i) => i > top && r.a != null && (end < 0 || i < end))) for (let i = 0; i <= top; i++) if (L[i].w) L[i] = { label: src[i].t, a: null, c: src[i].c, i }; }
+    const named = r => letters(count(r.label, r.a, whole).name) >= 2, lines = [];
+    /* Amounts on lines of their own belong to the labels just above them, in order: one of each, or a column of each. */
+    let above = [];
+    const label = r => { const c = count(r.label, null, whole), bare = letters(c.name) < 2, last = above[above.length - 1];
+      if (bare && c.n && last){ last.n = c.n; last.unit = c.unit; } else if (last && !bare && /^\s*[-–+(]/.test(r.label) && !last.n){ last.label += " " + r.label; } else if (!bare) above.push({ label: r.label, c: r.c, i: r.i, n: 0, unit: 0 }); };
+    for (let i = 0; i < L.length; i++){ const r = L[i];
+      if (r.a == null){ label(r); continue; }
+      if (named(r)){ lines.push({ label: r.label, c: r.c, i: r.i, a: r.a, short: r.short, n: 0, unit: 0 }); above = []; continue; }
+      let j = i; while (j + 1 < L.length && L[j + 1].a != null && !named(L[j + 1])) j++;
+      const run = L.slice(i, j + 1); if (run.length === 1){ const c = count(r.label, r.a, whole), last = above[above.length - 1]; if (c.n && last){ last.n = c.n; last.unit = c.unit; } }
+      const to = above.slice(-run.length); to.forEach((l, k) => lines.push({ label: l.label, c: l.c, i: l.i, a: run[k].a, short: run[k].short, n: l.n, unit: l.unit }));
+      above = []; i = j; }
+    /* On a leaning photo the total's amount can land just above the word. */
+    if (!lines.some(l => kindOf(l.label) === "total")){ const k = L.findIndex((r, i) => i && r.a == null && kindOf(r.label) === "total" && L[i - 1].a != null && !named(L[i - 1]) && !(L[i + 1] && L[i + 1].a != null)); if (k > 0) lines.push({ label: L[k].label, c: L[k].c, i: k, a: L[k - 1].a, short: L[k - 1].short, n: 0, unit: 0 }); }
+
+    let items = []; const extras = [], maybe = []; let sub = 0, total = 0, short = false, shut = false;
+    for (const l of lines){ const k = kindOf(l.label), a = l.a;
+      if (k === "sub"){ if (!sub) sub = a; shut = shut || items.length > 0; }
+      else if (k === "total"){ if (a > 0 && (!total || !shut)){ total = a; short = l.short; } shut = shut || items.length > 0; }
+      else if (k === "tax" || k === "lessvat"){ if (a && !maybe.some(x => x.kind === k && Math.abs(x.a) === Math.abs(a))) maybe.push({ kind: k === "tax" ? "tax" : "discount", label: tidy(l.label.replace(/\bamount\b/i, "")) || NAMES[k], a: Math.abs(a) }); }
+      else if (k === "service" || k === "tip" || k === "discount" || (k === "other" && a > 0)){ if (a && !extras.some(x => x.kind === k && (k !== "other" || Math.abs(x.a) === Math.abs(a)))) extras.push({ kind: k, label: k === "service" || k === "tip" ? NAMES[k] : tidy(l.label) || NAMES[k], a: Math.abs(a) }); }
+      else if (k === "item" && shut && sub && !total && a > 0){ const label = tidy(l.label); if (label && maybe.length < 6) maybe.push({ kind: "other", label, a }); }
+      else if (k === "item" && !shut){
+        if (a < 0){ extras.push({ kind: "discount", label: tidy(l.label) || "Discount", a: -a }); continue; }
+        const c = l.n ? { n: l.n, unit: l.unit, name: l.label } : count(l.label, a, whole), name = tidy(c.name); if (!name || !(a > 0)) continue;
+        const n = Math.min(99, Math.max(1, c.n || 1)); items.push({ name, n, a, c: l.c, i: l.i, alt: c.unit && c.unit * n !== a ? c.unit * n : 0 }); } }
+
+    /* What the receipt says it comes to, against what was read. */
+    const sum = l => l.reduce((s, x) => s + x.a, 0), signed = x => x.kind === "discount" ? -x.a : x.a, near = (v, t) => short ? v >= t && v < t + 10 : Math.abs(v - t) <= 1;
+    const pool = extras.map(x => ({ ...x, on: true })).concat(maybe.map(x => ({ ...x, on: false }))).slice(0, 8), alts = items.filter(x => x.alt).slice(0, 8); let fits = false;
+    if (total || sub) search: for (const p of choices(alts.length)){
+      const it = sum(items) + alts.reduce((s, x, i) => s + (p >> i & 1 ? x.alt - x.a : 0), 0); if (sub && total && !near(it, sub) && Math.abs(it - sub) > 1) continue;
+      for (const e of choices(pool.length)){ const on = pool.map((x, i) => x.on !== !!(e >> i & 1)), v = it + pool.reduce((s, x, i) => s + (on[i] ? signed(x) : 0), 0);
+        if (total ? !near(v, total) : !(e === 0 && Math.abs(it - sub) <= 1)) continue;
+        alts.forEach((x, i) => { if (p >> i & 1) x.a = x.alt; }); pool.forEach((x, i) => { x.on = on[i]; }); if (total) total = v; fits = items.length > 0; break search; } }
+    /* The two sums disagree with each other: go by the total alone. */
+    if (!fits && total && sub) for (const e of choices(pool.length)){ const on = pool.map((x, i) => x.on !== !!(e >> i & 1)), v = sum(items) + pool.reduce((s, x, i) => s + (on[i] ? signed(x) : 0), 0);
+      if (near(v, total)){ pool.forEach((x, i) => { x.on = on[i]; }); total = v; fits = items.length > 0; break; } }
+    /* Still not: one line that is no item of the bill, or the first few, may have been taken for some. Without it, does the rest come to the total? */
+    if (!fits && total && items.length > 2){ const was = items, less = [...was.map((x, i) => was.filter((_, k) => k !== i)), ...[2, 3, 4].filter(d => was.length > d + 1).map(d => was.slice(d))];
+      hunt: for (const l of less) for (const e of choices(pool.length)){ const on = pool.map((x, i) => x.on !== !!(e >> i & 1)), v = sum(l) + pool.reduce((s, x, i) => s + (on[i] ? signed(x) : 0), 0);
+        if (Math.abs(v - total) <= 1 && bits(e) < 2){ items = l; pool.forEach((x, i) => { x.on = on[i]; }); fits = true; break hunt; } } }
+    /* The place is named at the top, above the first item, on a line with no price. It is never one of the items; when in doubt it is left for you to say. */
+    const first = Math.min(...lines.map(l => l.i), ...L.filter(r => r.a != null).map(r => r.i), src.length);
+    const shop = src.slice(0, Math.min(8, first)).find(r => r.c >= 70 && letters(r.t) >= 4 && letters(r.t) > r.t.length * .6 && !/\d{3}/.test(r.t) && !endAmount(r.t, true) && kindOf(r.t) === "item" && !/owned|operated|tin\b|receipt|invoice|welcome|street|\bst\b|\bave|city|unit|level|floor|copy|dine|take ?out|amount|price/i.test(r.t));
+    return { name: shop ? tidy(shop.t).replace(/^the (?=.{4})/i, "") : "", date: dateIn(src.map(r => r.t), now), total, fits,
+      sure: items.length ? Math.min(...items.map(x => x.c)) : 0, off: total && items.length ? Math.abs(sum(items) + pool.reduce((s, x) => s + (x.on ? signed(x) : 0), 0) - total) : 1e9, items: items.map(({ name, n, a }) => ({ name, n, a })), extras: pool.filter(x => x.on).map(({ kind, label, a }) => ({ kind, label, a })) };
+  }
+
+  /* Pieces of text with their places on the photo, put back into lines. Paper
+     curls and photos lean, so a piece is matched to the one on its left by
+     where that one's own baseline would be by then, not by its height. */
+  function assemble(list){
+    const L = list.map(l => ({ ...l, t: l.t.trim() })).filter(l => l.t && /[\p{L}\p{N}]/u.test(l.t) && (l.c >= 35 || /\d[.,]\d/.test(l.t)) && l.x1 > l.x0 && l.y1 > l.y0); if (!L.length) return [];
+    const mid = a => a.slice().sort((x, y) => x - y)[a.length >> 1], h = mid(L.map(l => l.y1 - l.y0));
+    const tilt = L.filter(l => l.c >= 60 && l.x1 - l.x0 > 3 * h).map(l => ({ y: l.b[1], w: l.x1 - l.x0, s: (l.b[3] - l.b[1]) / Math.max(1, l.b[2] - l.b[0]) })).filter(t => Math.abs(t.s) < .3);
+    const slope = y => { let a = 0, b = 0; tilt.forEach(t => { const w = t.w * Math.exp(-(((y - t.y) / (8 * h)) ** 2)); a += w * t.s; b += w; }); return b > 1e-6 ? a / b : 0; };
+    const pairs = []; L.forEach((r, i) => L.forEach((l, j) => { if (i === j || l.x1 > r.x0 + h * .6 || l.x0 >= r.x0) return;
+      const d = Math.abs(l.b[3] + slope(l.b[3]) * (r.x0 - l.x1) - r.b[1]); if (d < h * .6) pairs.push({ i, j, d: d + (r.x0 - l.x1) / 400 * h * .1 }); }));
+    pairs.sort((a, b) => a.d - b.d); const left = new Map(), right = new Map(); pairs.forEach(({ i, j }) => { if (!left.has(i) && !right.has(j)){ left.set(i, j); right.set(j, i); } });
+    const cx = mid(L.map(l => (l.x0 + l.x1) / 2));
+    return L.map((l, i) => i).filter(i => !left.has(i)).map(i => { const s = [L[i]]; for (let k = i; right.has(k); ){ k = right.get(k); s.push(L[k]); } const f = s[0];
+      return { t: s.reduce((t, x, k) => !k ? x.t : /\d$/.test(t) && /^[.,]?\s?\d{2}(\s?[a-z*]{1,2})?$/i.test(x.t) && x.x0 - s[k - 1].x1 < h * 1.3 ? t + "." + x.t.replace(/^[.,]?\s?/, "") : t + "  " + x.t, ""), c: f.c, y: f.b[1] + slope(f.b[1]) * (cx - f.x0) }; }).sort((a, b) => a.y - b.y).map(({ t, c }) => ({ t, c }));
+  }
+  /* The same item read twice: the fuller reading, unless it is fuller for the specks picked up with it. */
+  const worth = n => letters(n) - 3 * (n.match(/[^\p{L}\s'’&().-]/gu) || []).length - 3 * (n.match(/(^|\s)\p{L}(?=\s|$)/gu) || []).length;
+  function better(a, b){ if (a.items.length === b.items.length && a.items.every((x, i) => x.a === b.items[i].a)) a.items.forEach((x, i) => { const y = b.items[i]; if (worth(y.name) > worth(x.name)) x.name = y.name; if (x.n === 1 && y.n > 1) x.n = y.n; });
+    if (worth(b.name) > worth(a.name)) a.name = b.name; if (!a.date) a.date = b.date; return a; }
+  return { parse, assemble, better };
+})();
+
+/* ---- reading a photo ----
+   The photo is read on this device, by PaddleOCR, an open source text reader
+   made for photos, on Microsoft's ONNX Runtime. Two small networks: one finds
+   the lines of text, wherever they are and however they lean, the other reads
+   them one by one. Their files are fetched the first time a photo is read,
+   checked against the fingerprints below and kept; the photo itself is never
+   sent anywhere. The reader runs in a worker of its own, which can see the
+   picture it is handed and nothing else: not the books, not the sync token,
+   and not the network. */
+const Reader = (() => {
+  const JS = "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.17.3/dist/", NET = "https://huggingface.co/PaddlePaddle/", KEEP = "opus-reader-2";
+  const PART = {
+    engine: [JS + "ort.wasm.min.js", "ZUQ16tLYI+VtWJPsU75J9t236CcJZWGq5jUBBxRwzyM=", 145070],
+    simd: [JS + "ort-wasm-simd.wasm", "Z4P81mR84bQmpSfDFBKpxAiUVS+qYJ6ckxsyOaNDgHE=", 10551547],
+    plain: [JS + "ort-wasm.wasm", "lpr9AMea/q0oqQtqzQG9ZKvktayLyWUMPe4678bgzqY=", 9726745],
+    find: [NET + "PP-OCRv5_mobile_det_onnx/resolve/e6f4fa85f00e168c862bc462aebca69eef9b3d3d/inference.onnx", "pDGYVlnckhl0F3qVrc+7kP2eUZiaXgTXDQt19Ze25h0=", 4826518],
+    read: [NET + "en_PP-OCRv5_mobile_rec_onnx/resolve/3fafbc3b5dcf93dd72add9f48368be8a3a2cd33b/inference.onnx", "tfgz38XQ63HaOXtO+gbr7um0MbaQpH1q9A132Oq8VX8=", 7848423] };
+  /* The characters the second network knows, in its own order. */
+  const SIGNS = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz!\"#$%&'()*+,-./:;<=>?@[\\]_`{|}^~©®℉№Ω℮™∆✓✔✗✘✕☑☒●▪▫◼▶◀⬆¤¦§¨ª«¬¯°²³´µ¶¸¹º»¼½¾¿×‐‑‒—―‖‗‘’‚‛“”„‟†‡‣․…‧‰‴‵‶‷‸‹›※‼‽‾−₤₡₹₽₴₿¢€£¥ⅠⅡⅢⅣⅤⅥⅦⅧⅨⅩⅪⅫⅰⅱⅲⅳⅴⅵⅶⅷⅸⅹⅺⅻ➀➁➂➃➄➅➆➇➈➉➊➋➌➍➎➏➐➑➒➓❶❷❸❹❺❻❼❽❾❿①②③④⑤⑥⑦⑧⑨⑩↑→↓↕←↔⇒⇐⇔∀∃∄∴∵∝∞∩∪∂∫∬∭∮∯∰∑∏√∛∜∱∲∳∶∷∼∖∗≈≠≡≤≥⊂⊃⊥⊾⊿□∥∋ƒ′″ÀÁÂÃÄÅÆÇÈÉÊËÌÍÎÏÐÑÒÓÔÕÖØÙÚÛÜÝÞàáâãäåæçèéêëìíîïðñòóôõöøùúûüýþÿΑΒΓΔΕΖΗΘΙΚΛΜΝΞΟΠΡΣΤΥΦΧΨΩαβγδεζηθικλμνξοπρσςτυφχψωÅℏ⌀⍺⍵𝑢𝜓०‥︽﹥•÷∕∙⋅·±∓∟∠∡∢℧☺";
+  /* Does this browser have the faster arithmetic the first of the two engines needs? */
+  const SIMD = (() => { try{ return WebAssembly.validate(new Uint8Array([0, 97, 115, 109, 1, 0, 0, 0, 1, 5, 1, 96, 0, 1, 123, 3, 2, 1, 0, 10, 10, 1, 8, 0, 65, 0, 253, 15, 253, 98, 11])); }catch(e){ return false; } })();
+  const oops = t => Object.assign(new Error(t), { said: true });
+  async function part(k, got){
+    const [url, sum, size] = PART[k]; let c = null, hit = null;
+    try{ c = await caches.open(KEEP); hit = await c.match(url); }catch(e){}
+    let buf; if (hit){ buf = await hit.arrayBuffer(); got(size); }
+    else { let res; try{ res = await fetch(url, { credentials: "omit", referrerPolicy: "no-referrer" }); }catch(e){} if (!res || !res.ok) throw oops("The text reader could not be fetched. It is needed once, over the internet. Until then, paste the text or type the items in.");
+      const r = res.body.getReader(), bits = []; let n = 0; try{ for (;;){ const { done, value } = await r.read(); if (done) break; bits.push(value); n += value.length; got(value.length); } }catch(e){ throw oops("The connection dropped while the text reader was being fetched. Try again, or type the items in."); }
+      buf = new Uint8Array(n); let at = 0; bits.forEach(b => { buf.set(b, at); at += b.length; }); buf = buf.buffer; }
+    const sha = btoa(String.fromCharCode(...new Uint8Array(await crypto.subtle.digest("SHA-256", buf))));
+    if (sha !== sum){ if (c) c.delete(url).catch(() => {}); throw oops("The text reader that arrived is not the one expected, so it was not used. Paste the text or type the items in."); }
+    if (!hit && c) try{ await c.put(url, new Response(buf.slice(0))); }catch(e){}
+    return buf; }
+
+  /* ---- in the worker ----
+     Every way out is taken away before the engine's own code runs. It asks for
+     its other half with fetch, so what is left of fetch hands it exactly that. */
+  const SHUT = `let half = null; for (const k of ["importScripts","XMLHttpRequest","WebSocket","WebTransport","EventSource","indexedDB","caches","BroadcastChannel","Worker","SharedWorker"]){ try{ Object.defineProperty(self, k, { value: undefined, configurable: false, writable: false }); }catch(e){} }
+Object.defineProperty(self, "fetch", { value: async () => { if (!half) throw new Error("not allowed"); const b = half; half = null; return new Response(b, { headers: { "Content-Type": "application/wasm" } }); }, configurable: false, writable: false });\n`;
+  function inside(){
+    let find, read, signs; const T = (d, s) => new ort.Tensor("float32", d, s), one = async (net, t) => (await net.run({ [net.inputNames[0]]: t }))[net.outputNames[0]];
+    /* Blue, green, red, each a plane of its own: the order these networks were taught in. */
+    const planes = (p, n, m, d) => { const f = new Float32Array(3 * n); for (let c = 0; c < 3; c++){ const o = c * n, s = 2 - c; for (let i = 0; i < n; i++) f[o + i] = (p[i * 4 + s] / 255 - m[c]) / d[c]; } return f; };
+    /* Each patch that is likely text, and the smallest slanted box round it, let
+       out a little, since the network marks a patch smaller than the text is. */
+    function boxes(m, w, h){
+      const n = w * h, seen = new Uint8Array(n), st = new Int32Array(n), out = [], cross = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+      const half = l => { const k = []; for (const q of l){ while (k.length > 1 && cross(k[k.length - 2], k[k.length - 1], q) <= 0) k.pop(); k.push(q); } k.pop(); return k; };
+      for (let s = 0; s < n; s++){ if (seen[s] || m[s] <= .3) continue; let top = 0, sum = 0, cnt = 0; const rows = new Map(); st[top++] = s; seen[s] = 1;
+        while (top){ const q = st[--top], x = q % w, y = (q - x) / w, e = rows.get(y); sum += m[q]; cnt++; if (!e) rows.set(y, [x, x]); else if (x < e[0]) e[0] = x; else if (x > e[1]) e[1] = x;
+          for (let j = -1; j < 2; j++) for (let i = -1; i < 2; i++){ const u = x + i, v = y + j; if (u < 0 || v < 0 || u >= w || v >= h) continue; const t = v * w + u; if (!seen[t] && m[t] > .3){ seen[t] = 1; st[top++] = t; } } }
+        if (cnt < 12 || sum / cnt < .5) continue;
+        const pts = []; rows.forEach(([a, b], y) => pts.push([a, y], [b + 1, y], [a, y + 1], [b + 1, y + 1])); pts.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+        const hull = half(pts).concat(half(pts.reverse())); let best = null;
+        hull.forEach((a, i) => { const b = hull[(i + 1) % hull.length], t = Math.atan2(b[1] - a[1], b[0] - a[0]), c = Math.cos(t), z = Math.sin(t); let u0 = 1e9, u1 = -1e9, v0 = 1e9, v1 = -1e9;
+          for (const q of hull){ const u = q[0] * c + q[1] * z, v = q[1] * c - q[0] * z; if (u < u0) u0 = u; if (u > u1) u1 = u; if (v < v0) v0 = v; if (v > v1) v1 = v; } const A = (u1 - u0) * (v1 - v0); if (!best || A < best.A) best = { A, t, w: u1 - u0, h: v1 - v0, u: (u0 + u1) / 2, v: (v0 + v1) / 2 }; });
+        let t = best.t, bw = best.w, bh = best.h; const cx = best.u * Math.cos(t) - best.v * Math.sin(t), cy = best.u * Math.sin(t) + best.v * Math.cos(t), swap = d => { const k = bw; bw = bh; bh = k; t += d; };
+        /* Text runs along the long side, unless the patch is about square: a lone figure is upright. */
+        if (bw < bh) swap(Math.PI / 2); while (t > Math.PI / 2) t -= Math.PI; while (t <= -Math.PI / 2) t += Math.PI; if (Math.abs(t) > Math.PI / 4 && bw < bh * 1.5) swap(t > 0 ? -Math.PI / 2 : Math.PI / 2);
+        const d = bw * bh * 1.6 / (2 * (bw + bh)); bw += 2 * d; bh += 2 * d; if (Math.min(bw, bh) >= 6) out.push({ cx, cy, w: bw, h: bh, t }); }
+      return out; }
+    const jobs = {
+      async boot(m){ half = m.wasm; signs = ["", ...m.signs, " "]; ort.env.wasm.numThreads = 1; ort.env.wasm.proxy = false; ort.env.logLevel = "error"; const o = { executionProviders: ["wasm"], graphOptimizationLevel: "all" };
+        find = await ort.InferenceSession.create(new Uint8Array(m.find), o); read = await ort.InferenceSession.create(new Uint8Array(m.read), o); },
+      async find({ d, w, h }){ const r = await one(find, T(planes(d, w * h, [.406, .456, .485], [.225, .224, .229]), [1, 3, h, w])); return boxes(r.data, w, h); },
+      /* What each narrow slice of the line most looks like; the same sign twice running is one sign. */
+      async read({ d, w, h }){ const r = await one(read, T(planes(d, w * h, [.5, .5, .5], [.5, .5, .5]), [1, 3, h, w])), [, n, k] = r.dims, v = r.data; let t = "", last = 0, sum = 0, cnt = 0;
+        for (let i = 0; i < n; i++){ let b = 0, m = -1; for (let j = i * k, e = j + k, q = 0; j < e; j++, q++) if (v[j] > m){ m = v[j]; b = q; } if (b && b !== last){ t += signs[b] || ""; sum += m; cnt++; } last = b; }
+        return { t, c: cnt ? sum / cnt * 100 : 0 }; } };
+    let line = Promise.resolve(); self.onmessage = ev => { const m = ev.data; line = line.then(() => jobs[m.job](m)).then(r => self.postMessage({ id: m.id, r }), e => self.postMessage({ id: m.id, e: String(e && e.message || e) })); }; }
+
+  /* ---- outside it ---- */
+  let w = null, urls = [], waits = new Map(), n = 0, idle = 0, booting = null;
+  function stop(){ clearTimeout(idle); if (w) w.terminate(); w = null; booting = null; urls.forEach(u => URL.revokeObjectURL(u)); urls = []; const l = [...waits.values()]; waits = new Map(); l.forEach(p => p[1](oops("Reading stopped."))); }
+  const ask = (job, m, hand) => new Promise((yes, no) => { if (!w) return no(oops("Reading stopped.")); const id = ++n; waits.set(id, [yes, no]); w.postMessage({ id, job, ...m }, hand || []); });
+  const start = say => booting || (booting = (async () => {
+    try{ caches.delete("opus-reader-1").catch(() => {}); }catch(e){}
+    const keys = ["engine", SIMD ? "simd" : "plain", "find", "read"], all = keys.reduce((s, k) => s + PART[k][2], 0); let got = 0;
+    const [engine, wasm, find, read] = await Promise.all(keys.map(k => part(k, x => { got += x; say("Getting the text reader…", Math.min(1, got / all)); })));
+    say("Starting the text reader…", 1); const u = URL.createObjectURL(new Blob([SHUT, engine, "\n(" + inside + ")();"], { type: "text/javascript" })); urls.push(u); w = new Worker(u);
+    w.onerror = () => { const l = [...waits.values()]; waits = new Map(); stop(); l.forEach(p => p[1](oops("The text reader does not run in this browser. Paste the text or type the items in."))); };
+    w.onmessage = ({ data: m }) => { const p = waits.get(m.id); if (!p) return; waits.delete(m.id); m.e === undefined ? p[0](m.r) : p[1](new Error(m.e)); };
+    await ask("boot", { wasm, find, read, signs: Array.from(SIGNS) }, [wasm, find, read]);
+  })().catch(e => { stop(); throw e; }));
+
+  const paper = (cw, ch) => { const c = document.createElement("canvas"); c.width = cw; c.height = ch; const x = c.getContext("2d", { willReadFrequently: true }); x.imageSmoothingQuality = "high"; x.fillStyle = "#fff"; x.fillRect(0, 0, cw, ch); return x; };
+  const dots = x => { const { width, height } = x.canvas, d = x.getImageData(0, 0, width, height).data; x.canvas.width = 0; return { d, w: width, h: height }; };
+  /* Where the lines of text are, with the photo's long side drawn this many points long. */
+  async function lines(img, long){ const k = Math.min(4, long / Math.max(img.width, img.height)), to = v => Math.max(32, Math.round(v * k / 32) * 32), x = paper(to(img.width), to(img.height)), sx = img.width / x.canvas.width, sy = img.height / x.canvas.height;
+    x.drawImage(img, 0, 0, x.canvas.width, x.canvas.height); const m = dots(x), l = (await ask("find", m, [m.d.buffer])).map(b => ({ cx: b.cx * sx, cy: b.cy * sy, w: b.w * sx, h: b.h * sy, t: b.t }));
+    /* A lone "1" is taller than it is wide, and looks like a line running upwards: it runs the way the long lines do. */
+    const long1 = l.filter(b => b.w > b.h * 2.5), way = long1.length > 2 ? mid(long1.map(b => b.t)) : 0; if (Math.abs(way) < Math.PI / 4) l.forEach(b => { if (Math.abs(b.t - way) > Math.PI / 4 && b.w < b.h * 5){ b.t += b.t > way ? -Math.PI / 2 : Math.PI / 2; const k = b.w; b.w = b.h; b.h = k; } }); return l; }
+  /* One line, cut out of the photo itself and laid level, as tall as the network was taught on. */
+  async function words(img, b, over = 0){ const k = 48 / b.h, x = paper(Math.max(16, Math.min(1600, Math.round(b.w * k))), 48); x.translate(x.canvas.width / 2, 24); x.scale(k, k); x.rotate(over - b.t); x.drawImage(img, -b.cx, -b.cy); const m = dots(x); return ask("read", m, [m.d.buffer]); }
+  const turned = async (img, a) => { const q = Math.abs(Math.sin(a)) > .5, x = paper(q ? img.height : img.width, q ? img.width : img.height); x.translate(x.canvas.width / 2, x.canvas.height / 2); x.rotate(a); x.drawImage(img, -img.width / 2, -img.height / 2); const r = await createImageBitmap(x.canvas); x.canvas.width = 0; img.close(); return r; };
+  const mid = l => l.slice().sort((a, b) => a - b)[l.length >> 1];
+  /* The photo the right way up, cut down to the part with writing on it, and how tall that writing is.
+     Finding text takes as long as the picture is big, so this first look is a small one. */
+  async function settle(img){
+    const see = async k => (await lines(img, k)).filter(b => b.w > b.h * 1.2);
+    let bs = await see(640); if (bs.length < 6) bs = await see(1280); if (bs.length < 3) return { img, h: 0 };
+    const long = bs.filter(b => b.w > b.h * 2.5), on = long.filter(b => Math.abs(b.t) > Math.PI / 4).length; if (long.length > 3 && on > long.length / 2){ img = await turned(img, Math.PI / 2); bs = await see(640); if (bs.length < 3) return { img, h: 0 }; }
+    const some = bs.slice().sort((a, b) => b.w / b.h - a.w / a.h).slice(0, 5), sure = async o => { let s = 0; for (const b of some) s += (await words(img, b, o)).c; return s / some.length; }, up = await sure(0);
+    if (up < 80 && await sure(Math.PI) > up + 8){ img = await turned(img, Math.PI); bs.forEach(b => { b.cx = img.width - b.cx; b.cy = img.height - b.cy; }); }
+    const h = mid(bs.map(b => b.h)), side = (f, s) => bs.map(b => f(b) + s * (Math.abs(Math.cos(b.t)) * b.w + Math.abs(Math.sin(b.t)) * b.h) / 2), tall = (f, s) => bs.map(b => f(b) + s * (Math.abs(Math.sin(b.t)) * b.w + Math.abs(Math.cos(b.t)) * b.h) / 2);
+    const x0 = Math.max(0, Math.min(...side(b => b.cx, -1)) - h * 2), x1 = Math.min(img.width, Math.max(...side(b => b.cx, 1)) + h * 2), y0 = Math.max(0, Math.min(...tall(b => b.cy, -1)) - h * 2), y1 = Math.min(img.height, Math.max(...tall(b => b.cy, 1)) + h * 2);
+    const cut = await createImageBitmap(img, Math.round(x0), Math.round(y0), Math.max(8, Math.round(x1 - x0)), Math.max(8, Math.round(y1 - y0))); img.close(); return { img: cut, h }; }
+  async function look(img, long, say){ const bs = await lines(img, long), out = []; let i = 0;
+    for (const b of bs){ const r = await words(img, b); say(++i / bs.length); r.t = r.t.trim(); if (!r.t || r.c < 50 && !(r.c >= 35 && /\d[.,]\d/.test(r.t))) continue;
+      const c = Math.cos(b.t), s = Math.sin(b.t), at = (u, v) => [b.cx + u * b.w / 2 * c - v * b.h / 2 * s, b.cy + u * b.w / 2 * s + v * b.h / 2 * c], q = [at(-1, -1), at(1, -1), at(1, 1), at(-1, 1)];
+      out.push({ t: r.t, c: r.c, x0: Math.min(q[0][0], q[3][0]), x1: Math.max(q[1][0], q[2][0]), y0: Math.min(q[0][1], q[1][1]), y1: Math.max(q[2][1], q[3][1]), b: [...q[3], ...q[2]] }); }
+    return out; }
+  /* One look does it for most photos. If what was read does not add up to the
+     receipt's own total, it looks again, closer, keeps the better of the two and
+     takes each name from whichever read it best. */
+  const LOOKS = [28, 44];
+  async function read(file, say){
+    let img; try{ img = await createImageBitmap(file, { imageOrientation: "from-image" }); }catch(e){ throw oops("That photo could not be opened here. Try a JPEG or a screenshot of it."); }
+    clearTimeout(idle); await start(say); let best = null;
+    try{ say("Reading the photo…", 0); const s = await settle(img); img = s.img;
+      for (let i = 0; i < LOOKS.length; i++){ const long = Math.max(img.width, img.height), room = Math.sqrt(17e5 * long / Math.min(img.width, img.height)), at = Math.min(room, s.h ? Math.max(640, Math.min(1920, long * LOOKS[i] / s.h)) : 1280 + 320 * i), words = i ? "Checking it again…" : "Reading the photo…";
+        const got = await look(img, at, v => say(words, .1 + .9 * v)), r = Receipt.parse(Receipt.assemble(got), today());
+        const rank = x => !x.items.length ? 0 : x.fits ? x.total ? 3 : 2 : 1;
+        if (!best) best = r; else if (rank(best) > rank(r) || rank(best) === rank(r) && (r.off > best.off || (r.off === best.off && r.items.length <= best.items.length))) Receipt.better(best, r); else best = Receipt.better(r, best);
+        if (rank(best) === 3) break; }
+    }finally{ img.close(); clearTimeout(idle); if (w) idle = setTimeout(stop, 60000); }
+    return best; }
+  return { read, stop };
+})();
+
+/* ---------- the bill splitter ------------------------------------------------
+   One bill, the people splitting it, and who had what. The bill is saved here
+   as it is filled in, on this device only: it is not part of the books, a
+   backup or sync until it is added to them. */
+const Splitter = (() => {
+  const KEY = "opus.generated.split", MOST = 20;
+  const KIND = { service: "Service charge", tax: "Tax", tip: "Tip", discount: "Discount", other: "Delivery or other" };
+  const HOW = { order: "By order", even: "Equally", some: "Only some" };
+  const blank = () => ({ id: uid("s"), name: "", date: today(), photo: null, people: [{ id: "me", name: "You", c: 0 }], items: [], extras: [], total: 0, tx: "", loans: [] });
+  const sound = b => b && typeof b === "object" && Array.isArray(b.people) && b.people.some(p => p && p.id === "me") && Array.isArray(b.items) && Array.isArray(b.extras) ? { ...blank(), ...b } : null;
+  let cur, past, typing = false, reading = null, open = new Set();
+  function load(){ let d = null; try{ d = JSON.parse(localStorage.getItem(KEY)); }catch(e){} cur = sound(d && d.cur) || blank(); past = ((d && d.past) || []).map(sound).filter(Boolean); typing = false; }
+  const bare = b => !b.items.length && !b.extras.length && b.people.length < 2 && !b.photo && !b.name && !b.total;
+  function save(){ try{ if (bare(cur) && !past.length) localStorage.removeItem(KEY); else localStorage.setItem(KEY, JSON.stringify({ v: 1, cur, past })); }catch(e){ toast("This split could not be saved: the browser's storage is full.", { tone: "neg" }); } }
+  load();
+
+  /* ---- the sums ----
+     An amount shared by weights, in whole centavos. Each part is rounded down
+     and the centavos left over go one each to the parts that lost the most, so
+     the parts always come to exactly the amount. Equal parts take turns. */
+  function share(v, w, turn = 0){
+    const n = w.length, all = w.reduce((a, b) => a + b, 0), a = Math.abs(v); if (!all) return w.map(() => 0);
+    const out = w.map(x => Math.floor(a * x / all)), rest = a - out.reduce((x, y) => x + y, 0);
+    w.map((x, i) => ({ i, r: a * x % all, t: ((i - turn) % n + n) % n })).filter(x => w[x.i] > 0).sort((p, q) => q.r - p.r || p.t - q.t).slice(0, rest).forEach(x => out[x.i]++);
+    return v < 0 ? out.map(x => x ? -x : 0) : out; }
+  const extraOf = (x, sub) => (x.kind === "discount" ? -1 : 1) * (x.pct ? Math.round(sub * x.pct / 100) : x.a);
+  function sums(b){
+    const P = b.people, sub = b.items.reduce((s, i) => s + i.a, 0), per = P.map(p => ({ p, items: [], extras: [], sub: 0, total: 0 })), rest = { items: [], a: 0 };
+    let loose = 0; b.items.forEach((it, k) => { const w = P.map(p => it.who[p.id] || 0), all = w.reduce((x, y) => x + y, 0);
+      if (!all){ rest.items.push(it); loose += it.a; return; }
+      const heads = w.filter(Boolean).length; share(it.a, w, k).forEach((a, i) => { if (w[i]){ per[i].items.push({ it, a, w: w[i], all, heads }); per[i].sub += a; } }); });
+    /* A charge follows what each had. The part that belongs to items nobody has yet waits with them. */
+    rest.a = loose; let add = 0;
+    b.extras.forEach((x, k) => { const a = extraOf(x, sub); add += a; let w = null;
+      if (x.how === "some"){ w = P.map(p => x.who[p.id] ? 1 : 0); if (!w.some(Boolean)){ rest.a += a; return; } }
+      else if (x.how === "even" || !sub) w = P.map(() => 1); else w = per.map(p => p.sub).concat(loose);
+      share(a, w, k).forEach((v, i) => { if (i >= P.length) rest.a += v; else if (w[i]){ per[i].extras.push({ x, a: v }); per[i].total += v; } }); });
+    per.forEach(p => { p.total += p.sub; });
+    return { sub, add, total: sub + add, per, rest }; }
+
+  /* ---- drawing it ---- */
+  const num = (v, o) => `<span class="num">${money(v, o)}</span>`, hue = p => PALETTE[(p.c || 0) % PALETTE.length], face = p => `<span class="glyph" style="--c:${hue(p)}" aria-hidden="true">${esc((p.name.trim()[0] || "?").toUpperCase())}</span>`;
+  const title = b => b.name || "Shared bill", plural = (n, w) => n + " " + w + (n === 1 ? "" : "s"), here = () => ui.route === "budgets" && ui.budTab === "splitter";
+  const busy = () => !!(cur.items.length || typing);
+  function known(){ const have = new Set(cur.people.map(p => p.name.trim().toLowerCase())), out = [];
+    [...past.flatMap(b => b.people.filter(p => p.id !== "me").map(p => p.name)), ...S.loans.filter(l => l.dir === "lent").map(l => l.person)].forEach(n => { const k = String(n || "").trim().toLowerCase(); if (k && !have.has(k)){ have.add(k); out.push(String(n).trim()); } });
+    return out.slice(0, 6); }
+  const howText = (x, b) => x.how === "some" ? (b.people.filter(p => x.who[p.id]).map(p => esc(p.name)).join(", ") || "Nobody yet") + (Object.values(x.who).some(Boolean) ? " only" : "") : x.how === "even" ? "Shared equally" : "Shared by what each had";
+
+  const chip = (it, p, many) => { const n = it.who[p.id] || 0, k = `${it.id}:${p.id}`;
+    if (!n || !many) return `<button type="button" class="bs-c" data-act="bs-who" data-id="${it.id}" data-key="${p.id}" data-k="${k}" aria-pressed="${!!n}">${n ? icon("check", 15) : ""}${esc(p.name)}</button>`;
+    return `<span class="bs-c many"><button type="button" class="nm" data-act="bs-who" data-id="${it.id}" data-key="${p.id}" data-k="${k}" aria-pressed="true">${icon("check", 15)}${esc(p.name)}</button><button type="button" data-act="bs-less" data-id="${it.id}" data-key="${p.id}" data-k="${k}-" aria-label="One fewer for ${esc(p.name)}">−</button><b aria-label="${n} for ${esc(p.name)}">${n}</b><button type="button" data-act="bs-plus" data-id="${it.id}" data-key="${p.id}" data-k="${k}+" aria-label="One more for ${esc(p.name)}">+</button></span>`; };
+  function itemRow(it){
+    const P = cur.people, w = P.map(p => it.who[p.id] || 0), heads = w.filter(Boolean).length, all = w.reduce((a, b) => a + b, 0), every = heads === P.length, same = heads && w.every(x => !x || x * heads === all);
+    const said = !heads ? `<span class="warn">Nobody yet</span>` : heads === 1 ? esc(P[w.findIndex(Boolean)].name) + (heads === P.length ? "" : " only") : same ? num(Math.round(it.a / heads)) + " each" : plural(all, "share") + " of " + num(Math.round(it.a / all));
+    return `<div class="bs-i" data-item="${it.id}"><button type="button" class="bs-n" data-act="bs-item" data-id="${it.id}" data-k="n:${it.id}" aria-label="Edit ${esc(it.name)}"><span class="grow"><b class="truncate">${esc(it.name)}</b><span class="desc-sub">${it.n > 1 ? it.n + " × " + num(Math.round(it.a / it.n)) + " · " : ""}${said}</span></span><b>${num(it.a)}</b></button>
+      <div class="bs-w" role="group" aria-label="Who had ${esc(it.name)}" data-w="${it.id}">${P.length > 1 ? `<button type="button" class="bs-c" data-act="bs-all" data-id="${it.id}" data-k="${it.id}:*" aria-pressed="${every}">${every ? icon("check", 15) : ""}Everyone</button>` : ""}${P.map(p => chip(it, p, it.n > 1 && heads > 1)).join("")}</div></div>`; }
+  const extraRow = (x, s) => `<div class="bs-i x"><button type="button" class="bs-n" data-act="bs-extra" data-id="${x.id}" data-k="n:${x.id}" aria-label="Edit ${esc(x.label)}"><span class="grow"><b class="truncate">${esc(x.label)}${x.pct ? " " + x.pct + "%" : ""}</b><span class="desc-sub">${howText(x, cur)}</span></span><b>${num(extraOf(x, s.sub))}</b></button></div>`;
+  /* The bill's own total is 0 while it is the sum of its items: it is kept only when the receipt, or you, said another. */
+  function against(s){ if (!cur.total) return ""; const d = s.total - cur.total;
+    return d ? `<div class="bs-off"><p class="bs-chk warn">${icon("info", 16)}<span>${num(Math.abs(d))} ${d > 0 ? "more" : "less"} than the ${num(cur.total)} on the receipt. Check the amounts.</span></p>${s.total > 0 ? `<button type="button" class="btn btn-sm" data-act="bs-auto" data-k="auto">Use the items' total</button>` : ""}</div>` : `<p class="bs-chk pos">${icon("check", 16)}<span>The same as the total on the receipt.</span></p>`; }
+
+  const readBox = () => `<section class="panel bs-start" aria-live="polite"><div class="empty">${icon("bills", 26)}<h3 class="bs-say">${esc(reading.say)}</h3><p>The photo stays on this device.</p><div class="meter pos bs-pct" role="progressbar" aria-label="Reading the receipt" aria-valuemin="0" aria-valuemax="100"><i style="width:${Math.round(reading.pct * 100)}%"></i></div><button type="button" class="btn" data-act="bs-stop" data-k="stop">Cancel</button></div></section>`;
+  const startBox = () => `<section class="panel bs-start"><div class="empty">${icon("bills", 26)}<h3>Start with the receipt</h3><p>Read it from a photo, paste its text, or type the items in. Then add who was there and tap who had what.</p>
+      <div class="empty-acts"><button type="button" class="btn btn-primary" data-act="bs-photo" data-k="photo">${icon("clip", 16)}Read a photo</button><button type="button" class="btn" data-act="bs-paste" data-k="paste">${icon("copy", 15)}Paste text</button><button type="button" class="btn" data-act="bs-type" data-k="type">${icon("edit", 15)}Type it in</button></div>
+      <button type="button" class="btn btn-ghost btn-sm" data-act="bs-example" data-k="example">Try it with an example</button></div></section>
+    <p class="fine">Photos are read on this device and are never sent anywhere. The first one fetches a text reader, about 15 MB, and keeps it.</p>`;
+
+  const totalSaid = s => cur.total ? fromCents(cur.total) : s.total > 0 ? fromCents(s.total) : "";
+  const billBox = s => `<section class="panel"><header class="panel-h"><h2>The bill</h2><div class="aside"><button type="button" class="btn btn-sm" data-act="bs-photo" data-k="photo">${icon("clip", 14)}${cur.photo ? "Another photo" : "Read a photo"}</button></div></header>
+      <div class="panel-b bs-top">${cur.photo ? `<button type="button" class="att-o" data-act="file-open" data-id="${esc(cur.photo.id)}" aria-label="Open the photo of the receipt"><span>${icon("file", 20)}Photo</span></button>` : ""}
+        <div class="fields">${field("Where", `<input class="input" data-change="bs-field" data-key="name" data-k="f:name" value="${esc(cur.name)}" placeholder="A place, or what it was for" autocomplete="off" maxlength="60">`, { full: true })}
+        ${field("Date", `<input class="input" type="date" data-change="bs-field" data-key="date" data-k="f:date" value="${esc(cur.date)}">`)}
+        ${field("Total", `<input class="input num" inputmode="decimal" data-change="bs-field" data-key="total" data-k="f:total" value="${totalSaid(s)}" placeholder="0.00" autocomplete="off">`, { help: !cur.total ? "Added up from the items." : cur.total === s.total ? "Matches the items." : s.total > 0 ? `The items come to ${num(s.total)}.` : "Add the items to check them against it." })}</div></div></section>`;
+  const peopleBox = () => { const k = known(); return `<section class="panel"><header class="panel-h"><h2>Who is splitting it?</h2><div class="aside">${plural(cur.people.length, "person").replace("persons", "people")}</div></header>
+      <div class="panel-b bs-ppl"><ul class="bs-ps">${cur.people.map(p => `<li>${face(p)}<span class="truncate">${esc(p.name)}</span>${p.id === "me" ? "" : `<button type="button" class="bs-x" data-act="bs-drop" data-id="${p.id}" data-k="x:${p.id}" aria-label="Remove ${esc(p.name)}">${icon("x", 14)}</button>`}</li>`).join("")}</ul>
+        <form class="bs-add1" data-form="bs-person"><input class="input" name="name" data-k="person" data-hold placeholder="Add a name" aria-label="Name to add" autocomplete="off" autocapitalize="words" maxlength="80"><button class="btn btn-tint" type="submit">Add</button></form>
+        ${k.length ? `<div class="bs-w sug" role="group" aria-label="People you have split with or lent to" data-w="known">${k.map(n => `<button type="button" class="bs-c" data-act="bs-known" data-key="${esc(n)}" data-k="k:${esc(n)}">${icon("plus", 14)}${esc(n)}</button>`).join("")}</div>` : ""}</div></section>`; };
+  const itemsBox = s => { const done = cur.items.length && cur.items.every(it => cur.people.every(p => it.who[p.id]));
+    return `<section class="panel bs-items"><header class="panel-h"><h2>Who had what?</h2><div class="aside">${cur.items.length && cur.people.length > 1 ? `<button type="button" class="btn btn-sm" data-act="bs-even" data-k="even" ${done ? "disabled" : ""}>Split it all evenly</button>` : ""}</div></header>
+      <div class="panel-b flush">${cur.items.map(itemRow).join("")}
+        <form class="bs-add" data-form="bs-add"><input class="input" name="name" data-k="add" data-hold placeholder="${cur.items.length ? "Another item" : "First item"}" aria-label="Item" autocomplete="off" maxlength="60"><input class="input" name="n" data-k="addn" data-hold inputmode="numeric" placeholder="Qty" aria-label="How many" autocomplete="off" maxlength="2"><input class="input" name="amount" data-k="adda" data-hold inputmode="decimal" placeholder="Price for all" aria-label="Price for all of them" autocomplete="off"><button class="btn btn-tint" type="submit">Add</button><div class="err" role="alert"></div></form>
+        ${cur.extras.map(x => extraRow(x, s)).join("")}
+        <div class="bs-more"><button type="button" class="btn btn-ghost btn-sm" data-act="bs-extra" data-k="extra">${icon("plus", 14)}Service charge, tip, tax or discount</button></div>
+        <div class="bs-sum">${s.add ? `<div><span>Items</span>${num(s.sub)}</div>` : ""}<div class="t"><span>Total</span>${num(s.total)}</div>${against(s)}</div></div></section>`; };
+  const cut = (i, all) => all === 1 ? "" : i.heads * i.w === i.all ? `split ${i.heads} ways` : `${i.w} of ${i.all} shares`;
+  function sumBox(s){
+    const left = s.rest.items.length, looseX = !left && s.rest.a, booked = inBooks(cur), bar = s.total > 0 ? s.per.filter(x => x.total > 0).map(x => `<i style="--c:${hue(x.p)};width:${(x.total / s.total * 100).toFixed(2)}%"></i>`).join("") : "";
+    const person = x => { const on = open.has(x.p.id);
+      return `<button type="button" class="bs-r" data-act="bs-open" data-id="${x.p.id}" data-k="r:${x.p.id}" aria-expanded="${on}">${face(x.p)}<span class="grow"><b class="truncate">${esc(x.p.name)}</b><span class="desc-sub">${x.items.length ? plural(x.items.length, "item") : "Nothing yet"}</span></span><b>${num(x.total)}</b>${icon("chevron", 16)}</button>
+        <div class="sp-more ${on ? "open" : ""}"><div><ul class="bs-d">${x.items.map(i => `<li><span><span class="truncate">${esc(i.it.name)}</span>${i.heads > 1 ? `<small>${cut(i)}</small>` : ""}</span>${num(i.a)}</li>`).join("")}${x.extras.length ? `<li class="s"><span>Items</span>${num(x.sub)}</li>` : ""}${x.extras.map(e => `<li><span><span class="truncate">${esc(e.x.label)}</span><small>${e.x.how === "even" ? "shared equally" : e.x.how === "some" ? (x.p.id === "me" ? "yours" : "theirs") : x.p.id === "me" ? "by what you had" : "by what they had"}</small></span>${num(e.a)}</li>`).join("")}${!x.items.length && !x.extras.length ? `<li><span class="muted">Tap a name under an item to give it to them.</span></li>` : ""}</ul></div></div>`; };
+    const todo = !cur.items.length ? `<p class="bs-chk">${icon("info", 16)}<span>Add the items first.</span></p>` : cur.people.length < 2 ? `<button type="button" class="bs-chk" data-act="bs-to" data-key="person" data-k="todo">${icon("info", 16)}<span>Add who else is splitting it.</span></button>`
+      : left ? `<button type="button" class="bs-chk warn" data-act="bs-to" data-key="item" data-k="todo">${icon("info", 16)}<span>${plural(left, "item")} ${left === 1 ? "has" : "have"} nobody yet: ${num(s.rest.a)}.</span></button>` : looseX ? `<p class="bs-chk warn">${icon("info", 16)}<span>${num(s.rest.a)} is for only some people, and nobody is chosen for it.</span></p>` : `<p class="bs-chk pos">${icon("check", 16)}<span>Every item has someone. The shares add up exactly.</span></p>`;
+    return `<section class="panel bs-sumr" aria-label="Each one's share"><header class="panel-h"><h2>Each one's share</h2><div class="aside">${num(s.total)}</div></header>
+      ${bar ? `<div class="sp-bar" aria-hidden="true">${bar}</div>` : ""}<div class="bs-rs">${s.per.map(person).join("")}</div>${todo}
+      <div class="bs-acts"><button type="button" class="btn btn-primary" data-act="bs-share" data-k="share" ${cur.items.length ? "" : "disabled"}>${icon(sends() ? "upload" : "copy", 15)}${sends() ? "Share" : "Copy the split"}</button>${booked ? `<span class="bs-in pos">${icon("check", 16)}In your books</span>` : `<button type="button" class="btn" data-act="bs-book" data-k="book" ${cur.items.length ? "" : "disabled"}>Add to my books</button>`}</div></section>`; }
+  const pastBox = () => past.length ? `<section class="panel"><header class="panel-h"><h2>Earlier splits</h2></header><div class="list">${past.map(b => { const s = sums(b);
+      return `<div class="li bs-old"><button type="button" class="bs-n" data-act="bs-again" data-id="${b.id}" data-k="p:${b.id}" aria-label="Open ${esc(title(b))}"><span class="grow"><b class="truncate">${esc(title(b))}</b><span class="desc-sub">${fmtDate(b.date, true)} · ${b.people.length === 1 ? "only you" : b.people.length + " people"}${inBooks(b) ? " · in your books" : ""}</span></span><b>${num(s.total)}</b></button><button type="button" class="icon-btn" data-act="bs-del" data-id="${b.id}" aria-label="Delete ${esc(title(b))}" data-label="Delete">${icon("trash", 16)}</button></div>`; }).join("")}</div></section>` : "";
+  const inBooks = b => !!(b.tx && S.tx.some(t => t.id === b.tx)) || (b.loans || []).some(id => S.loans.some(l => l.id === id));
+  const sends = () => touchOnly() && !!navigator.share;
+  function view(){
+    if (reading) return `<div class="stack bs" data-mode="read">${readBox()}</div>`;
+    if (!busy()) return `<div class="stack bs" data-mode="start">${startBox()}${pastBox()}</div>`;
+    const s = sums(cur);
+    return `<div class="stack bs" data-mode="bill"><div class="bs-g"><div class="stack">${billBox(s)}${peopleBox()}${itemsBox(s)}</div><div class="bs-side">${sumBox(s)}</div></div>${pastBox()}<p class="fine">Splits are saved on this device only. They are not in a backup or in sync until you add them to your books.</p></div>`; }
+  /* A split can always be left: thrown away, or kept for later. With nothing in it there is nothing to keep. */
+  const ways = () => { if (!busy() || reading) return ""; const out = (label, cls) => `<button type="button" class="btn ${cls}" data-act="bs-leave" data-k="leave">${label}</button>`;
+    return cur.ex ? out("Close the example", "") : !cur.items.length ? out("Cancel", "") : out(cur.kept ? "Delete" : "Discard", "btn-ghost btn-danger") + `<button type="button" class="btn" data-act="bs-keep" data-k="keep" aria-label="Save and close">Save<span class="more"> and close</span></button>`; };
+  const action = () => `<span class="bs-way" id="bs-way" data-now="${esc(ways())}">${ways()}</span>`;
+
+  /* Drawn again in place: what was typed, where each row was scrolled to and
+     what had the focus all stay as they were. */
+  function paint(focus){
+    if (!here()) return; const v = $("#view .bs"); if (!v) return render();
+    const mode = reading ? "read" : busy() ? "bill" : "start", a = document.activeElement, was = focus || (a && v.contains(a) && a.dataset.k) || "", held = new Map($$("[data-hold]", v).map(i => [i.dataset.k, i.value])), at = new Map($$(".bs-w", v).map(w => [w.dataset.w, w.scrollLeft])), pic = v.querySelector(".att-o[data-ok]");
+    /* From one stage to the next the whole page is drawn: a short page and a long one need a title of their own. */
+    let n; if (v.dataset.mode !== mode){ render(); n = $("#view .bs"); } else { const t = document.createElement("div"); t.innerHTML = view(); n = t.firstElementChild; }
+    $$("[data-hold]", n).forEach(i => { if (held.has(i.dataset.k)) i.value = held.get(i.dataset.k); });
+    const np = pic && n.querySelector(`.att-o[data-id="${pic.dataset.id}"]`); if (np) np.replaceWith(pic);
+    if (!n.isConnected) v.replaceWith(n); $$(".bs-w", n).forEach(w => { if (at.has(w.dataset.w)) w.scrollLeft = at.get(w.dataset.w); });
+    const b = $("#bs-way"), w1 = ways(); if (b && b.dataset.now !== w1){ b.dataset.now = w1; b.innerHTML = w1; }
+    /* A name field is not given the focus on a phone unless it had it: that would raise the keyboard. */
+    if (was && !(focus && touchOnly() && /^(person|add)$/.test(focus) && !(a && a.tagName === "INPUT"))){ const el = $$("[data-k]", n).find(x => x.dataset.k === was) || $$("[data-k]", n).find(x => x.dataset.k === was.replace(/[-+]$/, "")); if (el) el.focus({ preventScroll: true }); }
+    settle(); }
+  /* A row of names that runs on past the edge fades there, so it does not look like the end of it. */
+  const edge = w => { w.classList.toggle("cut", w.scrollWidth - w.clientWidth - w.scrollLeft > 4); w.classList.toggle("cutl", w.scrollLeft > 4); };
+  function settle(){ const v = $("#view .bs"); if (!v) return; $$(".bs-w", v).forEach(edge); Files.fill(v); }
+  document.addEventListener("scroll", ev => { const w = ev.target; if (w.classList && w.classList.contains("bs-w")) edge(w); }, { capture: true, passive: true });
+  addEventListener("resize", () => { if (here()) $$("#view .bs-w").forEach(edge); });
+  addEventListener("storage", ev => { if (ev.key === KEY){ load(); paint(); } });
+  const done = focus => { save(); paint(focus); };
+  /* Anything that takes work away says so, and can be taken back. */
+  function gone(label, fn, focus){ const was = JSON.stringify({ cur, past, typing }); fn(); done(focus);
+    toast(label, { undo(){ const w = JSON.parse(was); cur = w.cur; past = w.past; typing = w.typing; done(); } }); }
+
+  /* ---- what each press does ---- */
+  const itemOfBill = id => cur.items.find(i => i.id === id), extraOfBill = id => cur.extras.find(i => i.id === id);
+  function addPeople(text){ const names = String(text || "").split(/[,;\n]+/).map(n => n.trim().replace(/\s+/g, " ").slice(0, 30)).filter(Boolean); let n = 0, dup = "";
+    names.forEach(name => { if (cur.people.some(p => p.name.toLowerCase() === name.toLowerCase())){ dup = name; return; } if (cur.people.length >= 30) return;
+      const used = new Set(cur.people.map(p => p.c || 0)); let c = 0; while (used.has(c) && c < 40) c++; cur.people.push({ id: uid("p"), name, c }); n++; });
+    if (!n && dup) toast(dup + " is already there."); return n; }
+  function take(r){ cur.items = r.items.map(i => ({ id: uid("i"), name: i.name, n: i.n, a: i.a, who: {} })); cur.extras = r.extras.map(x => ({ id: uid("x"), kind: x.kind, label: x.label || KIND[x.kind], a: x.a, pct: 0, how: x.kind === "other" ? "even" : "order", who: {} }));
+    cur.total = r.total || 0; if (!cur.named) cur.name = r.name || ""; if (r.date) cur.date = r.date; cur.tx = ""; cur.loans = []; delete cur.ex; typing = true; }
+  const readSay = r => plural(r.items.length, "item") + " read. " + (r.fits ? `They add up to the receipt's ${r.total ? "total" : "subtotal"}.` : r.total ? "They do not add up to the receipt's total yet, so check the amounts." : "The total is added up from them.");
+  async function photo(file){
+    if (!file || reading) return;
+    const job = reading = { say: "Opening the photo…", pct: 0 }; paint("stop");
+    const say = (t, p) => { if (reading !== job) return; job.say = t; job.pct = p; const v = $("#view .bs-start"); if (!v) return; const h = v.querySelector(".bs-say"), m = v.querySelector(".bs-pct"); if (h && h.textContent !== t) h.textContent = t; if (m){ m.firstElementChild.style.width = Math.round(p * 100) + "%"; m.setAttribute("aria-valuenow", Math.round(p * 100)); } };
+    try{ const r = await Reader.read(file, say); if (reading !== job) return; let pic = null; try{ pic = await Files.keep(file); }catch(e){} if (reading !== job) return;
+      reading = null; if (pic) cur.photo = pic;
+      if (r.items.length){ take(r); done("person"); toast(readSay(r), { ms: 6000, ...(r.fits ? {} : { tone: "neg" }) }); }
+      else { typing = true; done("add"); toast("No prices could be read from that photo. A flat, well lit one taken straight on works best. The items can also be typed in here.", { ms: 8000, tone: "neg" }); } }
+    catch(e){ if (reading !== job) return; reading = null; paint("photo"); toast(e && e.said ? e.message : "That photo could not be read. Paste the text or type the items in.", { ms: 7000, tone: "neg" }); } }
+  /* Reading again replaces the items, so it asks first if there are some. */
+  const replacing = (yes, what) => cur.items.length ? confirmDialog({ title: "Replace the items?", text: "The items and charges here now are replaced by what " + what + " says. The people stay.", action: "Replace them", danger: true }, yes) : yes();
+  const fresh = () => { cur = blank(); typing = false; open.clear(); };
+  function put(){ if (cur.items.length && !cur.ex) cur.kept = true, past = [cur, ...past.filter(b => b.id !== cur.id)].slice(0, MOST); }
+  function example(){ const id = () => uid("i"), ana = uid("p"), ben = uid("p"), all = { me: 1, [ana]: 1, [ben]: 1 };
+    cur = { ...blank(), name: "Kanto Grill", ex: true, people: [{ id: "me", name: "You", c: 0 }, { id: ana, name: "Ana", c: 1 }, { id: ben, name: "Ben", c: 2 }], total: 145750,
+      items: [{ id: id(), name: "Chicken inasal", n: 2, a: 37800, who: { me: 1, [ben]: 1 } }, { id: id(), name: "Pancit canton", n: 1, a: 28500, who: { ...all } }, { id: id(), name: "Garlic rice", n: 3, a: 13500, who: { ...all } }, { id: id(), name: "Grilled squid", n: 1, a: 34700, who: { [ana]: 1 } }, { id: id(), name: "Iced tea pitcher", n: 1, a: 18000, who: {} }],
+      extras: [{ id: uid("x"), kind: "service", label: KIND.service, a: 13250, pct: 0, how: "order", who: {} }] }; typing = true; }
+  /* The split in words, for a message. */
+  function text(b){ const s = sums(b), list = x => x.items.map(i => i.it.name + (i.w > 1 && i.heads > 1 ? " ×" + i.w : "")).join(", ");
+    return [title(b) + ", " + fmtDate(b.date, true), "Total " + money(s.total), "", ...s.per.filter(x => x.total || x.items.length).map(x => (x.p.id === "me" ? "Me" : x.p.name) + ": " + money(x.total) + (x.items.length ? "\n   " + list(x) : "")), ...(s.rest.a ? ["Not split yet: " + money(s.rest.a)] : []), ...(b.extras.length ? ["", b.extras.map(x => x.label + " " + money(extraOf(x, s.sub)) + ", " + (x.how === "some" ? "only some" : x.how === "even" ? "shared equally" : "shared by what each had")).join("\n")] : [])].join("\n"); }
+  const toRow = q => { const el = $(q); if (el) el.scrollIntoView({ block: "center", behavior: reduceMotion() ? "auto" : "smooth" }); return el; };
+  const step = (el, by) => { const it = itemOfBill(el.dataset.id), k = el.dataset.key; if (!it) return; const v = Math.max(0, Math.min(99, (it.who[k] || 0) + by)); if (v) it.who[k] = v; else delete it.who[k]; done(); };
+  const acts = {
+    "bs-photo": () => replacing(() => $("#bs-file").click(), "the photo"),
+    "bs-stop": () => { reading = null; Reader.stop(); paint("photo"); },
+    "bs-paste": () => openDialog(`<form data-form="bs-paste">${head("Paste the receipt's text")}<div class="dlg-b"><p class="muted">On a phone, press and hold the words in a photo, choose Select all, then Copy. Google Lens does the same. Prices can be beside the items or below them.</p>${field("Text", `<textarea class="input" name="text" rows="9" placeholder="Iced tea 80.00&#10;Pizza 340.00&#10;Total 420.00" autofocus></textarea>`, { full: true })}<div class="err" role="alert"></div></div>${foot("Read it")}</form>`),
+    "bs-type": () => { typing = true; paint("add"); },
+    "bs-example": () => { example(); done("person"); window.scrollTo(0, 0); },
+    "bs-auto": () => gone("The total is added up from the items.", () => { cur.total = 0; }, "extra"),
+    "bs-keep": () => { gone(title(cur) + " is kept under Earlier splits.", () => { put(); fresh(); }, "photo"); window.scrollTo(0, 0); },
+    "bs-leave": () => { const none = bare(cur), what = cur.ex ? "Example closed." : !cur.items.length ? "Cancelled." : title(cur) + (cur.kept ? " deleted." : " discarded.") + (inBooks(cur) ? " What was added to your books stays." : "");
+      if (none){ fresh(); done("photo"); } else gone(what, fresh, "photo"); window.scrollTo(0, 0); },
+    "bs-again": el => { const b = past.find(x => x.id === el.dataset.id); if (!b) return; put(); past = past.filter(x => x.id !== b.id); cur = b; cur.kept = true; typing = true; open.clear(); done(); window.scrollTo(0, 0); },
+    "bs-del": el => { const b = past.find(x => x.id === el.dataset.id); if (!b) return; gone(title(b) + " deleted." + (inBooks(b) ? " What was added to your books stays." : ""), () => { past = past.filter(x => x.id !== b.id); }); },
+    "bs-known": el => { addPeople(el.dataset.key); done("person"); },
+    "bs-drop": el => { const id = el.dataset.id, p = cur.people.find(x => x.id === id); if (!p || id === "me") return; const had = [...cur.items, ...cur.extras].some(i => i.who[id]), go = () => { cur.people = cur.people.filter(x => x !== p); [...cur.items, ...cur.extras].forEach(i => { delete i.who[id]; }); open.delete(id); }; if (had) gone(p.name + " removed.", go, "person"); else { go(); done("person"); } },
+    "bs-who": el => { const it = itemOfBill(el.dataset.id), k = el.dataset.key; if (!it) return; if (it.who[k]) delete it.who[k]; else it.who[k] = 1; done(); },
+    "bs-less": el => step(el, -1), "bs-plus": el => step(el, 1),
+    "bs-all": el => { const it = itemOfBill(el.dataset.id); if (!it) return; const every = cur.people.every(p => it.who[p.id]); it.who = every ? {} : Object.fromEntries(cur.people.map(p => [p.id, it.who[p.id] || 1])); done(); },
+    "bs-even": () => { const some = cur.items.some(i => Object.keys(i.who).length), go = () => cur.items.forEach(it => { it.who = Object.fromEntries(cur.people.map(p => [p.id, 1])); }); if (some) gone("Everyone has an equal part of everything.", go, "share"); else { go(); done("share"); } },
+    "bs-open": el => { const id = el.dataset.id, on = !open.has(id); on ? open.add(id) : open.delete(id); el.setAttribute("aria-expanded", String(on)); el.nextElementSibling.classList.toggle("open", on); },
+    "bs-to": el => { if (el.dataset.key === "person"){ const i = $('#view [data-k="person"]'); if (i) i.focus(); return; } const it = cur.items.find(i => !cur.people.some(p => i.who[p.id])), r = it && toRow(`#view [data-item="${it.id}"]`); if (r){ const b = r.querySelector(".bs-c"); if (b) b.focus({ preventScroll: true }); } },
+    "bs-item": el => { const it = itemOfBill(el.dataset.id); if (!it) return; openDialog(`<form data-form="bs-item" data-id="${it.id}">${head("Edit item")}<div class="dlg-b">${amountBox(fromCents(it.a), { label: "Price for all" })}<div class="fields">${field("Item", `<input class="input" name="name" value="${esc(it.name)}" autocomplete="off" maxlength="60" required>`)}${field("How many", `<input class="input" name="n" inputmode="numeric" value="${it.n}" autocomplete="off" maxlength="2">`)}</div><div class="err" role="alert"></div></div>${foot("Save", `<button type="button" class="btn btn-ghost btn-danger" data-act="bs-out" data-id="${it.id}">${icon("trash", 14)}Remove</button>`)}</form>`); },
+    "bs-out": el => { const id = el.dataset.id, x = itemOfBill(id) || extraOfBill(id); closeDialog(); if (x) gone((x.name || x.label) + " removed.", () => { cur.items = cur.items.filter(i => i !== x); cur.extras = cur.extras.filter(i => i !== x); typing = true; }); },
+    "bs-extra": el => { const x = extraOfBill(el.dataset.id) || { id: "", kind: "service", label: "", a: 0, pct: 0, how: "order", who: {} };
+      openDialog(`<form data-form="bs-extra" data-id="${x.id}">${head(x.id ? "Edit " + esc(x.label.toLowerCase()) : "Add to the bill")}<div class="dlg-b"><div class="fields">
+        ${field("What", `<select class="input" name="kind" autofocus>${options(Object.entries(KIND), x.kind)}</select>`)}${field("Amount, or a % of the items", `<input class="input" name="v" inputmode="text" value="${x.pct ? x.pct + "%" : x.a ? fromCents(x.a) : ""}" placeholder="150.00 or 10%" autocomplete="off">`)}
+        <div class="field full"><span>Shared</span><div class="seg" role="radiogroup" aria-label="How it is shared">${Object.entries(HOW).map(([k, l]) => `<label><input type="radio" name="how" value="${k}" ${x.how === k ? "checked" : ""}><span>${l}</span></label>`).join("")}</div><small class="how-order">Whoever ordered more pays more of it.</small><small class="how-even">The same for each person.</small><small class="how-some">For a senior or PWD discount, or a fee that is one person's.</small></div>
+        <div class="field full how-some"><span>Whose</span><div class="bs-w wrap">${cur.people.map(p => `<label class="bs-c"><input type="checkbox" name="who" value="${p.id}" ${x.who[p.id] ? "checked" : ""}>${icon("check", 15)}${esc(p.name)}</label>`).join("")}</div></div></div>
+        <div class="err" role="alert"></div></div>${foot(x.id ? "Save" : "Add", x.id ? `<button type="button" class="btn btn-ghost btn-danger" data-act="bs-out" data-id="${x.id}">${icon("trash", 14)}Remove</button>` : "")}</form>`); },
+    "bs-share": async () => { const t = text(cur); if (sends()){ try{ await navigator.share({ text: t }); return; }catch(e){ if (e && e.name === "AbortError") return; } }
+      try{ await navigator.clipboard.writeText(t); toast("Copied. Paste it into a message."); }catch(e){ openDialog(`<form data-form="keys">${head("The split")}<div class="dlg-b"><textarea class="input" rows="12" readonly autofocus aria-label="The split, to copy">${esc(t)}</textarea></div></form>`); } },
+    "bs-book": () => { const s = sums(cur); if (s.rest.items.length){ acts["bs-to"]({ dataset: { key: "item" } }); return toast(plural(s.rest.items.length, "item") + (s.rest.items.length === 1 ? " has" : " have") + " nobody yet. Choose who had " + (s.rest.items.length === 1 ? "it" : "them") + " first."); }
+      if (s.rest.a) return toast(money(s.rest.a) + " has nobody to pay it yet. Choose who it is for first."); if (!needAccount()) return;
+      const me = s.per.find(x => x.p.id === "me"), others = s.per.filter(x => x.p.id !== "me" && x.total > 0), cats = S.categories.filter(c => c.kind === "expense"), g = guessCat(cur.name, "expense") || (catOf("dining") ? "dining" : "") || (cats[0] || {}).id || "";
+      openDialog(`<form data-form="bs-book" class="bs-book">${head("Add to your books")}<div class="dlg-b">
+        ${others.length ? `<div class="seg" role="radiogroup" aria-label="What you paid"><label><input type="radio" name="paid" value="all" checked><span>I paid the whole bill</span></label><label><input type="radio" name="paid" value="mine"><span>I paid only my share</span></label></div>` : ""}
+        <div class="bs-bk"><div class="sw-row"><span class="grow"><b>Your share</b><small>${me.total > 0 ? "Added as an expense" : "Nothing to add: you had none of it"}</small></span><b>${num(me.total)}</b></div>
+        ${others.map(x => `<label class="sw-row bs-owe"><span class="grow"><b>${esc(x.p.name)} owes you</b><small>Added as a loan</small></span><b>${num(x.total)}</b><input type="checkbox" class="switch" role="switch" name="owe" value="${x.p.id}" checked aria-label="${esc(x.p.name)} owes you ${esc(money(x.total))}"></label>`).join("")}</div>
+        ${others.length ? `<p class="muted bs-owe">Switch off anyone who has already paid you back.</p>` : ""}
+        <div class="fields">${field("Category for your share", `<select class="input" name="category">${options(cats.map(c => [c.id, c.name]), g)}</select>`, { full: true })}${field("Paid from", `<select class="input" name="accountId">${accountOptions(firstAccount())}</select>`)}${field("Date", `<input class="input" type="date" name="date" value="${esc(cur.date)}">`)}</div><div class="err" role="alert"></div></div>${foot("Add to my books")}</form>`); }
+  };
+  /* What the form would take out of the account, for the line that says when that goes below zero. */
+  function moves(f){ const s = sums(cur), all = !f.querySelector('[name="paid"][value="mine"]:checked'), owe = new Set($$('[name="owe"]:checked', f).map(i => i.value));
+    return s.per.reduce((v, x) => v + (x.p.id === "me" || (all && owe.has(x.p.id)) ? Math.max(0, x.total) : 0), 0); }
+  const forms = {
+    "bs-person"(fd, form){ if (!String(fd.get("name") || "").trim()) return; const n = addPeople(fd.get("name")); form.querySelector("input").value = ""; if (n) done("person"); },
+    "bs-add"(fd, form){ const name = String(fd.get("name") || "").trim(), a = toCents(fd.get("amount")), raw = String(fd.get("n") || "").trim(), n = raw ? parseInt(raw, 10) : 1;
+      if (!name && !String(fd.get("amount") || "").trim()) return; if (!name) return fail(form, "Say what the item is."); if (!(a > 0)) return fail(form, "Enter its price."); if (!(n >= 1)) return fail(form, "How many has to be a whole number.");
+      form.querySelectorAll("input").forEach(i => { i.value = ""; }); cur.items.push({ id: uid("i"), name, n, a, who: {} }); done("add"); },
+    "bs-item"(fd, form){ const it = itemOfBill(form.dataset.id), name = String(fd.get("name") || "").trim(), a = toCents(fd.get("amount")), n = parseInt(fd.get("n"), 10) || 1; if (!it) return closeDialog();
+      if (!(a > 0)) return fail(form, "Enter its price."); if (!name) return fail(form, "Say what the item is."); if (n < 1) return fail(form, "How many has to be a whole number.");
+      Object.assign(it, { name, a, n }); if (n === 1) Object.keys(it.who).forEach(k => { it.who[k] = 1; }); closeDialog(); done(); },
+    "bs-extra"(fd, form){ const old = extraOfBill(form.dataset.id), kind = KIND[fd.get("kind")] ? fd.get("kind") : "other", raw = String(fd.get("v") || "").trim(), pct = /%$/.test(raw) ? parseFloat(raw) : 0, a = pct ? 0 : Math.abs(toCents(raw)), how = HOW[fd.get("how")] ? fd.get("how") : "order", who = Object.fromEntries(fd.getAll("who").map(k => [k, 1]));
+      if (!(pct > 0 && pct <= 100) && !(a > 0)) return fail(form, "Enter an amount, or a percentage such as 10%."); if (how === "some" && !Object.keys(who).length) return fail(form, "Choose whose it is.");
+      const x = { kind, label: old && old.kind === kind ? old.label : KIND[kind], a, pct, how, who: how === "some" ? who : {} }; if (old) Object.assign(old, x); else cur.extras.push({ id: uid("x"), ...x }); closeDialog(); done(); },
+    "bs-paste"(fd, form){ const r = Receipt.parse(String(fd.get("text") || "").split(/\r?\n/).slice(0, 400), today()); if (!r.items.length) return fail(form, "No items with prices were found in that text."); closeDialog(); replacing(() => { take(r); done("person"); toast(readSay(r), { ms: 6000 }); }, "the text"); },
+    "bs-book"(fd, form){ const s = sums(cur), me = s.per.find(x => x.p.id === "me"), all = fd.get("paid") === "all", owe = new Set(fd.getAll("owe")), date = fd.get("date") || today(), accountId = String(fd.get("accountId") || ""), category = String(fd.get("category") || ""), now = new Date().toISOString();
+      const lent = all ? s.per.filter(x => x.p.id !== "me" && x.total > 0 && owe.has(x.p.id)) : [], mine = me.total > 0; if (!accountId) return fail(form, "Choose an account."); if (!mine && !lent.length) return fail(form, "There is nothing to add: no share of yours, and nobody who owes you.");
+      const b = cur, name = title(b), tx = mine ? uid("t") : "", loans = lent.map(x => ({ id: uid("l"), x })); closeDialog(); b.tx = tx; b.loans = loans.map(l => l.id); save();
+      commit((mine ? "Your share of " + name + " added" : name + " added") + (loans.length ? ", and " + plural(loans.length, "loan") : ""), d => { d.settings.lastAccount = accountId;
+        if (mine){ const e = { id: tx, created: now, kind: "expense", amount: me.total, date, desc: name, note: s.per.length > 1 ? "My share of " + money(s.total) + ", split " + s.per.length + " ways" : "", category, accountId, toAccountId: "" }; if (b.photo) e.files = [b.photo]; d.tx.push(e); }
+        loans.forEach(({ id, x }) => { d.loans.push({ id, dir: "lent", person: x.p.name, principal: x.total, date, due: "", note: "Share of " + name, accountId, interest: null });
+          d.tx.push({ id: uid("t"), created: now, kind: "lend", amount: x.total, date, desc: "", note: "", category: "", accountId, toAccountId: "", loanId: id }); }); }); }
+  };
+  function change(el){ const k = el.dataset.key, v = el.value.trim();
+    if (k === "total"){ const a = v ? toCents(v) : 0, s = sums(cur); if (v && !(a > 0)){ toast("The total is an amount above zero, or empty to add it up from the items.", { tone: "neg" }); el.value = totalSaid(s); return; } cur.total = a === s.total ? 0 : a; }
+    else if (k === "date") cur.date = v || today(); else { cur.name = v; cur.named = !!v; }
+    /* The page is drawn again once the focus has moved on, so it lands where it was going. */
+    save(); setTimeout(() => paint(), 0); }
+  return { view, action, settle, photo, change, moves, acts, forms, sums, share, text, load: () => { load(); paint(); },
+    files: () => [cur, ...past].map(b => b.photo).filter(Boolean), erase(){ cur = blank(); past = []; typing = false; open.clear(); save(); } };
 })();
 
 /* ---- More, on a phone: the pages not in the tab bar, as bubbles ----
    They rise from the More button in a gentle curve, nearest first, each a
    round mark with its name beside it, the page you are on filled in. A tap
    outside, Esc, or More again puts them away. */
-const MORE_PAGES = [["settings", "Settings", "settings"], ["rates", "Rates", "rates"], ["budgets", "Budgets", "budgets"], ["loans", "Loans & investments", "loans"]];
+const MORE_PAGES = [["settings", "Settings", "settings"], ["budgets", "Budgets", "budgets"], ...SUBS.map(s => ["budgets/" + s[0], s[1], s[2], true]), ["loans", "Loans & investments", "loans"], ["rates", "Rates", "rates", true]];
 function openMore(btn){
   let p = $("#morepop");
   if (!p){ p = document.createElement("div"); p.id = "morepop"; p.className = "more-pop"; p.setAttribute("popover", ""); p.setAttribute("role", "menu"); p.setAttribute("aria-label", "More pages"); document.body.appendChild(p);
@@ -5097,8 +5769,8 @@ function openMore(btn){
     p.addEventListener("click", ev => { if (ev.target.closest(".mb") && popOpen(p)) p.hidePopover(); }); }
   if (popPressed === btn){ popPressed = null; return; }
   if (popOpen(p)){ p.hidePopover(); return; }
-  p._by = btn; const n = MORE_PAGES.length, bend = [14, 32, 32, 14];
-  p.innerHTML = MORE_PAGES.map(([id, label, ic], i) => `<a class="mb" role="menuitem" href="#/${id}" style="--i:${n - 1 - i};--x:${bend[i] || 12}px" ${ui.route === id ? 'aria-current="page"' : ""}><span class="mb-l">${esc(label)}</span><span class="mb-c">${icon(ic, 22)}</span></a>`).join("");
+  p._by = btn; const n = MORE_PAGES.length, bend = [8, 22, 30, 30, 22, 8], at = pageNow();
+  p.innerHTML = MORE_PAGES.map(([id, label, ic, sub], i) => `<a class="mb${sub ? " sub" : ""}" role="menuitem" href="#/${id}" style="--i:${n - 1 - i};--x:${bend[i] || 12}px" ${at === id ? 'aria-current="page"' : ""}><span class="mb-l">${esc(label)}</span><span class="mb-c">${icon(ic, sub ? 19 : 22)}</span></a>`).join("");
   p.showPopover();
 }
 
@@ -5136,8 +5808,9 @@ function guessCat(desc, kind){
    lost money silently. Here an account can go below zero, but never without
    saying so: every form that takes money out of an account says, as it is
    typed, which account it would take below zero and to what. */
-const OVER_FORMS = new Set(["tx", "loan", "pay", "item", "itemcost"]);
+const OVER_FORMS = new Set(["tx", "loan", "pay", "item", "itemcost", "bs-book"]);
 function formMoves(f){
+  if (f.dataset.form === "bs-book") return new Map([[(f.querySelector('[name="accountId"]') || {}).value || "", -Splitter.moves(f)]]);
   const g = n => (f.querySelector(`[name="${n}"]:checked`) || f.querySelector(`[name="${n}"]`) || {}).value || "";
   const a = toCents(g("amount")), m = new Map(), add = (id, v) => { if (id && v) m.set(id, (m.get(id) || 0) + v); };
   if (!(a > 0)) return m;
@@ -5677,8 +6350,7 @@ function commands(){
     { g: "Create", label: "Record a loan", ic: "loans", run: () => openLoan() },
     { g: "Create", label: "Add an item to sell", ic: "item", run: () => openItem() },
     { g: "Create", label: "Add a bill or subscription", ic: "bills", run: () => openBill() },
-    ...ROUTES.filter(r => offered(r[0])).map(r => ({ g: "Go to", label: r[1], ic: r[2], hint: "G " + r[3], run: () => go(r[0]) })),
-    { g: "Go to", label: "Bills and subscriptions", ic: "bills", hint: "G I", run: () => go("budgets/bills") },
+    ...PAGES_ALL.filter(r => offered(r[0])).map(r => ({ g: "Go to", label: r[1], ic: r[2], hint: "G " + r[3], run: () => go(r[0]) })),
     { g: "Go to", label: "Upcoming dues", ic: "bell", run: () => openDues($("#bell-btn")) },
     { g: "Go to", label: "Money changes", ic: "history", run: openMoneyLog },
     { g: "Go to", label: "Budget limits", ic: "budgets", run: () => go("settings/budgets") },
@@ -6122,7 +6794,7 @@ const ACT = {
   "sample": () => { const apply = () => { if (syncOn()){ sync = {}; saveSync(); } commit("Sample data loaded", () => { S = sampleData(); }); go("overview"); };
     if (!S.tx.length && !S.accounts.length && !syncOn()) apply(); else confirmDialog({ title: "Load sample data?", text: "This replaces everything on this device with invented figures. You can undo it straight after." + (syncOn() ? " Sync is switched off here first, so your gist and other devices keep their records." : ""), action: "Replace with sample", danger: true }, apply); },
   "erase": () => confirmDialog({ title: "Erase everything?", text: "Every account, entry, loan and budget on this device is removed. Export a backup first if you might want it back." + (syncOn() ? " Sync is switched off here first, so your gist and other devices keep their records." : ""), action: "Erase everything", danger: true },
-    () => { const keep = S.settings; if (syncOn()){ sync = {}; saveSync(); } commit("Everything erased", () => { S = blank(); S.settings = { ...S.settings, ...keep }; }); Files.erase(); go("overview"); }),
+    () => { const keep = S.settings; if (syncOn()){ sync = {}; saveSync(); } commit("Everything erased", () => { S = blank(); S.settings = { ...S.settings, ...keep }; }); Splitter.erase(); Files.erase(); go("overview"); }),
   "open-account": el => { if (adlg.open) adlg.close(); drill({ account: el.dataset.id }); },
   "open-category": el => drill({ kind: "expense", category: el.dataset.id }),
   "open-desc": el => drill({ q: el.dataset.key }),
@@ -6214,6 +6886,8 @@ const CHANGE = {
       const n = k && $(`#view [data-change="budget"][data-id="${k}"]`); if (n) n.focus({ preventScroll: true }); }, 0); }
 };
 
+Object.assign(ACT, Splitter.acts); Object.assign(FORMS, Splitter.forms); CHANGE["bs-field"] = Splitter.change;
+
 document.addEventListener("click", ev => {
   const el = ev.target.closest("[data-act]"); if (!el) return;
   const fn = ACT[el.dataset.act]; if (!fn) return;
@@ -6224,6 +6898,7 @@ document.addEventListener("change", ev => {
   const t = ev.target;
   if (t.id === "period") return setPeriod(t.value);
   if (t.id === "file"){ if (t.files[0]) importFile(t.files[0]); t.value = ""; return; }
+  if (t.id === "bs-file"){ const f = t.files[0]; t.value = ""; Splitter.photo(f); return; }
   if (t.dataset.attach != null){ const list = [...t.files]; t.value = ""; Files.add(list); return; }
   if (t.form && ITEM_FORMS.has(t.form.dataset.form) && t.name !== "kind") itemLive(t.form);
   if (t.form && t.name !== "kind") overPaint(t.form);
@@ -6399,14 +7074,12 @@ adlg.addEventListener("cancel", ev => { ev.preventDefault(); closeSheet(); });
    place, then slides; it never slides in from nowhere. */
 { const wrap = $(".nav-wrap"), hl = $(".nav-hl");
   wrap.addEventListener("pointerover", ev => { if (ev.pointerType && ev.pointerType !== "mouse") return;
-    const a = ev.target.closest(".nav a"); if (!a) return;
-    if (a.getAttribute("aria-current") === "page"){ hl.style.opacity = "0"; return; }
-    const fresh = hl.style.opacity !== "1";
-    if (fresh) hl.style.transition = "none";
-    hl.style.transform = `translateY(${a.offsetTop}px)`; hl.style.height = a.offsetHeight + "px";
-    if (fresh){ void hl.offsetWidth; hl.style.transition = ""; }
-    hl.style.opacity = "1"; });
-  wrap.addEventListener("pointerleave", () => { hl.style.opacity = "0"; }); }
+    const a = ev.target.closest(".nav a"); if (a) hoverNav(a); });
+  wrap.addEventListener("pointerleave", () => { hl.style.opacity = "0"; });
+  /* Pressed while you are already on it, a page with others under it folds them away, or brings them back. */
+  wrap.addEventListener("click", ev => { const a = ev.target.closest('.nav a[aria-expanded][aria-current="page"]');
+    if (!a || ev.ctrlKey || ev.metaKey || ev.shiftKey || ev.altKey) return;
+    ev.preventDefault(); navShut = !navShut; drawNav(navRoute); }); }
 /* The close event comes a task after close(). If the window has been opened again
    by then (an entry opened right after a save), it belongs to that window: leave it. */
 dlg.addEventListener("close", () => { if (dlg.open) return; draft = null; onConfirm = null; ui.morphRow = null;
@@ -6437,7 +7110,7 @@ document.addEventListener("keydown", ev => {
     const by = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }[ev.key], all = by && $$("#view .cal-d"), to = by && all[all.indexOf(ev.target) + by];
     if (by){ ev.preventDefault(); if (to) to.focus(); return; } }
   if (adlg.open) return;   /* page shortcuts wait while an account's sheet is open */
-  if (Date.now() - chord < 900){ chord = 0; if (k === "i"){ ev.preventDefault(); return go("budgets/bills"); } const r = ROUTES.find(x => x[3].toLowerCase() === k); if (r){ ev.preventDefault(); return go(r[0]); } }
+  if (Date.now() - chord < 900){ chord = 0; const r = PAGES_ALL.find(x => x[3].toLowerCase() === k); if (r){ ev.preventDefault(); return go(r[0]); } }
   if (k === "g"){ chord = Date.now(); return; }
   if (k === "n"){ ev.preventDefault(); return ACT["new-tx"](); }
   if (k === "/"){ ev.preventDefault(); return $("#q").focus(); }
@@ -6473,16 +7146,16 @@ document.addEventListener("scroll", () => { tip.hidden = true; }, true);
 
 /* Which way a page arrives: down the list, from below; a Settings section,
    from the side it sits on. The first page does not move. */
-let lastRoute = null, lastTab = null, lastLoan = null, lastPred = null, lastBud = null, enterT = 0;
+let lastRoute = null, lastPage = null, lastTab = null, lastLoan = null, lastPred = null, lastBud = null, enterT = 0;
 function enterView(){
-  const prevR = lastRoute, prevT = lastTab, prevL = lastLoan, prevP = lastPred, prevB = lastBud; lastRoute = ui.route; lastTab = ui.setTab; lastLoan = ui.loanTab; lastPred = ui.predTab; lastBud = budTab();
+  const prevR = lastRoute, prevAt = lastPage, prevT = lastTab, prevL = lastLoan, prevP = lastPred, prevB = lastBud; lastRoute = ui.route; lastPage = pageNow(); lastTab = ui.setTab; lastLoan = ui.loanTab; lastPred = ui.predTab; lastBud = budTab();
   if (prevR === null || reduceMotion() || document.hidden) return;
-  const at = r => ROUTES.findIndex(x => x[0] === r), tabAt = k => SET_TABS.findIndex(x => x[0] === k), v = $("#view");
+  const at = r => PAGES_ALL.findIndex(x => x[0] === r), tabAt = k => SET_TABS.findIndex(x => x[0] === k), v = $("#view");
   let dx = 0, dy = 0, targets;
   if (ui.swipeDir){ dx = ui.swipeDir * 36; ui.swipeDir = 0; targets = [v]; v.style.transition = ""; v.style.transform = ""; v.style.opacity = ""; }
-  else if (prevR !== ui.route){ dy = at(ui.route) > at(prevR) ? 14 : -14; targets = [v]; }
+  else if (prevAt !== lastPage){ dy = at(lastPage) > at(prevAt) ? 14 : -14; targets = [v]; }
   else if (ui.route === "loans" && prevL !== ui.loanTab){ dx = LOAN_TABS.indexOf(ui.loanTab) > LOAN_TABS.indexOf(prevL) ? 18 : -18; targets = $$("#view .loan-body"); }
-  else if (ui.route === "budgets" && prevB !== lastBud){ const bi = k => k === "bills" ? 9 : Object.keys(BUD_KIND).indexOf(k); dx = bi(lastBud) > bi(prevB) ? 18 : -18; targets = $$("#view .bud-body"); }
+  else if (ui.route === "budgets" && prevB !== lastBud){ const bi = k => Object.keys(BUD_KIND).indexOf(k); dx = bi(lastBud) > bi(prevB) ? 18 : -18; targets = $$("#view .bud-body"); }
   else if (ui.route === "predictions" && prevP !== ui.predTab){ const pi = k => PRED_TABS.findIndex(t => t[0] === k); dx = pi(ui.predTab) > pi(prevP) ? 18 : -18; targets = $$("#view .pred-body"); }
   else if (ui.route === "settings" && prevT !== ui.setTab){ dx = tabAt(ui.setTab) > tabAt(prevT) ? 18 : -18; targets = $$("#view .settings > :not(.tabs)"); }
   else return;
@@ -6599,7 +7272,8 @@ function placeLabel(){
   const r = ROUTES.find(x => x[0] === ui.route) || ROUTES[0]; let label = r[1];
   if (ui.route === "settings") label += " · " + ((SET_TABS.find(t => t[0] === ui.setTab) || [])[1] || "");
   if (ui.route === "loans") label += " · " + ui.loanTab[0].toUpperCase() + ui.loanTab.slice(1);
-  if (ui.route === "budgets") label += " · " + (BUD_KIND[budTab()] || "Bills");
+  { const s = subNow(); if (s) return { label: s[1], ic: s[2] }; }
+  if (ui.route === "budgets") label += " · " + BUD_KIND[budTab()];
   if (ui.route === "predictions") label += " · " + (PRED_TABS.find(t => t[0] === ui.predTab) || PRED_TABS[0])[1];
   if (ui.route === "transactions"){ const bits = [ui.f.kind !== "all" ? { expense: "Expenses", income: "Income", other: "Transfers & loans" }[ui.f.kind] : "",
       ui.f.account && accOf(ui.f.account) ? accOf(ui.f.account).name : "", ui.f.category && catOf(ui.f.category) ? catOf(ui.f.category).name : "", ui.f.q ? "“" + ui.f.q + "”" : ""].filter(Boolean);
@@ -6619,7 +7293,7 @@ function route(){
   if (ui.route === "predictions" && PRED_TABS.some(t => t[0] === h.sub)) ui.predTab = h.sub;
   if (ui.route === "loans" && LOAN_TABS.includes(h.sub)){ if (ui.loanTab !== h.sub) ui.loanPage = 1; ui.loanTab = h.sub; }
   /* #/budgets alone is the limits, at the kind last looked at. */
-  if (ui.route === "budgets"){ ui.budTab = h.sub === "bills" ? "bills" : ""; if (BUD_KIND[h.sub] && h.sub !== ui.budKind){ ui.budKind = h.sub; ui.budAt = ""; } }
+  if (ui.route === "budgets"){ ui.budTab = SUBS.some(s => s[0] === h.sub) ? h.sub : ""; if (BUD_KIND[h.sub] && h.sub !== ui.budKind){ ui.budKind = h.sub; ui.budAt = ""; } }
   if (ui.route !== "budgets" || ui.budTab !== "bills") ui.calYm = ui.calDay = "";
   if (ui.route === "transactions") applyTxQuery(h.q, typeof st.tx === "string");
   const same = routed && was === key(), y = typeof st.y === "number" ? st.y : ui.restoreY != null ? ui.restoreY : 0;
@@ -6753,14 +7427,14 @@ setInterval(paintSyncLine, 60 * 1000);
 paintSyncLine(); scheduleSync(800);
 setTimeout(Files.sweep, 4000);
 /* For synctest.js: read the books back from storage, as a reload would. */
-Object.defineProperty(window, "__opus", { value: Object.freeze({ merge: mergeBooks, model: Model, reload(){ S = load(); sync = readSync(); primeSigs(); bump(); past.length = 0; future.length = 0; log.length = 0; loadJournal(); applyTheme(); render(); paintSyncLine(); } }) });
+Object.defineProperty(window, "__opus", { value: Object.freeze({ merge: mergeBooks, model: Model, receipt: Receipt, reader: Reader, splitter: Splitter, reload(){ S = load(); sync = readSync(); primeSigs(); bump(); past.length = 0; future.length = 0; log.length = 0; loadJournal(); applyTheme(); render(); paintSyncLine(); Splitter.load(); } }) });
 })();
 </script>
 <script>
 /* The build, stamped. The earlier build's Settings › About › "Check for a
    newer version" reads this line from the server and reloads when it differs,
    which is how a phone still on that build is brought onto this one. */
-var APP_BUILD = "opus-20261222-1826";
+var APP_BUILD = "opus-20261224-0419";
 /* Offline: the service worker keeps a copy of this page, so it opens with no
    signal, and fetches any newer copy in the background for next time. A
    worker cannot register from file://, which is how this file is opened on a

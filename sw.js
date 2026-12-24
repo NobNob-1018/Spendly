@@ -12,7 +12,7 @@
 
    Bump VERSION on release. The activate handler deletes every cache that is not in
    the current set, so a bump is also the cache eviction. */
-const VERSION = 'spendly-v70';
+const VERSION = 'spendly-v71';
 const SHELL   = VERSION + '-shell';
 const VENDOR  = VERSION + '-vendor';
 
@@ -49,7 +49,9 @@ self.addEventListener('install', e => {
 
 self.addEventListener('activate', e => {
   e.waitUntil((async () => {
-    const keep = [SHELL, VENDOR];
+    /* The bill splitter's text reader, about 15 MB, is kept by the page itself and
+       checked by it before use. It does not change with a release, so it stays. */
+    const keep = [SHELL, VENDOR, 'opus-reader-2'];
     const names = await caches.keys();
     await Promise.all(names.map(n => keep.includes(n) ? null : caches.delete(n)));
     await self.clients.claim();
