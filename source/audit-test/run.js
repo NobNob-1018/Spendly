@@ -78,11 +78,13 @@ async function check(send, [file, w, h]){
   finally{ await run("localStorage.clear(); 1").catch(() => {}); await send("Target.closeTarget", { targetId }).catch(() => {}); }
 }
 (async () => {
-  const t0 = Date.now(), old = sameAsSource(); console.log(old ? "FAIL  " + old : "ok    index.html is what the source makes");
+  const t0 = Date.now(), old = sameAsSource(); if (old && process.env.GITHUB_ACTIONS) console.log("::error::" + old); console.log(old ? "FAIL  " + old : "ok    index.html is what the source makes");
   await site(); const b = await browser(), name = ([f, w, h]) => `${f.replace(".js", "")} ${w}×${h}`, again = []; let bad = old ? 1 : 0;
   const say = (j, r) => console.log((r.bad.length ? "FAIL  " : "ok    ") + name(j) + "  " + (r.said || "") + "  " + r.time + r.bad.map(x => "\n        " + x).join(""));
+  /* On GitHub a failure is also a note on the run's page, readable without opening the log. */
+  const note = (j, r) => { if (process.env.GITHUB_ACTIONS) console.log("::error title=" + name(j).replace(/[:,]/g, " ") + "::" + r.bad.slice(0, 12).join("\n").slice(0, 3000).replace(/%/g, "%25").replace(/\r/g, "").replace(/\n/g, "%0A")); };
   const line = JOBS.slice();
   await Promise.all(Array.from({ length: SIDE }, async () => { while (line.length){ const j = line.shift(), r = await check(b.send, j); say(j, r); if (r.bad.length) again.push(j); } }));
-  for (const j of again){ console.log("once more, on its own:"); const r = await check(b.send, j); say(j, r); if (r.bad.length) bad++; }
+  for (const j of again){ console.log("once more, on its own:"); const r = await check(b.send, j); say(j, r); if (r.bad.length){ bad++; note(j, r); } }
   await b.end(); console.log(bad ? `\n${bad} did not pass, ${secs(t0)}` : `\nAll passed${again.length ? ", " + again.length + " only at the second go" : ""}, ${secs(t0)}`); process.exit(bad ? 1 : 0);
 })().catch(e => { console.error("FAIL  " + e.message); process.exit(1); });
