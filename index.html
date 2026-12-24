@@ -343,8 +343,6 @@ button.chip{ height:34px; padding:0 14px; font-size:14px; color:var(--ink); tran
 .tabs .count{ display:inline-grid; place-items:center; min-width:20px; height:20px; margin-left:7px; padding:0 6px; border-radius:999px; background:var(--fill); color:var(--ink-2); font-size:12px; font-weight:600; font-variant-numeric:tabular-nums; }
 .tabs a[aria-current="page"] .count{ background:var(--accent); color:#fff; }
 .duo .hero-v{ font-size:clamp(30px, 3.1vw, 40px); }
-.sec-h{ margin:10px 2px -8px; }
-.sec-h h2{ font:600 19px/1.25 var(--display); letter-spacing:-.015em; }
 .loan-grid{ align-items:start; }
 .loan .meter, .loan .facts{ margin-top:14px; }
 /* A loan's entries open inside its own card, as a recess, not as a second card. */
@@ -1922,7 +1920,8 @@ const cached = (k, fn) => { if (!memo.has(k)) memo.set(k, fn()); return memo.get
 /* Each change keeps only the records it touched, as they were before and
    after, so it is small enough to keep, and can be taken back on its own
    later. A change that replaced the whole books (sample data, erase, import)
-   keeps the whole copy instead, and lives only until the page closes.
+   keeps the whole copy instead, and lives only until the page closes. Erase
+   keeps the bill splits with it, which are not part of the books.
    - The last five changes are saved on this device, so Undo still works after
      a refresh, or after the app was closed on a phone.
    - Every change to entries or loans also goes in the money log, which keeps
@@ -2004,7 +2003,7 @@ function commit(label, fn, o = {}){
   stamp({ whole });
   bump(); accrue(); save(); bump();
   const h = { id: uid("c"), label, at: Date.now() };
-  if (whole){ h.whole = true; h.before = before; h.logBefore = log.splice(0); }
+  if (whole){ h.whole = true; h.before = before; h.logBefore = log.splice(0); if (o.split) h.split = o.split; }
   else { h.patch = diffBooks(JSON.parse(before), S); if (o.ref){ h.ref = o.ref; h.kind = o.kind; refMark(h, 1); } else if (isMoney(h.patch)) logAdd(h); }
   if (whole || h.patch){ past.push(h); if (past.length > 40) past.shift(); future.length = 0; }
   saveJournal();
@@ -2029,7 +2028,7 @@ function commit(label, fn, o = {}){
 function undo(o = {}){
   const h = past[past.length - 1];
   if (!h){ if (!o.quiet) toast("Nothing to undo."); return false; }
-  if (h.whole){ past.pop(); future.push({ ...h, after: JSON.stringify(S), logAfter: log.splice(0, log.length, ...(h.logBefore || [])) }); S = JSON.parse(h.before); }
+  if (h.whole){ past.pop(); future.push({ ...h, after: JSON.stringify(S), logAfter: log.splice(0, log.length, ...(h.logBefore || [])) }); S = JSON.parse(h.before); if (h.split) Splitter.restore(h.split); }
   else { const no = patchCheck(h.patch, -1); if (no){ if (!o.quiet) toast("“" + h.label + "” cannot be undone: " + no.why + ".", { tone: "neg" }); return false; }
     past.pop(); patchApply(h.patch, -1); future.push(h); if (h.ref) refMark(h, -1); else logDrop(h.id); }
   stamp(); bump(); accrue(); save(); bump(); saveJournal(); countNext = true;
@@ -2039,7 +2038,7 @@ function undo(o = {}){
 function redo(o = {}){
   const f = future[future.length - 1];
   if (!f){ if (!o.quiet) toast("Nothing to redo."); return false; }
-  if (f.whole){ future.pop(); past.push({ ...f, before: JSON.stringify(S), logBefore: log.splice(0, log.length, ...(f.logAfter || [])) }); S = JSON.parse(f.after); }
+  if (f.whole){ future.pop(); past.push({ ...f, before: JSON.stringify(S), logBefore: log.splice(0, log.length, ...(f.logAfter || [])), ...(f.split ? { split: Splitter.copy() } : {}) }); S = JSON.parse(f.after); if (f.split) Splitter.erase(); }
   else { const no = patchCheck(f.patch, 1); if (no){ if (!o.quiet) toast("“" + f.label + "” cannot be redone: " + no.why + ".", { tone: "neg" }); return false; }
     future.pop(); patchApply(f.patch, 1); past.push(f); if (f.ref) refMark(f, 1); else if (isMoney(f.patch)) logAdd(f); }
   stamp(); bump(); accrue(); save(); bump(); saveJournal(); countNext = true;
@@ -3153,7 +3152,7 @@ const SETTINGS = {
           + (n ? setRow("Back up with photos and files", (n === 1 ? "1 file" : n + " files") + ", " + kb + ". Each is kept only on the device it was added on, so back up on that one.", `<button class="btn btn-sm" data-act="export-files">${icon("download", 14)}Export all</button>`) : ""); })()}
       ${setRow("Restore or import", "A backup from this app, or one from the original app.", `<button class="btn btn-sm" data-act="import">${icon("upload", 14)}Import</button>`)}
       ${setRow("Sample data", "Six months of invented figures to explore with.", `<button class="btn btn-sm" data-act="sample">Load sample</button>`)}
-      ${setRow("Erase everything", "Removes every account, entry, loan, budget, bill split and file from this device.", `<button class="btn btn-sm btn-danger" data-act="erase">Erase</button>`)}
+      ${setRow("Erase everything", "Removes every account, entry, loan, budget, bill split, photo and file from this device.", `<button class="btn btn-sm btn-danger" data-act="erase">Erase</button>`)}
     </section>
     <p class="fine">Spend Tracker · Opus-Generated · ${S.tx.length.toLocaleString()} entries, ${S.accounts.length} accounts, ${S.loans.length} loans</p>`,
   keyboard: () => { const keys = KEYS;
@@ -3198,18 +3197,20 @@ const PEGS = { AED: 3.6725, SAR: 3.75, QAR: 3.64, BHD: 0.376, OMR: 0.3845, JOD: 
 /* Each coin in its own colour, deep enough that its white mark reads clearly on it. */
 const COINS = [["bitcoin", "Bitcoin", "BTC", "#C8700E"], ["ethereum", "Ether", "ETH", "#627EEA"]];
 const curName = (() => { let dn = null; try{ dn = new Intl.DisplayNames(["en"], { type: "currency" }); }catch(e){} return c => { try{ return dn ? dn.of(c) : c; }catch(e){ return c; } }; })();
+/* What Rates and Predictions both need: your currency, a JSON reply or an error within a time limit, and whether something kept is too old. */
+const homeCur = () => String(S.settings.currency || "PHP").toUpperCase();
+async function getJson(url, ms = 10000){
+  const c = new AbortController(), t = setTimeout(() => c.abort(), ms);
+  try{ const r = await fetch(url, { signal: c.signal, cache: "no-store" }); if (!r.ok) throw new Error("HTTP " + r.status); return await r.json(); } finally{ clearTimeout(t); }
+}
+const isStale = (part, ms) => !part || Date.now() - part.at > ms;
 const Rates = (() => {
   const blank = b => ({ base: b || "", fiat: null, hist: null, crypto: null, spark: null });
   let data = blank(), raw, busy = false, errs = {}, dirty = false;
   const read = () => { let r = null; try{ r = localStorage.getItem(FX_KEY); }catch(e){} if (r === raw) return; raw = r; try{ data = Object.assign(blank(), JSON.parse(r || "null") || {}); }catch(e){ data = blank(); } };
   const write = () => { try{ raw = JSON.stringify(data); localStorage.setItem(FX_KEY, raw); }catch(e){} };
-  const base = () => String(S.settings.currency || "PHP").toUpperCase();
+  const base = homeCur, get = getJson, stale = isStale;
   const num = v => parseFloat(String(v).replace(/,/g, ""));
-  async function get(url){
-    const c = new AbortController(), t = setTimeout(() => c.abort(), 10000);
-    try{ const r = await fetch(url, { signal: c.signal, cache: "no-store" }); if (!r.ok) throw new Error("HTTP " + r.status); return await r.json(); } finally{ clearTimeout(t); }
-  }
-  const stale = (part, ms) => !part || Date.now() - part.at > ms;
   async function refresh(force){
     read(); const b = base();
     if (data.base !== b) data = blank(b);
@@ -3577,12 +3578,7 @@ const Predict = (() => {
     /* the first version kept its history in pesos, under other names */
     delete data.long; delete data.year; if (!data.track) data.track = {}; if (!data.fits) data.fits = {}; if (!data.deep) data.deep = {}; };
   const write = () => { try{ raw = JSON.stringify(data); localStorage.setItem(PRED_KEY, raw); }catch(e){} };
-  const base = () => String(S.settings.currency || "PHP").toUpperCase();
-  async function get(url){
-    const c = new AbortController(), t = setTimeout(() => c.abort(), 12000);
-    try{ const r = await fetch(url, { signal: c.signal, cache: "no-store" }); if (!r.ok) throw new Error("HTTP " + r.status); return await r.json(); } finally{ clearTimeout(t); }
-  }
-  const stale = (part, ms) => !part || Date.now() - part.at > ms;
+  const base = homeCur, get = url => getJson(url, 12000), stale = isStale;
   const r2 = v => v == null ? null : Math.round(v * 100) / 100;
   /* Daily candles, as { d, o, h, l, c }: the finished days, and today's so far. */
   async function binance(sy, pages, limit){
@@ -5207,6 +5203,7 @@ const Files = (() => {
   fdlg.addEventListener("close", () => { free(); fdlg.innerHTML = ""; });
   /* Every file some entry refers to, now or if a change is undone. */
   function wanted(){ const s = new Set(), add = t => ((t && t.files) || []).forEach(m => s.add(m.id)); S.tx.forEach(add); add({ files: Splitter.files() });
+    [...past, ...future].forEach(h => { [h.before, h.after].forEach(b => { if (b) JSON.parse(b).tx.forEach(add); }); if (h.split) add({ files: [JSON.parse(h.split.cur), ...JSON.parse(h.split.past)].map(b => b.photo).filter(Boolean) }); });
     [...past, ...future, ...log].forEach(h => (((h.patch || {}).tx) || []).forEach(([, b, a]) => { add(b); add(a); })); return s; }
   async function sweep(){
     const f = flag(); if (!f) return;
@@ -5754,7 +5751,11 @@ const Splitter = (() => {
     /* The page is drawn again once the focus has moved on, so it lands where it was going. */
     save(); setTimeout(() => paint(), 0); }
   return { view, action, settle, photo, change, moves, acts, forms, sums, share, text, load: () => { load(); paint(); },
-    files: () => [cur, ...past].map(b => b.photo).filter(Boolean), erase(){ cur = blank(); past = []; typing = false; open.clear(); save(); } };
+    files: () => [cur, ...past].map(b => b.photo).filter(Boolean),
+    /* For undoing Erase: all the splits as they stand, and putting them back. One begun since then is kept, under Earlier splits. */
+    copy: () => ({ cur: JSON.stringify(cur), past: JSON.stringify(past) }),
+    restore(c){ const since = (bare(cur) ? [] : [cur]).concat(past); cur = JSON.parse(c.cur); past = since.concat(JSON.parse(c.past)).slice(0, MOST); typing = false; open.clear(); save(); },
+    erase(){ cur = blank(); past = []; typing = false; open.clear(); save(); } };
 })();
 
 /* ---- More, on a phone: the pages not in the tab bar, as bubbles ----
@@ -6793,8 +6794,8 @@ const ACT = {
      devices keep their records. */
   "sample": () => { const apply = () => { if (syncOn()){ sync = {}; saveSync(); } commit("Sample data loaded", () => { S = sampleData(); }); go("overview"); };
     if (!S.tx.length && !S.accounts.length && !syncOn()) apply(); else confirmDialog({ title: "Load sample data?", text: "This replaces everything on this device with invented figures. You can undo it straight after." + (syncOn() ? " Sync is switched off here first, so your gist and other devices keep their records." : ""), action: "Replace with sample", danger: true }, apply); },
-  "erase": () => confirmDialog({ title: "Erase everything?", text: "Every account, entry, loan and budget on this device is removed. Export a backup first if you might want it back." + (syncOn() ? " Sync is switched off here first, so your gist and other devices keep their records." : ""), action: "Erase everything", danger: true },
-    () => { const keep = S.settings; if (syncOn()){ sync = {}; saveSync(); } commit("Everything erased", () => { S = blank(); S.settings = { ...S.settings, ...keep }; }); Splitter.erase(); Files.erase(); go("overview"); }),
+  "erase": () => confirmDialog({ title: "Erase everything?", text: "Every account, entry, loan, budget, bill split, photo and file on this device is removed. You can undo it until the app is closed. Export a backup first if you might want your records back later; bill splits are not in it." + (syncOn() ? " Sync is switched off here first, so your gist and other devices keep their records." : ""), action: "Erase everything", danger: true },
+    () => { const keep = S.settings; if (syncOn()){ sync = {}; saveSync(); } commit("Everything erased", () => { S = blank(); S.settings = { ...S.settings, ...keep }; }, { split: Splitter.copy() }); Splitter.erase(); Files.erase(); go("overview"); }),
   "open-account": el => { if (adlg.open) adlg.close(); drill({ account: el.dataset.id }); },
   "open-category": el => drill({ kind: "expense", category: el.dataset.id }),
   "open-desc": el => drill({ q: el.dataset.key }),
@@ -7434,7 +7435,7 @@ Object.defineProperty(window, "__opus", { value: Object.freeze({ merge: mergeBoo
 /* The build, stamped. The earlier build's Settings › About › "Check for a
    newer version" reads this line from the server and reloads when it differs,
    which is how a phone still on that build is brought onto this one. */
-var APP_BUILD = "opus-20261224-0419";
+var APP_BUILD = "opus-20261224-0521";
 /* Offline: the service worker keeps a copy of this page, so it opens with no
    signal, and fetches any newer copy in the background for next time. A
    worker cannot register from file://, which is how this file is opened on a

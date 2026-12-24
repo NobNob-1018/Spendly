@@ -1,9 +1,8 @@
-/* Static server for the auditors. Serves the REPO ROOT (its own parent), so
-   index.html is at / and the browser auditors are fetchable at /tools/*.js -
-   which they have to be, since they are eval'd inside the page they measure.
+/* A static server for trying the app locally. It serves the REPO ROOT (its own
+   parent), so index.html is at /, on http://localhost:8899.
 
-   no-store on everything: a cached auditor is one that reports on the build
-   before the edit, which is worse than no server at all. */
+   no-store on everything: a cached copy would show the build before the last
+   edit. */
 const http = require("http"), fs = require("fs"), path = require("path");
 const ROOT = path.resolve(__dirname, "..");
 const TYPES = { ".html":"text/html", ".js":"text/javascript", ".json":"application/json",
