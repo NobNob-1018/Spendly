@@ -20,6 +20,7 @@ const openMoneyLog = () => openDialog(`<form data-form="mlog">${head("Money chan
 function refreshMoneyLog(){ const b = dlg.open && dlg.querySelector('form[data-form="mlog"] .dlg-b'); if (!b) return; const y = b.scrollTop; b.innerHTML = mlBody(); b.scrollTop = y; }
 /* Undoing an older change is a change of its own: checked first, then made. */
 function undoLogged(id, dir, label){
+  catchUp();
   const x = log.find(e => e.id === id); if (!x || (dir < 0) === !!x.undone) return;
   const p = dir < 0 ? inversePatch(x.patch) : x.patch, no = patchCheck(p, 1);
   if (no){ const later = no.id && log.find(e => e !== x && e.at > x.at && touches(e.patch, no.id));

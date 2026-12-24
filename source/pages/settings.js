@@ -67,11 +67,13 @@ const SETTINGS = {
     </section>
     <section class="panel"><header class="panel-h"><h2>Your data</h2><div class="aside">${syncOn() ? "On this device and in your gist" : "Stored on this device only"}</div></header>
       ${(() => { const fs = Files.listed(), n = fs.length, kb = Files.sizeText(fs.reduce((s, m) => s + (m.size || 0), 0));
-        return setRow("Back up", (n ? "Everything but photos and files, in one small file." : "Everything in one file.") + " Keep it somewhere safe. The sync token is never in it.", `<button class="btn btn-sm" data-act="export-json">${icon("download", 14)}Export</button>`)
+        return setRow("Back up", (n ? "Everything but photos and files, in one small file." : "Everything in one file.") + (care.get().exported && ownBooks() ? " The last was on " + fmtDate(iso(new Date(care.get().exported)), true) + "." : " Keep it somewhere safe.") + " The sync token is never in it.", `<button class="btn btn-sm" data-act="export-json">${icon("download", 14)}Export</button>`)
           + (n ? setRow("Back up with photos and files", (n === 1 ? "1 file" : n + " files") + ", " + kb + ". Each is kept only on the device it was added on, so back up on that one.", `<button class="btn btn-sm" data-act="export-files">${icon("download", 14)}Export all</button>`) : ""); })()}
+      ${(() => { const l = Copies.list, c = l.find(x => !x.aside); return setRow("Automatic copies", S.meta && S.meta.sample ? "One for each of the last 7 days you use the app. Sample figures are not copied." : c ? "One for each of the last 7 days you used the app. The newest is from " + whenText(c.at) + "." : "One for each of the last 7 days you use the app. The first is made a few seconds after a change.", l.length ? `<button class="btn btn-sm" data-act="copies">See copies</button>` : ""); })()}
+      ${Keep.can() && Keep.on !== null ? setRow("Kept by this browser", Keep.on ? "This browser has agreed not to clear your records on its own. Clearing its data yourself still erases them." : "This browser may clear your records if the device runs very low on space.", Keep.on ? "" : `<button class="btn btn-sm" data-act="keep-ask">Ask it to keep them</button>`) : ""}
       ${setRow("Restore or import", "A backup from this app, or one from the original app.", `<button class="btn btn-sm" data-act="import">${icon("upload", 14)}Import</button>`)}
       ${setRow("Sample data", "Six months of invented figures to explore with.", `<button class="btn btn-sm" data-act="sample">Load sample</button>`)}
-      ${setRow("Erase everything", "Removes every account, entry, loan, budget, bill split, photo and file from this device.", `<button class="btn btn-sm btn-danger" data-act="erase">Erase</button>`)}
+      ${setRow("Erase everything", "Removes every account, entry, loan, budget, bill split, photo, file and automatic copy from this device.", `<button class="btn btn-sm btn-danger" data-act="erase">Erase</button>`)}
     </section>
     <p class="fine">Spend Tracker · ${S.tx.length.toLocaleString()} entries, ${S.accounts.length} accounts, ${S.loans.length} loans</p>`,
   keyboard: () => { const keys = KEYS;

@@ -83,7 +83,7 @@ const Files = (() => {
     [...past, ...future].forEach(h => { [h.before, h.after].forEach(b => { if (b) JSON.parse(b).tx.forEach(add); }); if (h.split) add({ files: [JSON.parse(h.split.cur), ...JSON.parse(h.split.past)].map(b => b.photo).filter(Boolean) }); });
     [...past, ...future, ...log].forEach(h => (((h.patch || {}).tx) || []).forEach(([, b, a]) => { add(b); add(a); })); return s; }
   async function sweep(){
-    const f = flag(); if (!f) return;
+    const f = flag(); if (!f || broken) return;   /* with the records unreadable, no file can be told to be unwanted */
     try{ const all = await run("readonly", s => s.getAll()), keep = wanted(), old = Date.now() - 864e5, go = all.filter(r => !keep.has(r.id) && (f === "erase" || !(r.at > old)));
       if (go.length) await run("readwrite", s => { go.forEach(r => s.delete(r.id)); });
       if (go.length === all.length){ (await open()).close(); db = null; indexedDB.deleteDatabase(DB); flag(""); } else if (f === "erase") flag("1"); }catch(e){}

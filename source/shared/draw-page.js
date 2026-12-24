@@ -10,6 +10,7 @@ function openKeys(){ openDialog(`<form data-form="keys">${head("Keyboard")}<div 
 const eyeBtn = (cls = "") => `<button type="button" class="eye ${cls}" data-act="toggle-privacy" aria-pressed="${!!S.settings.privacy}" aria-label="${S.settings.privacy ? "Show amounts" : "Hide amounts"}" title="${S.settings.privacy ? "Show amounts" : "Hide amounts"}">${icon(S.settings.privacy ? "eyeoff" : "eye", 19)}</button>`;
 
 function render(){
+  document.documentElement.classList.toggle("mending", !!broken); if (broken) return paintBroken();
   if (!offered(ui.route)){ const to = ui.route === "predictions" ? "rates" : "overview"; ui.route = to; history.replaceState(null, "", "#/" + to); }
   const route = VIEWS[ui.route] ? ui.route : "overview", at = pageNow(), meta = PAGES_ALL.find(r => r[0] === at) || ROUTES[0];
   document.title = meta[1] + " · Spend Tracker";

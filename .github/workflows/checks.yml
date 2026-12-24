@@ -1,0 +1,24 @@
+# Runs every check after each push, on made-up sample data. A red cross beside a
+# commit means one of them failed; open it to see which.
+name: Checks
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: checks
+  cancel-in-progress: true
+jobs:
+  checks:
+    runs-on: windows-latest   # the fonts the app is laid out with
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: node source/audit-test/run.js

@@ -119,9 +119,17 @@ const ACT = {
   "period-all": () => setPeriod("all"),
   "page": el => { const d = +el.dataset.key; ui.page += d; ui.morph = d > 0 ? "next" : "prev"; txNav("push"); render(); $("#view").scrollIntoView({ block: "start" }); },
   "export-csv": exportCSV,
-  "export-json": () => { download("spend-tracker-backup-" + today() + ".json", JSON.stringify(S, null, 1), "application/json"); toast("Backup exported."); },
+  "export-json": () => { download("spend-tracker-backup-" + today() + ".json", JSON.stringify(S, null, 1), "application/json"); backedUp(); toast("Backup exported."); },
+  "backup-later": () => { care.set({ later: Date.now() + 7 * DAY }); render(); toast("You will be reminded again in a week."); },
+  "copies": openCopies, "copy-restore": el => restoreCopy(el.dataset.key), "sync-restore": restoreFromSync,
+  "copy-ask": el => { const day = el.dataset.key, c = Copies.list.find(x => x.day === day); if (!c) return; if (broken){ closeDialog(); return restoreCopy(day); }
+    confirmDialog({ title: "Restore this copy?", text: "Everything here goes back to how it was " + (/^\w+day,/.test(whenText(c.at)) ? "" : "on ") + whenText(c.at) + " (" + holds(c.n) + "). Anything added since is not in it. You can undo it straight after." + (syncOn() ? " Records already in your sync gist come back on the next sync." : ""), action: "Restore", danger: true }, () => restoreCopy(day)); },
+  "copy-save": async el => { try{ const c = await Copies.get(el.dataset.key); download("spend-tracker-unreadable-" + today() + ".txt", c.text, "text/plain"); }catch(e){ toast("It could not be read.", { tone: "neg" }); } },
+  "broken-save": () => { download("spend-tracker-unreadable-" + today() + ".txt", broken, "text/plain"); textSaved = true; toast("Saved as a file."); },
+  "broken-new": () => confirmDialog({ title: "Start again with nothing?", text: "The app opens empty. What could not be read is set aside on this device, under Settings › Data › Automatic copies, in case it is wanted later.", action: "Start again", danger: true }, () => mend(() => { S = blank(); primeSigs(); save(); bump(); go("overview"); render(); })),
+  "keep-ask": async () => { const y = await Keep.ask({ now: true }); render(); toast(y ? "This browser will not clear your records on its own." : "The browser did not agree this time. Adding the app to your home screen usually helps.", { ms: 5000 }); },
   "export-files": async el => { el.disabled = true;
-    try{ const files = await Files.pack(); download("spend-tracker-backup-with-files-" + today() + ".json", JSON.stringify({ ...S, files }), "application/json"); const n = Object.keys(files).length, all = Files.listed().length; toast("Backup exported with " + (n === 1 ? "1 file" : n + " files") + (n < all ? ". " + (all - n) + " more are on another device" : "") + "."); }
+    try{ const files = await Files.pack(); download("spend-tracker-backup-with-files-" + today() + ".json", JSON.stringify({ ...S, files }), "application/json"); backedUp(); const n = Object.keys(files).length, all = Files.listed().length; toast("Backup exported with " + (n === 1 ? "1 file" : n + " files") + (n < all ? ". " + (all - n) + " more are on another device" : "") + "."); }
     catch(e){ toast("The files could not be read, so nothing was exported.", { tone: "neg" }); }
     finally{ el.disabled = false; } },
   "file-add": el => el.closest(".att").querySelector("[data-attach]").click(),
@@ -131,8 +139,8 @@ const ACT = {
      devices keep their records. */
   "sample": () => { const apply = () => { if (syncOn()){ sync = {}; saveSync(); } commit("Sample data loaded", () => { S = sampleData(); }); go("overview"); };
     if (!S.tx.length && !S.accounts.length && !syncOn()) apply(); else confirmDialog({ title: "Load sample data?", text: "This replaces everything on this device with invented figures. You can undo it straight after." + (syncOn() ? " Sync is switched off here first, so your gist and other devices keep their records." : ""), action: "Replace with sample", danger: true }, apply); },
-  "erase": () => confirmDialog({ title: "Erase everything?", text: "Every account, entry, loan, budget, bill split, photo and file on this device is removed. You can undo it until the app is closed. Export a backup first if you might want your records back later; bill splits are not in it." + (syncOn() ? " Sync is switched off here first, so your gist and other devices keep their records." : ""), action: "Erase everything", danger: true },
-    () => { const keep = S.settings; if (syncOn()){ sync = {}; saveSync(); } commit("Everything erased", () => { S = blank(); S.settings = { ...S.settings, ...keep }; }, { split: Splitter.copy() }); Splitter.erase(); Files.erase(); go("overview"); }),
+  "erase": () => confirmDialog({ title: "Erase everything?", text: "Every account, entry, loan, budget, bill split, photo, file and automatic copy on this device is removed. You can undo it until the app is closed. Export a backup first if you might want your records back later; bill splits are not in it." + (syncOn() ? " Sync is switched off here first, so your gist and other devices keep their records." : ""), action: "Erase everything", danger: true },
+    () => { const keep = S.settings; if (syncOn()){ sync = {}; saveSync(); } commit("Everything erased", () => { S = blank(); S.settings = { ...S.settings, ...keep }; }, { split: Splitter.copy() }); Splitter.erase(); Files.erase(); Copies.erase(true); go("overview"); }),
   "open-account": el => { if (adlg.open) adlg.close(); drill({ account: el.dataset.id }); },
   "open-category": el => drill({ kind: "expense", category: el.dataset.id }),
   "open-desc": el => drill({ q: el.dataset.key }),

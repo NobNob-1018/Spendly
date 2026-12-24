@@ -108,7 +108,7 @@ function importFile(file){
     let d; try{ d = JSON.parse(r.result); }catch(e){ toast("That is not a backup file.", { tone: "neg" }); return; }
     let next = null, what = "", files = null;
     if (d && d.files){ files = d.files; delete d.files; }
-    if (d && d.v === 1 && Array.isArray(d.tx) && Array.isArray(d.accounts)){ const b = blank(); next = { ...b, ...d, settings: { ...b.settings, ...(d.settings || {}) } }; what = "this backup"; }
+    if (d && d.v === 1 && Array.isArray(d.tx) && Array.isArray(d.accounts)){ next = readBooks(JSON.stringify(d)); what = "this backup"; }
     else if (d && (Array.isArray(d.expenses) || Array.isArray(d.savings) || Array.isArray(d.incomes))){ next = fromSpendly(d); what = "this backup from the earlier version"; }
     if (!next){ toast("That file is not a backup this app understands.", { tone: "neg" }); return; }
     if (!S.tx.length && !S.accounts.length) return importApply(next, "replace", what, files);
@@ -148,10 +148,11 @@ function mergeImport(mine, theirs){
       if (!(m.budgets[to] > 0)){ m.budgets[to] = m.budgets[id]; if (c){ delete c.bud; if (bud.has(id)) c.bud = bud.get(id); } } delete m.budgets[id]; }); }
   return m;
 }
-function importApply(next, how, what, files){
+function importApply(next, how, what, files, o = {}){
+  if (broken) return mend(() => { importApply(next, how, what, files, { quiet: true }); render(); toast("Your records are back: " + holds({ tx: S.tx.length, accounts: S.accounts.length }) + "."); });
   if (how === "merge"){ const m = mergeImport(S, next), added = m.tx.length - S.tx.length;
     commit("Merged " + what + ": " + (added === 1 ? "1 new entry" : added.toLocaleString() + " new entries"), () => { S = m; }); }
-  else commit("Imported " + next.tx.length.toLocaleString() + " entries", () => { S = next; });
+  else commit("Imported " + next.tx.length.toLocaleString() + " entries", () => { S = next; }, o);
   if (files) Files.unpack(files).then(n => { if (n) toast((n === 1 ? "1 file" : n + " files") + " came with it."); }, () => toast("The entries came across, but this browser could not store their files.", { tone: "neg" }));
   applyTheme(); go("overview");
 }

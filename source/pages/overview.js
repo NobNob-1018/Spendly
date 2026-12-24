@@ -42,7 +42,7 @@ function vOverview(){
   const parts = other > 0 ? top.concat([{ id: "", value: other, label: "Everything else", color: "var(--ink-3)" }]) : top;
   const share = v => (v / f.exp * 100 < 1 ? "<1" : Math.round(v / f.exp * 100)) + "%";
 
-  return `<div class="stack">
+  return `<div class="stack">${backupNote()}
     <section class="panel hero">
       <div class="hero-main">
         <div><div class="hero-k">Net worth</div><div class="hero-v">${figc("nw", nw)}${eyeBtn("phone-eye")}</div>

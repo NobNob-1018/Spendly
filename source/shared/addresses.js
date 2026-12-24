@@ -138,7 +138,7 @@ function route(){
   ui.restoreY = null;
   if (!same){
     /* Back on the page a figure was opened from: its period comes back with it. */
-    if (ui.from && ui.route !== "transactions"){ if (ui.route === ui.from.route && ui.from.period !== S.settings.period){ S.settings.period = ui.from.period; save(); bump(); } ui.from = null; }
+    if (ui.from && ui.route !== "transactions"){ if (ui.route === ui.from.route && ui.from.period !== S.settings.period){ catchUp(); S.settings.period = ui.from.period; save(); bump(); } ui.from = null; }
     ui.drawHero = true; ui.syncErr = ""; ui.sel.clear(); ui.selecting = false;
     const onTab = document.activeElement && document.activeElement.closest && document.activeElement.closest("#view .tabs a");
     render(); window.scrollTo(0, y); onScroll(); enterView(); rememberPlace();

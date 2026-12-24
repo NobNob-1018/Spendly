@@ -21,8 +21,8 @@ if (repeatsIn || repeated.length) setTimeout(() => toast(repeatsIn ? (repeatsIn 
 { let t = 0; addEventListener("resize", () => { clearTimeout(t); t = setTimeout(() => { try{ Scene.paint(); }catch(e){} }, 220); }); }
 setTimeout(() => { try{ Scene.previews(); }catch(e){} }, 400);
 /* A new day adds a new day's interest. */
-setInterval(() => { const a = accrue(), r = repeatTick(); if (a){ save(); bump(); } if (a || r) render(); }, 10 * 60 * 1000);
-document.addEventListener("visibilitychange", () => { if (document.visibilityState !== "visible") return; const a = accrue(), r = repeatTick(); if (a){ save(); bump(); } if (a || r) render(); });
+setInterval(() => { const c = catchUp(), a = accrue(), r = repeatTick(); if (a){ save(); bump(); } if (a || r) render(); else if (c) showCaught(); }, 10 * 60 * 1000);
+document.addEventListener("visibilitychange", () => { if (document.visibilityState !== "visible") return; const c = catchUp(), a = accrue(), r = repeatTick(); if (a){ save(); bump(); } if (a || r) render(); else if (c || stale) freshen(); });
 /* Sync runs itself once it is on: soon after a change, when this window comes
    back, when the connection does, and every few minutes while it is in view. */
 document.addEventListener("focusout", () => setTimeout(() => { if (stale && !typingInView()) freshen(); }, 0));
@@ -32,5 +32,7 @@ setInterval(() => { if (document.visibilityState === "visible") syncNow({ quiet:
 setInterval(paintSyncLine, 60 * 1000);
 paintSyncLine(); scheduleSync(800);
 setTimeout(Files.sweep, 4000);
+/* The copies: found at once if they are needed now, and today's made shortly. */
+if (broken) Copies.look().then(() => { if (broken) render(); }); setTimeout(Copies.begin, broken ? 0 : 5000); setTimeout(Keep.look, 1500);
 /* For synctest.js: read the books back from storage, as a reload would. */
-Object.defineProperty(window, "__opus", { value: Object.freeze({ merge: mergeBooks, model: Model, receipt: Receipt, reader: Reader, splitter: Splitter, reload(){ S = load(); sync = readSync(); primeSigs(); bump(); past.length = 0; future.length = 0; log.length = 0; loadJournal(); applyTheme(); render(); paintSyncLine(); Splitter.load(); } }) });
+Object.defineProperty(window, "__opus", { value: Object.freeze({ merge: mergeBooks, model: Model, receipt: Receipt, reader: Reader, splitter: Splitter, copies: Copies, sweep: Files.sweep, reload: reread }) });

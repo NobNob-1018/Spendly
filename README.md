@@ -33,7 +33,11 @@ app. It goes online only for these:
 
 - **Sync is off by default.** Its token needs the `gist` scope only, stays on
   that device, and is never put in a backup.
-- **Back up** in Settings. Clearing the browser's data clears the records too.
+- **Back up** in Settings. Clearing the browser's data clears the records too,
+  and the app reminds you after a month without a backup.
+- **Automatic copies** of the last seven days are kept on the same device, for
+  when records are damaged or changed by mistake.
+- It can be open in two windows at once; they stay in step.
 - Bill splits, photos and files stay on the device they were added on. A backup
   can include the photos and files, but not the splits.
 - Records belong to the address the app is opened from. To move from one copy to
@@ -67,6 +71,7 @@ node source/build.js     # writes index.html
 ```
 
 Raise `VERSION` in `sw.js` with every release, so phones drop the old copy.
+GitHub runs every check after each push; the result shows beside the commit.
 
 Earlier versions of the app are in this repository's history: the `backup/`
 folder at commit `307855e` holds the ones from before 18 November 2026.

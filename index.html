@@ -504,6 +504,16 @@ a.li, button.li{ width:100%; border:0; background:transparent; text-align:left; 
 .set-row .t{ flex:1 1 auto; min-width:0; }
 .set-row .t b{ display:block; font-weight:500; }
 .set-row .t span{ display:block; color:var(--ink-3); font-size:14px; line-height:1.35; }
+/* The reminder to back up, over the Overview: one row, gone once answered. */
+.nudge .set-row{ padding-top:14px; padding-bottom:14px; }
+.nudge-b{ flex:none; display:flex; gap:8px; margin-left:auto; }
+/* The days that were copied, in a window. */
+.copies .set-row{ padding-left:0; padding-right:0; } .copies .set-row::after{ left:0; }
+/* Records that could not be read: only the ways to bring them back are shown. */
+.mending :is(.side, .top, .tabbar, .fab){ display:none; } .mending .app{ grid-template-columns:minmax(0,1fr); }
+.mending .choices{ grid-template-columns:repeat(2, minmax(0,1fr)); }
+.mending .choice:last-child:nth-child(odd){ grid-column:1 / -1; }
+.mend-more{ margin-top:24px; }
 .cats{ display:flex; flex-wrap:wrap; gap:8px; padding:6px 20px 20px; }
 .keys{ display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:0 32px; padding:0 20px 12px; }
 .keys div > span:last-child{ flex:none; white-space:nowrap; }
@@ -996,7 +1006,7 @@ dialog{ max-height:calc(100dvh / var(--zoom, 1) - 24px); max-width:calc(100vw / 
   .g-kpi > .kpi.hero{ padding-left:16px; padding-right:16px; }
   .hero-stats .kpi + .kpi{ border-left:0; border-top:1px solid var(--sep); }
   .kpi.hero .v{ font-size:30px; }
-  .choices{ grid-template-columns:minmax(0,1fr); }
+  .choices, .mending .choices{ grid-template-columns:minmax(0,1fr); }
   .welcome{ margin-top:4vh; }
   .welcome h2{ font-size:32px; }
   .keys{ grid-template-columns:minmax(0,1fr); }
@@ -1886,14 +1896,29 @@ const blank = () => ({
   accounts: [], categories: DEFAULT_CATS.map(c => ({ ...c })), tx: [], loans: [], items: [], recurring: [], budgets: {},
   meta: { created: new Date().toISOString(), sample: false }
 });
-function load(){
+/* The books as they are on this device, when this window last read or wrote
+   them. If they are something else now, another window has saved since: see
+   catchUp(). `unsaved` is set while there was no room for the last change. */
+let disk = null, unsaved = false;
+/* Records that are there but cannot be read. While this holds their text,
+   nothing is saved, so nothing is written over them. */
+let broken = "";
+/* The books from their text, or null if any part of it is not what it should be. */
+function readBooks(raw){
   try{
-    let raw = localStorage.getItem(KEY);
-    if (!raw){ raw = localStorage.getItem(FROM); if (raw) localStorage.setItem(KEY, raw); }
-    if (!raw) return blank();
-    const d = JSON.parse(raw), b = blank();
+    const d = JSON.parse(raw), b = blank(), rows = v => Array.isArray(v) && v.every(r => r && typeof r === "object");
+    if (!d || !rows(d.tx) || !rows(d.accounts)) return null;
+    for (const k of SYNCED){ if (d[k] == null) delete d[k]; else if (!rows(d[k])) return null; }
     return { ...b, ...d, settings: { ...b.settings, ...(d.settings || {}) }, meta: { ...b.meta, ...(d.meta || {}) } };
-  }catch(e){ return blank(); }
+  }catch(e){ return null; }
+}
+function load(){
+  let raw = null; broken = ""; unsaved = false;
+  try{ raw = localStorage.getItem(KEY);
+    if (!raw){ const old = localStorage.getItem(FROM); if (old && readBooks(old)){ localStorage.setItem(KEY, old); raw = old; } } }catch(e){}
+  disk = raw; if (!raw) return blank();
+  const d = readBooks(raw); if (!d) broken = raw;
+  return d || blank();
 }
 /* Sync bookkeeping lives here, so no call site has to think about it. A record
    whose content changed is stamped with the time (u). One that disappeared
@@ -1924,8 +1949,12 @@ function stamp(o = {}){
 let S = load();
 primeSigs();
 function save(){
-  try{ localStorage.setItem(KEY, JSON.stringify(S)); return true; }
-  catch(e){ toast("Could not save — storage is full or blocked.", { tone:"neg" }); return false; }
+  if (broken) return false;
+  try{
+    /* Another window saved in the last instant: its records are joined to these. */
+    const now = localStorage.getItem(KEY); if (now !== disk && now !== null){ const d = readBooks(now); if (d) adopt(mergeBooks(S, d)); }
+    const text = JSON.stringify(S); localStorage.setItem(KEY, text); disk = text; unsaved = false; Copies.note(); return true; }
+  catch(e){ unsaved = true; toast("Could not save — storage is full or blocked.", { tone:"neg" }); return false; }
 }
 
 /* Everything derived is memoised per version of the document. */
@@ -2014,6 +2043,8 @@ function loadJournal(){
 /* How much of each budget its week, month or year has used, to notice a crossing. */
 const budgetUse = () => new Map(budIds().map(id => { const b = budNow(id); return [id, b.room > 0 ? b.spent / b.room * 100 : 0]; }));
 function commit(label, fn, o = {}){
+  if (broken){ toast("Bring your records back first. Nothing is saved until then.", { tone: "neg" }); return; }
+  catchUp();
   const before = JSON.stringify(S), was = S, open0 = S.loans.filter(l => loanDue(l) > 0).map(l => l.id), use0 = budgetUse();
   let out;
   try{ out = fn(S); }
@@ -2038,16 +2069,17 @@ function commit(label, fn, o = {}){
   countNext = true; render();
   if (!o.quiet) toast(label + moneyNote(h.patch), { undo: true });
   over.forEach(n => toast("Over the " + n + "."));
-  scheduleSync();
+  scheduleSync(); Keep.ask();
   return out;
 }
 /* Undo and redo walk the line of changes. Several at once are quiet, and say
    how many when they are done. A change that can no longer be taken back
    says why, and stays where it is. */
 function undo(o = {}){
+  if (broken) return false; catchUp();
   const h = past[past.length - 1];
   if (!h){ if (!o.quiet) toast("Nothing to undo."); return false; }
-  if (h.whole){ past.pop(); future.push({ ...h, after: JSON.stringify(S), logAfter: log.splice(0, log.length, ...(h.logBefore || [])) }); S = JSON.parse(h.before); if (h.split) Splitter.restore(h.split); }
+  if (h.whole){ past.pop(); future.push({ ...h, after: JSON.stringify(S), logAfter: log.splice(0, log.length, ...(h.logBefore || [])) }); S = JSON.parse(h.before); if (h.split){ Splitter.restore(h.split); Copies.erase(false); } }
   else { const no = patchCheck(h.patch, -1); if (no){ if (!o.quiet) toast("“" + h.label + "” cannot be undone: " + no.why + ".", { tone: "neg" }); return false; }
     past.pop(); patchApply(h.patch, -1); future.push(h); if (h.ref) refMark(h, -1); else logDrop(h.id); }
   stamp(); bump(); accrue(); save(); bump(); saveJournal(); countNext = true;
@@ -2055,9 +2087,10 @@ function undo(o = {}){
   scheduleSync(); return true;
 }
 function redo(o = {}){
+  if (broken) return false; catchUp();
   const f = future[future.length - 1];
   if (!f){ if (!o.quiet) toast("Nothing to redo."); return false; }
-  if (f.whole){ future.pop(); past.push({ ...f, before: JSON.stringify(S), logBefore: log.splice(0, log.length, ...(f.logAfter || [])), ...(f.split ? { split: Splitter.copy() } : {}) }); S = JSON.parse(f.after); if (f.split) Splitter.erase(); }
+  if (f.whole){ future.pop(); past.push({ ...f, before: JSON.stringify(S), logBefore: log.splice(0, log.length, ...(f.logAfter || [])), ...(f.split ? { split: Splitter.copy() } : {}) }); S = JSON.parse(f.after); if (f.split){ Splitter.erase(); Copies.erase(true); } }
   else { const no = patchCheck(f.patch, 1); if (no){ if (!o.quiet) toast("“" + f.label + "” cannot be redone: " + no.why + ".", { tone: "neg" }); return false; }
     future.pop(); patchApply(f.patch, 1); past.push(f); if (f.ref) refMark(f, 1); else if (isMoney(f.patch)) logAdd(f); }
   stamp(); bump(); accrue(); save(); bump(); saveJournal(); countNext = true;
@@ -2667,7 +2700,7 @@ function vOverview(){
   const parts = other > 0 ? top.concat([{ id: "", value: other, label: "Everything else", color: "var(--ink-3)" }]) : top;
   const share = v => (v / f.exp * 100 < 1 ? "<1" : Math.round(v / f.exp * 100)) + "%";
 
-  return `<div class="stack">
+  return `<div class="stack">${backupNote()}
     <section class="panel hero">
       <div class="hero-main">
         <div><div class="hero-k">Net worth</div><div class="hero-v">${figc("nw", nw)}${eyeBtn("phone-eye")}</div>
@@ -3168,11 +3201,13 @@ const SETTINGS = {
     </section>
     <section class="panel"><header class="panel-h"><h2>Your data</h2><div class="aside">${syncOn() ? "On this device and in your gist" : "Stored on this device only"}</div></header>
       ${(() => { const fs = Files.listed(), n = fs.length, kb = Files.sizeText(fs.reduce((s, m) => s + (m.size || 0), 0));
-        return setRow("Back up", (n ? "Everything but photos and files, in one small file." : "Everything in one file.") + " Keep it somewhere safe. The sync token is never in it.", `<button class="btn btn-sm" data-act="export-json">${icon("download", 14)}Export</button>`)
+        return setRow("Back up", (n ? "Everything but photos and files, in one small file." : "Everything in one file.") + (care.get().exported && ownBooks() ? " The last was on " + fmtDate(iso(new Date(care.get().exported)), true) + "." : " Keep it somewhere safe.") + " The sync token is never in it.", `<button class="btn btn-sm" data-act="export-json">${icon("download", 14)}Export</button>`)
           + (n ? setRow("Back up with photos and files", (n === 1 ? "1 file" : n + " files") + ", " + kb + ". Each is kept only on the device it was added on, so back up on that one.", `<button class="btn btn-sm" data-act="export-files">${icon("download", 14)}Export all</button>`) : ""); })()}
+      ${(() => { const l = Copies.list, c = l.find(x => !x.aside); return setRow("Automatic copies", S.meta && S.meta.sample ? "One for each of the last 7 days you use the app. Sample figures are not copied." : c ? "One for each of the last 7 days you used the app. The newest is from " + whenText(c.at) + "." : "One for each of the last 7 days you use the app. The first is made a few seconds after a change.", l.length ? `<button class="btn btn-sm" data-act="copies">See copies</button>` : ""); })()}
+      ${Keep.can() && Keep.on !== null ? setRow("Kept by this browser", Keep.on ? "This browser has agreed not to clear your records on its own. Clearing its data yourself still erases them." : "This browser may clear your records if the device runs very low on space.", Keep.on ? "" : `<button class="btn btn-sm" data-act="keep-ask">Ask it to keep them</button>`) : ""}
       ${setRow("Restore or import", "A backup from this app, or one from the original app.", `<button class="btn btn-sm" data-act="import">${icon("upload", 14)}Import</button>`)}
       ${setRow("Sample data", "Six months of invented figures to explore with.", `<button class="btn btn-sm" data-act="sample">Load sample</button>`)}
-      ${setRow("Erase everything", "Removes every account, entry, loan, budget, bill split, photo and file from this device.", `<button class="btn btn-sm btn-danger" data-act="erase">Erase</button>`)}
+      ${setRow("Erase everything", "Removes every account, entry, loan, budget, bill split, photo, file and automatic copy from this device.", `<button class="btn btn-sm btn-danger" data-act="erase">Erase</button>`)}
     </section>
     <p class="fine">Spend Tracker · ${S.tx.length.toLocaleString()} entries, ${S.accounts.length} accounts, ${S.loans.length} loans</p>`,
   keyboard: () => { const keys = KEYS;
@@ -4443,6 +4478,7 @@ const openMoneyLog = () => openDialog(`<form data-form="mlog">${head("Money chan
 function refreshMoneyLog(){ const b = dlg.open && dlg.querySelector('form[data-form="mlog"] .dlg-b'); if (!b) return; const y = b.scrollTop; b.innerHTML = mlBody(); b.scrollTop = y; }
 /* Undoing an older change is a change of its own: checked first, then made. */
 function undoLogged(id, dir, label){
+  catchUp();
   const x = log.find(e => e.id === id); if (!x || (dir < 0) === !!x.undone) return;
   const p = dir < 0 ? inversePatch(x.patch) : x.patch, no = patchCheck(p, 1);
   if (no){ const later = no.id && log.find(e => e !== x && e.at > x.at && touches(e.patch, no.id));
@@ -4575,6 +4611,7 @@ function openKeys(){ openDialog(`<form data-form="keys">${head("Keyboard")}<div 
 const eyeBtn = (cls = "") => `<button type="button" class="eye ${cls}" data-act="toggle-privacy" aria-pressed="${!!S.settings.privacy}" aria-label="${S.settings.privacy ? "Show amounts" : "Hide amounts"}" title="${S.settings.privacy ? "Show amounts" : "Hide amounts"}">${icon(S.settings.privacy ? "eyeoff" : "eye", 19)}</button>`;
 
 function render(){
+  document.documentElement.classList.toggle("mending", !!broken); if (broken) return paintBroken();
   if (!offered(ui.route)){ const to = ui.route === "predictions" ? "rates" : "overview"; ui.route = to; history.replaceState(null, "", "#/" + to); }
   const route = VIEWS[ui.route] ? ui.route : "overview", at = pageNow(), meta = PAGES_ALL.find(r => r[0] === at) || ROUTES[0];
   document.title = meta[1] + " · Spend Tracker";
@@ -5239,7 +5276,7 @@ const Files = (() => {
     [...past, ...future].forEach(h => { [h.before, h.after].forEach(b => { if (b) JSON.parse(b).tx.forEach(add); }); if (h.split) add({ files: [JSON.parse(h.split.cur), ...JSON.parse(h.split.past)].map(b => b.photo).filter(Boolean) }); });
     [...past, ...future, ...log].forEach(h => (((h.patch || {}).tx) || []).forEach(([, b, a]) => { add(b); add(a); })); return s; }
   async function sweep(){
-    const f = flag(); if (!f) return;
+    const f = flag(); if (!f || broken) return;   /* with the records unreadable, no file can be told to be unwanted */
     try{ const all = await run("readonly", s => s.getAll()), keep = wanted(), old = Date.now() - 864e5, go = all.filter(r => !keep.has(r.id) && (f === "erase" || !(r.at > old)));
       if (go.length) await run("readwrite", s => { go.forEach(r => s.delete(r.id)); });
       if (go.length === all.length){ (await open()).close(); db = null; indexedDB.deleteDatabase(DB); flag(""); } else if (f === "erase") flag("1"); }catch(e){}
@@ -6265,7 +6302,7 @@ function importFile(file){
     let d; try{ d = JSON.parse(r.result); }catch(e){ toast("That is not a backup file.", { tone: "neg" }); return; }
     let next = null, what = "", files = null;
     if (d && d.files){ files = d.files; delete d.files; }
-    if (d && d.v === 1 && Array.isArray(d.tx) && Array.isArray(d.accounts)){ const b = blank(); next = { ...b, ...d, settings: { ...b.settings, ...(d.settings || {}) } }; what = "this backup"; }
+    if (d && d.v === 1 && Array.isArray(d.tx) && Array.isArray(d.accounts)){ next = readBooks(JSON.stringify(d)); what = "this backup"; }
     else if (d && (Array.isArray(d.expenses) || Array.isArray(d.savings) || Array.isArray(d.incomes))){ next = fromSpendly(d); what = "this backup from the earlier version"; }
     if (!next){ toast("That file is not a backup this app understands.", { tone: "neg" }); return; }
     if (!S.tx.length && !S.accounts.length) return importApply(next, "replace", what, files);
@@ -6305,10 +6342,11 @@ function mergeImport(mine, theirs){
       if (!(m.budgets[to] > 0)){ m.budgets[to] = m.budgets[id]; if (c){ delete c.bud; if (bud.has(id)) c.bud = bud.get(id); } } delete m.budgets[id]; }); }
   return m;
 }
-function importApply(next, how, what, files){
+function importApply(next, how, what, files, o = {}){
+  if (broken) return mend(() => { importApply(next, how, what, files, { quiet: true }); render(); toast("Your records are back: " + holds({ tx: S.tx.length, accounts: S.accounts.length }) + "."); });
   if (how === "merge"){ const m = mergeImport(S, next), added = m.tx.length - S.tx.length;
     commit("Merged " + what + ": " + (added === 1 ? "1 new entry" : added.toLocaleString() + " new entries"), () => { S = m; }); }
-  else commit("Imported " + next.tx.length.toLocaleString() + " entries", () => { S = next; });
+  else commit("Imported " + next.tx.length.toLocaleString() + " entries", () => { S = next; }, o);
   if (files) Files.unpack(files).then(n => { if (n) toast((n === 1 ? "1 file" : n + " files") + " came with it."); }, () => toast("The entries came across, but this browser could not store their files.", { tone: "neg" }));
   applyTheme(); go("overview");
 }
@@ -6460,6 +6498,8 @@ const SYNC_KEY = "opus.generated.sync", GIST_FILE = "opus-generated-books.json",
 const readSync = () => { try{ return JSON.parse(localStorage.getItem(SYNC_KEY) || "null") || {}; }catch(e){ return {}; } };
 let sync = readSync(), syncBusy = false, syncAgain = false, syncT = 0, stale = false;
 const syncOn = () => !!(sync.token && sync.gist);
+/* Another window may have connected or disconnected since. What is stored is what counts. */
+const syncFresh = () => { try{ localStorage.getItem(SYNC_KEY); }catch(e){ return true; } const s = readSync(); if (s.token === sync.token && s.gist === sync.gist) return true; sync = s; return false; };
 const saveSync = () => { try{ if (sync.token) localStorage.setItem(SYNC_KEY, JSON.stringify(sync)); else localStorage.removeItem(SYNC_KEY); }catch(e){} };
 /* What travels: the records and the limits. Theme, density, currency and the
    chosen period belong to each device and stay on it. */
@@ -6532,11 +6572,13 @@ const typingInView = () => { const a = document.activeElement; return !!(a && /^
 function freshen(){ if (typingInView()){ stale = true; return; } stale = false; render(); }
 const sampleClash = remote => remote && !!remote.sample !== !!S.meta.sample;
 async function syncNow(o = {}){
-  if (!syncOn()) return false;
+  syncFresh(); if (!syncOn() || broken) return false;
   if (syncBusy){ syncAgain = true; return false; }
   syncBusy = true; paintSync(); const was = sync.error;
   try{
     const remote = await readGist(sync.gist);
+    if (!syncFresh() || broken) return false;
+    if (catchUp()) showCaught();
     if (sampleClash(remote)) throw new Error(S.meta.sample ? "This device holds sample figures and the gist holds real books. Sync is paused so they are not mixed." : "The gist holds sample figures. Sync is paused so they are not mixed into these books.");
     if (remote){
       /* Merged into the books as they are NOW, after the wait - not as they were
@@ -6551,7 +6593,7 @@ async function syncNow(o = {}){
     sync.last = Date.now(); sync.error = ""; saveSync();
     return true;
   }catch(e){
-    if (!syncOn()) return false;
+    if (!syncFresh() || !syncOn()) return false;
     sync.error = e && e.message ? e.message : "Sync did not finish."; saveSync();
     if (!o.quiet || sync.error !== was) toast(sync.error, { tone: "neg" });
     return false;
@@ -6619,6 +6661,189 @@ function syncPanel(){
     </section>
     <p class="fine">Accounts, entries, loans, categories and limits sync. Theme, density, currency and the chosen period stay with each device. Photos and files stay on the device they were added on. An entry changed on two devices keeps the later change; one deleted on either stays deleted.</p>`;
 }
+/* =============================================================================
+   10c. SAFE KEEPING - what stands between the records and losing them.
+   - Two windows of the app on one device stay in step.
+   - Records that cannot be read are never written over.
+   - A copy is kept of each of the last seven days the app was used.
+   - The browser is asked not to clear the records on its own.
+   - Without sync, a month without a backup brings a reminder.
+   ============================================================================= */
+/* Kept beside the books, for this device only: when it last asked the browser,
+   last exported, put a reminder off, whether there are copies, and an erase
+   the copies have yet to follow. */
+const CARE = "opus.generated.care", DAY = 864e5;
+const care = {
+  get(){ try{ return JSON.parse(localStorage.getItem(CARE) || "null") || {}; }catch(e){ return {}; } },
+  set(p){ const c = { ...care.get(), ...p }; Object.keys(c).forEach(k => { if (!c[k]) delete c[k]; });
+    try{ if (Object.keys(c).length) localStorage.setItem(CARE, JSON.stringify(c)); else localStorage.removeItem(CARE); }catch(e){} }
+};
+/* Somebody's own records: not sample figures, not an empty app, and readable. */
+const ownBooks = () => !broken && !(S.meta && S.meta.sample) && !!(S.accounts.length || S.tx.length || S.loans.length || (S.items || []).length);
+
+/* ---- two windows ----
+   Every change is saved as it is made, so what another window saved is this
+   window's books plus that change, and is taken as it stands. It is put into
+   the records already here, one by one, rather than in place of them: a form
+   that is open holds on to the record it is changing. */
+function adopt(d){
+  const here = new Map(); SYNCED.forEach(k => (S[k] || []).forEach(r => here.set(k + ":" + r.id, r)));
+  SYNCED.forEach(k => { d[k] = (d[k] || []).map(r => { const o = here.get(k + ":" + r.id); if (!o || o === r) return r;
+    Object.keys(o).forEach(f => { if (!(f in r)) delete o[f]; }); return Object.assign(o, r); }); });
+  Object.keys(S).forEach(k => { if (!(k in d)) delete S[k]; });
+  Object.assign(S, d);
+}
+/* The line of changes comes from the other window too, so Undo here takes back
+   the last change wherever it was made. Older steps only this window knows,
+   among them the whole copy behind an Erase, stay underneath. */
+function takeJournal(){
+  const mine = past.slice(), last = mine.length ? mine[mine.length - 1].id : "";
+  past.length = 0; log.length = 0; loadJournal();
+  const i = past.length ? mine.findIndex(h => h.id === past[0].id) : -1;
+  past.unshift(...(i >= 0 ? mine.slice(0, i) : mine.slice(0, mine.map(h => !!h.whole).lastIndexOf(true) + 1)));
+  if ((past.length ? past[past.length - 1].id : "") !== last) future.length = 0;
+}
+/* Takes what another window has saved since this one last looked. It is asked
+   before every change, as well as when the browser says so: a window that was
+   asleep may not have heard yet. */
+function catchUp(){
+  let now; try{ now = localStorage.getItem(KEY); }catch(e){ return false; }
+  if (now === null || now === disk) return false;
+  if (broken){ reread(); return true; }
+  const d = readBooks(now); if (!d) return false;   /* these are whole, and go back over it at the next save */
+  const look = JSON.stringify(S.settings);
+  /* Changes there was no room to save are kept, and joined to the others. */
+  adopt(unsaved ? { ...mergeBooks(S, d), settings: d.settings } : d);
+  disk = now; bump(); primeSigs(); takeJournal();
+  if (JSON.stringify(S.settings) !== look) applyTheme();
+  scheduleSync(); return true;
+}
+/* Everything read from the device again, as a reload would. */
+function reread(){
+  S = load(); sync = readSync(); primeSigs(); bump(); past.length = 0; future.length = 0; log.length = 0; loadJournal();
+  applyTheme(); render(); paintSyncLine(); Splitter.load();
+}
+const showCaught = () => { if (document.hidden) stale = true; else freshen(); };
+{ let t = 0; const step = () => { if (catchUp()) return showCaught(); if (!broken){ takeJournal(); const p = $("#histpop"); if (p && popOpen(p)) paintHistory(); } };
+  addEventListener("storage", ev => {
+    /* Sync connected or disconnected in one window is so in all of them. */
+    if (ev.key === SYNC_KEY || ev.key === null){ sync = readSync(); paintSync(); }
+    if (ev.key === KEY || ev.key === JOURNAL || ev.key === null){ clearTimeout(t); t = setTimeout(step, 60); } });
+  addEventListener("pageshow", ev => { if (ev.persisted) step(); }); }
+
+/* ---- a copy of each day ----
+   In a file store of its own (IndexedDB), apart from the books: the last state
+   of each of the seven latest days the app was used. Sample figures are not
+   copied. Photos and files are not in the copies, and neither is the sync
+   token. Records that could not be read are set aside here too. */
+const Copies = (() => {
+  const DB = "opus.generated.copies", KEEP = 7, ASIDE = "unreadable-"; let db = null, t = 0, last = "", list = [];
+  const open = () => db || (db = new Promise((yes, no) => { const q = indexedDB.open(DB, 1);
+    q.onupgradeneeded = () => q.result.createObjectStore("days", { keyPath: "day" });
+    q.onsuccess = () => { const d = q.result; d.onversionchange = () => { d.close(); db = null; }; d.onclose = () => { db = null; }; yes(d); };
+    q.onerror = () => no(q.error); }).catch(e => { db = null; throw e; }));
+  const run = async (mode, fn) => { const d = await open(); return new Promise((yes, no) => { const x = d.transaction("days", mode), q = fn(x.objectStore("days")); x.oncomplete = () => yes(q ? q.result : undefined); x.onerror = x.onabort = () => no(x.error || new Error("The copies could not be reached.")); }); };
+  const some = () => !!care.get().copies;
+  const newest = (a, b) => b.at - a.at;
+  /* What there is, newest first, without the records themselves. */
+  async function look(){ let all = []; if (some()) try{ all = await run("readonly", s => s.getAll()); }catch(e){}
+    list = all.map(({ day, at, n }) => ({ day, at, n, aside: day.startsWith(ASIDE) })).sort(newest); return list; }
+  async function put(r){ await run("readwrite", s => s.put(r)); if (!some()) care.set({ copies: 1 }); await look();
+    const old = list.filter(x => !x.aside).slice(KEEP).concat(list.filter(x => x.aside).slice(2));
+    if (old.length){ await run("readwrite", s => { old.forEach(x => s.delete(x.day)); }); await look(); } }
+  async function write(){
+    clearTimeout(t); t = 0; if (!ownBooks()) return false; const text = JSON.stringify(S), day = today(); if (text === last) return false;
+    try{ await put({ day, at: Date.now(), n: { tx: S.tx.length, accounts: S.accounts.length }, text }); last = text; return true; }catch(e){ return false; }
+  }
+  /* A few seconds after a change, however many follow it. */
+  const note = () => { if (!t && ownBooks()) t = setTimeout(write, 4000); };
+  document.addEventListener("visibilitychange", () => { if (document.hidden && t) write(); });
+  /* Erase takes the copies as well, the next time the app opens, as it does the
+     photos: until then it can be undone, and undoing it keeps them. */
+  async function begin(){
+    const e = care.get().erased; await look();
+    if (e){ const old = list.filter(x => x.at <= e);
+      try{ if (old.length === list.length) await clear(); else await run("readwrite", s => { old.forEach(x => s.delete(x.day)); }); care.set({ erased: 0 }); await look(); }catch(x){} }
+    if (ownBooks() && !list.some(x => x.day === today())) await write();
+  }
+  async function clear(){ clearTimeout(t); t = 0; last = ""; if (db){ try{ (await db).close(); }catch(e){} db = null; }
+    await new Promise(r => { const q = indexedDB.deleteDatabase(DB); q.onsuccess = q.onerror = q.onblocked = () => r(); }); care.set({ copies: 0 }); list = []; }
+  /* Text that could not be read, put where it stays until somebody wants it. */
+  async function aside(text){
+    try{ const at = Date.now(); await put({ day: ASIDE + at, at, n: null, text }); return true; }catch(e){}
+    try{ localStorage.setItem("opus.generated.unreadable", text); return true; }catch(e){ return false; }
+  }
+  return { note, write, begin, look, clear, aside, get: day => run("readonly", s => s.get(day)), get list(){ return list; }, erase: on => care.set({ erased: on ? Date.now() : 0 }) };
+})();
+const timeText = at => new Date(at).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+const whenText = at => { const d = iso(new Date(at)), t = today(); return (d === t ? "today" : d === addDays(t, -1) ? "yesterday" : fmtDate(d)) + ", " + timeText(at); };
+const holds = n => n ? n.tx.toLocaleString() + (n.tx === 1 ? " entry" : " entries") + ", " + n.accounts + (n.accounts === 1 ? " account" : " accounts") : "";
+const Cap = s => s[0].toUpperCase() + s.slice(1);
+async function openCopies(){
+  await Copies.look(); const l = Copies.list; if (!l.length) return toast("There are no copies yet. The first is made a few seconds after a change.");
+  openDialog(`<form data-form="copies">${head("Automatic copies")}<div class="dlg-b copies"><p class="muted">Each is how your records were when you last changed them that day. Photos and files are not in them.</p>
+    <div>${l.slice().sort((a, b) => a.aside - b.aside || b.at - a.at).map(x => x.aside ? setRow("Unreadable records", "Set aside " + whenText(x.at), `<button type="button" class="btn btn-sm" data-act="copy-save" data-key="${esc(x.day)}">Save as file</button>`)
+      : setRow(Cap(whenText(x.at)), holds(x.n), `<button type="button" class="btn btn-sm" data-act="copy-ask" data-key="${esc(x.day)}">Restore</button>`)).join("")}</div></div></form>`);
+}
+/* ---- putting records back ----
+   Used from Settings, and from the page that shows when the records could not
+   be read. There, the unreadable text is set aside first; if there is no room
+   for it, nothing else happens until it has been saved as a file. */
+let textSaved = false;
+async function mend(then){
+  if (!broken) return then();
+  if (!await Copies.aside(broken) && !textSaved) return toast("There is no room to set the unreadable records aside. Save them as a file first.", { tone: "neg", ms: 6000 });
+  broken = ""; then(); past.length = 0; future.length = 0; saveJournal();
+}
+async function restoreCopy(day){
+  let c = null; try{ c = await Copies.get(day); }catch(e){} const d = c && readBooks(c.text);
+  if (!d) return toast("That copy could not be read.", { tone: "neg" });
+  const was = !!broken;
+  mend(() => { commit("Restored the copy from " + whenText(c.at), () => { S = d; }, { quiet: was }); applyTheme(); go("overview"); render();
+    if (was) toast("Your records are back: " + holds({ tx: S.tx.length, accounts: S.accounts.length }) + "."); });
+}
+async function restoreFromSync(){
+  try{ const remote = await readGist(sync.gist); if (!remote || !(remote.tx || []).length && !(remote.accounts || []).length) return toast("The gist holds no records yet.", { tone: "neg" });
+    mend(() => { commit("Brought back from sync", () => { const b = blank(); S = mergeBooks({ ...b, categories: (remote.categories || []).length ? [] : b.categories }, remote); S.meta.sample = !!remote.sample; }, { quiet: true }); go("overview"); render(); toast("Your records are back: " + holds({ tx: S.tx.length, accounts: S.accounts.length }) + "."); }); }
+  catch(e){ toast(e && e.message ? e.message : "GitHub could not be reached.", { tone: "neg" }); }
+}
+function vBroken(){
+  const l = Copies.list.filter(x => !x.aside), c = l[0];
+  return `<div class="welcome"><h2>Your records could not be read.</h2>
+    <p>What is left of them is still on this device, and nothing has been written over it. Choose how to bring them back.</p>
+    <div class="choices">
+      ${c ? `<button class="choice" type="button" data-act="copy-restore" data-key="${esc(c.day)}">${icon("history", 20)}<b>Restore the copy from ${whenText(c.at)}</b><span>${holds(c.n)}, kept automatically on this device.</span></button>` : ""}
+      ${syncOn() ? `<button class="choice" type="button" data-act="sync-restore">${icon("sync", 20)}<b>Bring them back from sync</b><span>From the private gist on your own GitHub account.</span></button>` : ""}
+      <button class="choice" type="button" data-act="import">${icon("upload", 20)}<b>Import a backup</b><span>A file you exported from this app earlier.</span></button>
+      <button class="choice" type="button" data-act="broken-save">${icon("download", 20)}<b>Save the unreadable file</b><span>What is left of the records, as it is. Worth keeping until yours are back.</span></button>
+    </div>
+    <div class="empty-acts mend-more">${l.length > 1 ? `<button type="button" class="btn" data-act="copies">Older copies</button>` : ""}<button type="button" class="btn btn-ghost btn-danger" data-act="broken-new">Start again with nothing</button></div></div>`;
+}
+/* Nothing else can be opened until this is settled, so nothing else is shown. */
+function paintBroken(){ document.title = "Spend Tracker"; $("#title").textContent = ""; const v = $("#view"); v.dataset.route = "mend"; v.innerHTML = vBroken(); }
+
+/* ---- the browser's own promise ----
+   A browser short of space may clear what a site keeps, unless it has agreed
+   not to. It is asked once somebody has records of their own, at most once a
+   month: some browsers put the question to the person. */
+const Keep = { on: null,
+  can: () => !!(navigator.storage && navigator.storage.persist && navigator.storage.persisted),
+  async look(){ if (!Keep.can()) return; const was = Keep.on; try{ Keep.on = await navigator.storage.persisted(); }catch(e){} if (Keep.on !== was && ui.route === "settings" && ui.setTab === "data") freshen(); },
+  async ask(o = {}){ if (!Keep.can() || Keep.on || (!o.now && (!ownBooks() || Date.now() - (care.get().asked || 0) < 30 * DAY))) return Keep.on;
+    if (ownBooks()) care.set({ asked: Date.now() });
+    try{ Keep.on = await navigator.storage.persisted() || await navigator.storage.persist(); }catch(e){} return Keep.on; } };
+
+/* ---- a month without a backup ----
+   Only for books that are nowhere else, and only if something has changed
+   since the last one. */
+function backupDue(){
+  if (!ownBooks() || syncOn()) return null; const c = care.get(), from = c.exported || Date.parse((S.meta || {}).created) || 0;
+  if (Date.now() < (c.later || 0) || Date.now() - from < 30 * DAY) return null;
+  return !c.exported || SYNCED.some(k => (S[k] || []).some(r => r.u > c.exported)) ? { last: c.exported || 0 } : null;
+}
+const backupNote = () => { const b = backupDue(); return b ? `<section class="panel nudge">${setRow(b.last ? "Your last backup was on " + fmtDate(iso(new Date(b.last)), true) : "Your records have no backup yet",
+  "They are only in this browser, and clearing its data would erase them. A backup is one small file. Sync also keeps a copy.", `<div class="nudge-b"><button type="button" class="btn btn-sm btn-ghost" data-act="backup-later">Later</button><button type="button" class="btn btn-sm btn-primary" data-act="export-json">Back up now</button></div>`)}</section>` : ""; };
+const backedUp = () => { if (ownBooks()){ care.set({ exported: Date.now(), later: 0 }); render(); } };
 const go = r => { if (Hist.popping) return void setTimeout(() => go(r), 40);
   const url = "#/" + r + (r === "transactions" ? txQuery() : ""); if (location.hash !== url) location.hash = url; else render(); };
 /* The period list, with a single month at the top while one is chosen. */
@@ -6640,7 +6865,7 @@ function stepPeriod(d){
    chip that goes back. */
 function drill(f, o = {}){
   if (ui.route !== "transactions") ui.from = { route: ui.route, y: window.scrollY, hash: location.hash, period: S.settings.period };
-  if (o.period && o.period !== S.settings.period){ S.settings.period = o.period; save(); }
+  catchUp(); if (o.period && o.period !== S.settings.period){ S.settings.period = o.period; save(); }
   ui.f = { q: "", kind: "all", account: "", category: "", ...f }; $("#q").value = ui.f.q; ui.page = 1; ui.sel.clear(); bump();
   go("transactions");
 }
@@ -6685,7 +6910,7 @@ const zoomNow = () => parseFloat(getComputedStyle(document.documentElement).getP
    The control that was pressed keeps the focus through the repaint. */
 function setSetting(k, v){
   const a = document.activeElement, keep = a && a.dataset && a.dataset.act ? `[data-act="${a.dataset.act}"]${a.dataset.pref ? `[data-pref="${a.dataset.pref}"]` : ""}${a.dataset.key ? `[data-key="${a.dataset.key}"]` : ""}` : null;
-  const apply = () => { S.settings[k] = v; save(); bump(); applyTheme(); render();
+  const apply = () => { catchUp(); S.settings[k] = v; save(); bump(); applyTheme(); render();
     const n = keep && $("#view " + keep); if (n) n.focus({ preventScroll: true }); };
   /* A change of theme, accent or background cross-fades rather than snapping. */
   if (["theme", "accent", "bg"].includes(k) && document.startViewTransition && !reduceMotion() && !document.hidden){
@@ -6816,9 +7041,17 @@ const ACT = {
   "period-all": () => setPeriod("all"),
   "page": el => { const d = +el.dataset.key; ui.page += d; ui.morph = d > 0 ? "next" : "prev"; txNav("push"); render(); $("#view").scrollIntoView({ block: "start" }); },
   "export-csv": exportCSV,
-  "export-json": () => { download("spend-tracker-backup-" + today() + ".json", JSON.stringify(S, null, 1), "application/json"); toast("Backup exported."); },
+  "export-json": () => { download("spend-tracker-backup-" + today() + ".json", JSON.stringify(S, null, 1), "application/json"); backedUp(); toast("Backup exported."); },
+  "backup-later": () => { care.set({ later: Date.now() + 7 * DAY }); render(); toast("You will be reminded again in a week."); },
+  "copies": openCopies, "copy-restore": el => restoreCopy(el.dataset.key), "sync-restore": restoreFromSync,
+  "copy-ask": el => { const day = el.dataset.key, c = Copies.list.find(x => x.day === day); if (!c) return; if (broken){ closeDialog(); return restoreCopy(day); }
+    confirmDialog({ title: "Restore this copy?", text: "Everything here goes back to how it was " + (/^\w+day,/.test(whenText(c.at)) ? "" : "on ") + whenText(c.at) + " (" + holds(c.n) + "). Anything added since is not in it. You can undo it straight after." + (syncOn() ? " Records already in your sync gist come back on the next sync." : ""), action: "Restore", danger: true }, () => restoreCopy(day)); },
+  "copy-save": async el => { try{ const c = await Copies.get(el.dataset.key); download("spend-tracker-unreadable-" + today() + ".txt", c.text, "text/plain"); }catch(e){ toast("It could not be read.", { tone: "neg" }); } },
+  "broken-save": () => { download("spend-tracker-unreadable-" + today() + ".txt", broken, "text/plain"); textSaved = true; toast("Saved as a file."); },
+  "broken-new": () => confirmDialog({ title: "Start again with nothing?", text: "The app opens empty. What could not be read is set aside on this device, under Settings › Data › Automatic copies, in case it is wanted later.", action: "Start again", danger: true }, () => mend(() => { S = blank(); primeSigs(); save(); bump(); go("overview"); render(); })),
+  "keep-ask": async () => { const y = await Keep.ask({ now: true }); render(); toast(y ? "This browser will not clear your records on its own." : "The browser did not agree this time. Adding the app to your home screen usually helps.", { ms: 5000 }); },
   "export-files": async el => { el.disabled = true;
-    try{ const files = await Files.pack(); download("spend-tracker-backup-with-files-" + today() + ".json", JSON.stringify({ ...S, files }), "application/json"); const n = Object.keys(files).length, all = Files.listed().length; toast("Backup exported with " + (n === 1 ? "1 file" : n + " files") + (n < all ? ". " + (all - n) + " more are on another device" : "") + "."); }
+    try{ const files = await Files.pack(); download("spend-tracker-backup-with-files-" + today() + ".json", JSON.stringify({ ...S, files }), "application/json"); backedUp(); const n = Object.keys(files).length, all = Files.listed().length; toast("Backup exported with " + (n === 1 ? "1 file" : n + " files") + (n < all ? ". " + (all - n) + " more are on another device" : "") + "."); }
     catch(e){ toast("The files could not be read, so nothing was exported.", { tone: "neg" }); }
     finally{ el.disabled = false; } },
   "file-add": el => el.closest(".att").querySelector("[data-attach]").click(),
@@ -6828,8 +7061,8 @@ const ACT = {
      devices keep their records. */
   "sample": () => { const apply = () => { if (syncOn()){ sync = {}; saveSync(); } commit("Sample data loaded", () => { S = sampleData(); }); go("overview"); };
     if (!S.tx.length && !S.accounts.length && !syncOn()) apply(); else confirmDialog({ title: "Load sample data?", text: "This replaces everything on this device with invented figures. You can undo it straight after." + (syncOn() ? " Sync is switched off here first, so your gist and other devices keep their records." : ""), action: "Replace with sample", danger: true }, apply); },
-  "erase": () => confirmDialog({ title: "Erase everything?", text: "Every account, entry, loan, budget, bill split, photo and file on this device is removed. You can undo it until the app is closed. Export a backup first if you might want your records back later; bill splits are not in it." + (syncOn() ? " Sync is switched off here first, so your gist and other devices keep their records." : ""), action: "Erase everything", danger: true },
-    () => { const keep = S.settings; if (syncOn()){ sync = {}; saveSync(); } commit("Everything erased", () => { S = blank(); S.settings = { ...S.settings, ...keep }; }, { split: Splitter.copy() }); Splitter.erase(); Files.erase(); go("overview"); }),
+  "erase": () => confirmDialog({ title: "Erase everything?", text: "Every account, entry, loan, budget, bill split, photo, file and automatic copy on this device is removed. You can undo it until the app is closed. Export a backup first if you might want your records back later; bill splits are not in it." + (syncOn() ? " Sync is switched off here first, so your gist and other devices keep their records." : ""), action: "Erase everything", danger: true },
+    () => { const keep = S.settings; if (syncOn()){ sync = {}; saveSync(); } commit("Everything erased", () => { S = blank(); S.settings = { ...S.settings, ...keep }; }, { split: Splitter.copy() }); Splitter.erase(); Files.erase(); Copies.erase(true); go("overview"); }),
   "open-account": el => { if (adlg.open) adlg.close(); drill({ account: el.dataset.id }); },
   "open-category": el => drill({ kind: "expense", category: el.dataset.id }),
   "open-desc": el => drill({ q: el.dataset.key }),
@@ -7072,7 +7305,7 @@ adlg.addEventListener("cancel", ev => { ev.preventDefault(); closeSheet(); });
     ptr.style.transform = `translateY(${dy - 40}px) rotate(${dy * 3}deg)`; }, { passive: true });
   addEventListener("touchend", async () => { if (y0 === null) return; y0 = null; ptr.style.transition = "";
     if (dy > 64){ busy = true; ptr.classList.add("spin"); ptr.style.transform = "translateY(14px)";
-      let ok = true; if (syncOn()) ok = await syncNow(); else { if (accrue()){ save(); bump(); } render(); toast("Up to date. Turn on sync in Settings to bring in your other devices."); }
+      let ok = true; if (syncOn()) ok = await syncNow(); else { catchUp(); if (accrue()){ save(); bump(); } render(); toast("Up to date. Turn on sync in Settings to bring in your other devices."); }
       /* The dial turns into a check before it goes, so the pull is answered. */
       ptr.classList.remove("spin"); if (ok && !reduceMotion()){ ptr.classList.add("ok"); ptr.innerHTML = icon("check", 20); }
       setTimeout(() => { ptr.classList.remove("armed", "show"); ptr.style.transform = ""; }, ok ? 560 : 120);
@@ -7124,6 +7357,7 @@ dlg.addEventListener("close", () => { if (dlg.open) return; draft = null; onConf
 let chord = 0;
 document.addEventListener("keydown", ev => {
   const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(ev.target.tagName) || ev.target.isContentEditable, mod = ev.metaKey || ev.ctrlKey, k = (ev.key || "").toLowerCase();
+  if (broken) return;   /* only what the page itself offers, until the records are back */
   if (mod && k === "k"){ ev.preventDefault(); if (dlgUp()) return; return pal.open ? pal.close() : openPalette(); }
   if (dlgUp() || pal.open) return;
   if (mod && !typing && ((k === "z" && ev.shiftKey) || k === "y")){ ev.preventDefault(); return redo(); }
@@ -7338,7 +7572,7 @@ function route(){
   ui.restoreY = null;
   if (!same){
     /* Back on the page a figure was opened from: its period comes back with it. */
-    if (ui.from && ui.route !== "transactions"){ if (ui.route === ui.from.route && ui.from.period !== S.settings.period){ S.settings.period = ui.from.period; save(); bump(); } ui.from = null; }
+    if (ui.from && ui.route !== "transactions"){ if (ui.route === ui.from.route && ui.from.period !== S.settings.period){ catchUp(); S.settings.period = ui.from.period; save(); bump(); } ui.from = null; }
     ui.drawHero = true; ui.syncErr = ""; ui.sel.clear(); ui.selecting = false;
     const onTab = document.activeElement && document.activeElement.closest && document.activeElement.closest("#view .tabs a");
     render(); window.scrollTo(0, y); onScroll(); enterView(); rememberPlace();
@@ -7392,6 +7626,7 @@ function spendlyHere(){
   return ["savings", "expenses", "incomes", "loansGiven", "loansTaken", "investments"].some(k => Array.isArray(d[k]) && d[k].length) ? d : null;
 }
 function moveIn(){
+  if (broken) return null;
   try{ if (localStorage.getItem(MOVED_KEY)) return null; }catch(e){ return null; }
   const own = S.accounts.length || S.tx.length || S.loans.length || (S.items || []).length;
   if (own && !(S.meta && S.meta.sample)) return null;
@@ -7413,7 +7648,7 @@ const movedIn = moveIn();
    earlier version's recurring ones across now, once. */
 function moveRepeatsIn(){
   let m = null; try{ m = JSON.parse(localStorage.getItem(MOVED_KEY) || "null"); }catch(e){}
-  if (!m || m.repeats) return 0;
+  if (!m || m.repeats || broken) return 0;
   m.repeats = true; try{ localStorage.setItem(MOVED_KEY, JSON.stringify(m)); }catch(e){}
   const g = k => { try{ return JSON.parse(localStorage.getItem(k) || "null"); }catch(e){ return null; } };
   const old = g("spendly_recurring_v1"); if (!Array.isArray(old) || !old.length) return 0;
@@ -7453,8 +7688,8 @@ if (repeatsIn || repeated.length) setTimeout(() => toast(repeatsIn ? (repeatsIn 
 { let t = 0; addEventListener("resize", () => { clearTimeout(t); t = setTimeout(() => { try{ Scene.paint(); }catch(e){} }, 220); }); }
 setTimeout(() => { try{ Scene.previews(); }catch(e){} }, 400);
 /* A new day adds a new day's interest. */
-setInterval(() => { const a = accrue(), r = repeatTick(); if (a){ save(); bump(); } if (a || r) render(); }, 10 * 60 * 1000);
-document.addEventListener("visibilitychange", () => { if (document.visibilityState !== "visible") return; const a = accrue(), r = repeatTick(); if (a){ save(); bump(); } if (a || r) render(); });
+setInterval(() => { const c = catchUp(), a = accrue(), r = repeatTick(); if (a){ save(); bump(); } if (a || r) render(); else if (c) showCaught(); }, 10 * 60 * 1000);
+document.addEventListener("visibilitychange", () => { if (document.visibilityState !== "visible") return; const c = catchUp(), a = accrue(), r = repeatTick(); if (a){ save(); bump(); } if (a || r) render(); else if (c || stale) freshen(); });
 /* Sync runs itself once it is on: soon after a change, when this window comes
    back, when the connection does, and every few minutes while it is in view. */
 document.addEventListener("focusout", () => setTimeout(() => { if (stale && !typingInView()) freshen(); }, 0));
@@ -7464,15 +7699,17 @@ setInterval(() => { if (document.visibilityState === "visible") syncNow({ quiet:
 setInterval(paintSyncLine, 60 * 1000);
 paintSyncLine(); scheduleSync(800);
 setTimeout(Files.sweep, 4000);
+/* The copies: found at once if they are needed now, and today's made shortly. */
+if (broken) Copies.look().then(() => { if (broken) render(); }); setTimeout(Copies.begin, broken ? 0 : 5000); setTimeout(Keep.look, 1500);
 /* For synctest.js: read the books back from storage, as a reload would. */
-Object.defineProperty(window, "__opus", { value: Object.freeze({ merge: mergeBooks, model: Model, receipt: Receipt, reader: Reader, splitter: Splitter, reload(){ S = load(); sync = readSync(); primeSigs(); bump(); past.length = 0; future.length = 0; log.length = 0; loadJournal(); applyTheme(); render(); paintSyncLine(); Splitter.load(); } }) });
+Object.defineProperty(window, "__opus", { value: Object.freeze({ merge: mergeBooks, model: Model, receipt: Receipt, reader: Reader, splitter: Splitter, copies: Copies, sweep: Files.sweep, reload: reread }) });
 })();
 </script>
 <script>
 /* The build, stamped. The earlier build's Settings › About › "Check for a
    newer version" reads this line from the server and reloads when it differs,
    which is how a phone still on that build is brought onto this one. */
-var APP_BUILD = "spendly-20261224-1559";
+var APP_BUILD = "spendly-20261224-1649";
 /* Offline: the service worker keeps a copy of this page, so it opens with no
    signal, and fetches any newer copy in the background for next time. A
    worker cannot register from file://, which is how this file is opened on a

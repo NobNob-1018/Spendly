@@ -63,7 +63,7 @@ adlg.addEventListener("cancel", ev => { ev.preventDefault(); closeSheet(); });
     ptr.style.transform = `translateY(${dy - 40}px) rotate(${dy * 3}deg)`; }, { passive: true });
   addEventListener("touchend", async () => { if (y0 === null) return; y0 = null; ptr.style.transition = "";
     if (dy > 64){ busy = true; ptr.classList.add("spin"); ptr.style.transform = "translateY(14px)";
-      let ok = true; if (syncOn()) ok = await syncNow(); else { if (accrue()){ save(); bump(); } render(); toast("Up to date. Turn on sync in Settings to bring in your other devices."); }
+      let ok = true; if (syncOn()) ok = await syncNow(); else { catchUp(); if (accrue()){ save(); bump(); } render(); toast("Up to date. Turn on sync in Settings to bring in your other devices."); }
       /* The dial turns into a check before it goes, so the pull is answered. */
       ptr.classList.remove("spin"); if (ok && !reduceMotion()){ ptr.classList.add("ok"); ptr.innerHTML = icon("check", 20); }
       setTimeout(() => { ptr.classList.remove("armed", "show"); ptr.style.transform = ""; }, ok ? 560 : 120);

@@ -59,6 +59,16 @@
 .set-row .t{ flex:1 1 auto; min-width:0; }
 .set-row .t b{ display:block; font-weight:500; }
 .set-row .t span{ display:block; color:var(--ink-3); font-size:14px; line-height:1.35; }
+/* The reminder to back up, over the Overview: one row, gone once answered. */
+.nudge .set-row{ padding-top:14px; padding-bottom:14px; }
+.nudge-b{ flex:none; display:flex; gap:8px; margin-left:auto; }
+/* The days that were copied, in a window. */
+.copies .set-row{ padding-left:0; padding-right:0; } .copies .set-row::after{ left:0; }
+/* Records that could not be read: only the ways to bring them back are shown. */
+.mending :is(.side, .top, .tabbar, .fab){ display:none; } .mending .app{ grid-template-columns:minmax(0,1fr); }
+.mending .choices{ grid-template-columns:repeat(2, minmax(0,1fr)); }
+.mending .choice:last-child:nth-child(odd){ grid-column:1 / -1; }
+.mend-more{ margin-top:24px; }
 .cats{ display:flex; flex-wrap:wrap; gap:8px; padding:6px 20px 20px; }
 .keys{ display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:0 32px; padding:0 20px 12px; }
 .keys div > span:last-child{ flex:none; white-space:nowrap; }

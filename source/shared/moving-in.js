@@ -12,6 +12,7 @@ function spendlyHere(){
   return ["savings", "expenses", "incomes", "loansGiven", "loansTaken", "investments"].some(k => Array.isArray(d[k]) && d[k].length) ? d : null;
 }
 function moveIn(){
+  if (broken) return null;
   try{ if (localStorage.getItem(MOVED_KEY)) return null; }catch(e){ return null; }
   const own = S.accounts.length || S.tx.length || S.loans.length || (S.items || []).length;
   if (own && !(S.meta && S.meta.sample)) return null;
@@ -33,7 +34,7 @@ const movedIn = moveIn();
    earlier version's recurring ones across now, once. */
 function moveRepeatsIn(){
   let m = null; try{ m = JSON.parse(localStorage.getItem(MOVED_KEY) || "null"); }catch(e){}
-  if (!m || m.repeats) return 0;
+  if (!m || m.repeats || broken) return 0;
   m.repeats = true; try{ localStorage.setItem(MOVED_KEY, JSON.stringify(m)); }catch(e){}
   const g = k => { try{ return JSON.parse(localStorage.getItem(k) || "null"); }catch(e){ return null; } };
   const old = g("spendly_recurring_v1"); if (!Array.isArray(old) || !old.length) return 0;

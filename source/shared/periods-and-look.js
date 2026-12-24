@@ -19,7 +19,7 @@ function stepPeriod(d){
    chip that goes back. */
 function drill(f, o = {}){
   if (ui.route !== "transactions") ui.from = { route: ui.route, y: window.scrollY, hash: location.hash, period: S.settings.period };
-  if (o.period && o.period !== S.settings.period){ S.settings.period = o.period; save(); }
+  catchUp(); if (o.period && o.period !== S.settings.period){ S.settings.period = o.period; save(); }
   ui.f = { q: "", kind: "all", account: "", category: "", ...f }; $("#q").value = ui.f.q; ui.page = 1; ui.sel.clear(); bump();
   go("transactions");
 }
@@ -64,7 +64,7 @@ const zoomNow = () => parseFloat(getComputedStyle(document.documentElement).getP
    The control that was pressed keeps the focus through the repaint. */
 function setSetting(k, v){
   const a = document.activeElement, keep = a && a.dataset && a.dataset.act ? `[data-act="${a.dataset.act}"]${a.dataset.pref ? `[data-pref="${a.dataset.pref}"]` : ""}${a.dataset.key ? `[data-key="${a.dataset.key}"]` : ""}` : null;
-  const apply = () => { S.settings[k] = v; save(); bump(); applyTheme(); render();
+  const apply = () => { catchUp(); S.settings[k] = v; save(); bump(); applyTheme(); render();
     const n = keep && $("#view " + keep); if (n) n.focus({ preventScroll: true }); };
   /* A change of theme, accent or background cross-fades rather than snapping. */
   if (["theme", "accent", "bg"].includes(k) && document.startViewTransition && !reduceMotion() && !document.hidden){

@@ -27,14 +27,29 @@ const blank = () => ({
   accounts: [], categories: DEFAULT_CATS.map(c => ({ ...c })), tx: [], loans: [], items: [], recurring: [], budgets: {},
   meta: { created: new Date().toISOString(), sample: false }
 });
-function load(){
+/* The books as they are on this device, when this window last read or wrote
+   them. If they are something else now, another window has saved since: see
+   catchUp(). `unsaved` is set while there was no room for the last change. */
+let disk = null, unsaved = false;
+/* Records that are there but cannot be read. While this holds their text,
+   nothing is saved, so nothing is written over them. */
+let broken = "";
+/* The books from their text, or null if any part of it is not what it should be. */
+function readBooks(raw){
   try{
-    let raw = localStorage.getItem(KEY);
-    if (!raw){ raw = localStorage.getItem(FROM); if (raw) localStorage.setItem(KEY, raw); }
-    if (!raw) return blank();
-    const d = JSON.parse(raw), b = blank();
+    const d = JSON.parse(raw), b = blank(), rows = v => Array.isArray(v) && v.every(r => r && typeof r === "object");
+    if (!d || !rows(d.tx) || !rows(d.accounts)) return null;
+    for (const k of SYNCED){ if (d[k] == null) delete d[k]; else if (!rows(d[k])) return null; }
     return { ...b, ...d, settings: { ...b.settings, ...(d.settings || {}) }, meta: { ...b.meta, ...(d.meta || {}) } };
-  }catch(e){ return blank(); }
+  }catch(e){ return null; }
+}
+function load(){
+  let raw = null; broken = ""; unsaved = false;
+  try{ raw = localStorage.getItem(KEY);
+    if (!raw){ const old = localStorage.getItem(FROM); if (old && readBooks(old)){ localStorage.setItem(KEY, old); raw = old; } } }catch(e){}
+  disk = raw; if (!raw) return blank();
+  const d = readBooks(raw); if (!d) broken = raw;
+  return d || blank();
 }
 /* Sync bookkeeping lives here, so no call site has to think about it. A record
    whose content changed is stamped with the time (u). One that disappeared
@@ -65,8 +80,12 @@ function stamp(o = {}){
 let S = load();
 primeSigs();
 function save(){
-  try{ localStorage.setItem(KEY, JSON.stringify(S)); return true; }
-  catch(e){ toast("Could not save — storage is full or blocked.", { tone:"neg" }); return false; }
+  if (broken) return false;
+  try{
+    /* Another window saved in the last instant: its records are joined to these. */
+    const now = localStorage.getItem(KEY); if (now !== disk && now !== null){ const d = readBooks(now); if (d) adopt(mergeBooks(S, d)); }
+    const text = JSON.stringify(S); localStorage.setItem(KEY, text); disk = text; unsaved = false; Copies.note(); return true; }
+  catch(e){ unsaved = true; toast("Could not save — storage is full or blocked.", { tone:"neg" }); return false; }
 }
 
 /* Everything derived is memoised per version of the document. */
@@ -155,6 +174,8 @@ function loadJournal(){
 /* How much of each budget its week, month or year has used, to notice a crossing. */
 const budgetUse = () => new Map(budIds().map(id => { const b = budNow(id); return [id, b.room > 0 ? b.spent / b.room * 100 : 0]; }));
 function commit(label, fn, o = {}){
+  if (broken){ toast("Bring your records back first. Nothing is saved until then.", { tone: "neg" }); return; }
+  catchUp();
   const before = JSON.stringify(S), was = S, open0 = S.loans.filter(l => loanDue(l) > 0).map(l => l.id), use0 = budgetUse();
   let out;
   try{ out = fn(S); }
@@ -179,16 +200,17 @@ function commit(label, fn, o = {}){
   countNext = true; render();
   if (!o.quiet) toast(label + moneyNote(h.patch), { undo: true });
   over.forEach(n => toast("Over the " + n + "."));
-  scheduleSync();
+  scheduleSync(); Keep.ask();
   return out;
 }
 /* Undo and redo walk the line of changes. Several at once are quiet, and say
    how many when they are done. A change that can no longer be taken back
    says why, and stays where it is. */
 function undo(o = {}){
+  if (broken) return false; catchUp();
   const h = past[past.length - 1];
   if (!h){ if (!o.quiet) toast("Nothing to undo."); return false; }
-  if (h.whole){ past.pop(); future.push({ ...h, after: JSON.stringify(S), logAfter: log.splice(0, log.length, ...(h.logBefore || [])) }); S = JSON.parse(h.before); if (h.split) Splitter.restore(h.split); }
+  if (h.whole){ past.pop(); future.push({ ...h, after: JSON.stringify(S), logAfter: log.splice(0, log.length, ...(h.logBefore || [])) }); S = JSON.parse(h.before); if (h.split){ Splitter.restore(h.split); Copies.erase(false); } }
   else { const no = patchCheck(h.patch, -1); if (no){ if (!o.quiet) toast("“" + h.label + "” cannot be undone: " + no.why + ".", { tone: "neg" }); return false; }
     past.pop(); patchApply(h.patch, -1); future.push(h); if (h.ref) refMark(h, -1); else logDrop(h.id); }
   stamp(); bump(); accrue(); save(); bump(); saveJournal(); countNext = true;
@@ -196,9 +218,10 @@ function undo(o = {}){
   scheduleSync(); return true;
 }
 function redo(o = {}){
+  if (broken) return false; catchUp();
   const f = future[future.length - 1];
   if (!f){ if (!o.quiet) toast("Nothing to redo."); return false; }
-  if (f.whole){ future.pop(); past.push({ ...f, before: JSON.stringify(S), logBefore: log.splice(0, log.length, ...(f.logAfter || [])), ...(f.split ? { split: Splitter.copy() } : {}) }); S = JSON.parse(f.after); if (f.split) Splitter.erase(); }
+  if (f.whole){ future.pop(); past.push({ ...f, before: JSON.stringify(S), logBefore: log.splice(0, log.length, ...(f.logAfter || [])), ...(f.split ? { split: Splitter.copy() } : {}) }); S = JSON.parse(f.after); if (f.split){ Splitter.erase(); Copies.erase(true); } }
   else { const no = patchCheck(f.patch, 1); if (no){ if (!o.quiet) toast("“" + f.label + "” cannot be redone: " + no.why + ".", { tone: "neg" }); return false; }
     future.pop(); patchApply(f.patch, 1); past.push(f); if (f.ref) refMark(f, 1); else if (isMoney(f.patch)) logAdd(f); }
   stamp(); bump(); accrue(); save(); bump(); saveJournal(); countNext = true;

@@ -56,7 +56,7 @@
   .g-kpi > .kpi.hero{ padding-left:16px; padding-right:16px; }
   .hero-stats .kpi + .kpi{ border-left:0; border-top:1px solid var(--sep); }
   .kpi.hero .v{ font-size:30px; }
-  .choices{ grid-template-columns:minmax(0,1fr); }
+  .choices, .mending .choices{ grid-template-columns:minmax(0,1fr); }
   .welcome{ margin-top:4vh; }
   .welcome h2{ font-size:32px; }
   .keys{ grid-template-columns:minmax(0,1fr); }

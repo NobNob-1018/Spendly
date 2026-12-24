@@ -17,6 +17,7 @@ dlg.addEventListener("close", () => { if (dlg.open) return; draft = null; onConf
 let chord = 0;
 document.addEventListener("keydown", ev => {
   const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(ev.target.tagName) || ev.target.isContentEditable, mod = ev.metaKey || ev.ctrlKey, k = (ev.key || "").toLowerCase();
+  if (broken) return;   /* only what the page itself offers, until the records are back */
   if (mod && k === "k"){ ev.preventDefault(); if (dlgUp()) return; return pal.open ? pal.close() : openPalette(); }
   if (dlgUp() || pal.open) return;
   if (mod && !typing && ((k === "z" && ev.shiftKey) || k === "y")){ ev.preventDefault(); return redo(); }

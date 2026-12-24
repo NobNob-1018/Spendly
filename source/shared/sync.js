@@ -11,6 +11,8 @@ const SYNC_KEY = "opus.generated.sync", GIST_FILE = "opus-generated-books.json",
 const readSync = () => { try{ return JSON.parse(localStorage.getItem(SYNC_KEY) || "null") || {}; }catch(e){ return {}; } };
 let sync = readSync(), syncBusy = false, syncAgain = false, syncT = 0, stale = false;
 const syncOn = () => !!(sync.token && sync.gist);
+/* Another window may have connected or disconnected since. What is stored is what counts. */
+const syncFresh = () => { try{ localStorage.getItem(SYNC_KEY); }catch(e){ return true; } const s = readSync(); if (s.token === sync.token && s.gist === sync.gist) return true; sync = s; return false; };
 const saveSync = () => { try{ if (sync.token) localStorage.setItem(SYNC_KEY, JSON.stringify(sync)); else localStorage.removeItem(SYNC_KEY); }catch(e){} };
 /* What travels: the records and the limits. Theme, density, currency and the
    chosen period belong to each device and stay on it. */
@@ -83,11 +85,13 @@ const typingInView = () => { const a = document.activeElement; return !!(a && /^
 function freshen(){ if (typingInView()){ stale = true; return; } stale = false; render(); }
 const sampleClash = remote => remote && !!remote.sample !== !!S.meta.sample;
 async function syncNow(o = {}){
-  if (!syncOn()) return false;
+  syncFresh(); if (!syncOn() || broken) return false;
   if (syncBusy){ syncAgain = true; return false; }
   syncBusy = true; paintSync(); const was = sync.error;
   try{
     const remote = await readGist(sync.gist);
+    if (!syncFresh() || broken) return false;
+    if (catchUp()) showCaught();
     if (sampleClash(remote)) throw new Error(S.meta.sample ? "This device holds sample figures and the gist holds real books. Sync is paused so they are not mixed." : "The gist holds sample figures. Sync is paused so they are not mixed into these books.");
     if (remote){
       /* Merged into the books as they are NOW, after the wait - not as they were
@@ -102,7 +106,7 @@ async function syncNow(o = {}){
     sync.last = Date.now(); sync.error = ""; saveSync();
     return true;
   }catch(e){
-    if (!syncOn()) return false;
+    if (!syncFresh() || !syncOn()) return false;
     sync.error = e && e.message ? e.message : "Sync did not finish."; saveSync();
     if (!o.quiet || sync.error !== was) toast(sync.error, { tone: "neg" });
     return false;

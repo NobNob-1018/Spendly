@@ -24,10 +24,9 @@ function join(){
   if (twice.length || left.length) throw new Error("named twice: " + (twice.join(", ") || "none") + "; not named in spendly.html: " + (left.join(", ") || "none"));
   return page;
 }
-module.exports = { join };
-
-if (require.main === module){
-  const out = path.join(root, "index.html");
+/* index.html as it is written: the joined page, with its icon, its stamp and
+   the service worker. */
+function page(){
   if (!fs.existsSync(path.join(root, "sw.js"))) throw new Error("not the repository root: " + root);
   let s = join();
   const once = (from, to, what) => { const n = s.split(from).length - 1; if (n !== 1) throw new Error(`${what}: expected 1 match, found ${n}`); s = s.replace(from, () => to); };
@@ -56,6 +55,13 @@ if ("serviceWorker" in navigator && (location.protocol === "https:" || location.
   for (const f of ["manifest.webmanifest", "sw.js"]){ const t = fs.readFileSync(path.join(root, f), "utf8"); if (/icon-(180|192|512)\.png|[\/"']icon\.svg/.test(t)) throw new Error(f + " still names an icon without its version"); }
   const re = /<script(?![^>]*src)[^>]*>([\s\S]*?)<\/script>/g; let m, k = 0;
   while ((m = re.exec(s))) { new Function(m[1]); k++; }
+  if (k < 2) throw new Error("the page has lost a script");
+  return s;
+}
+module.exports = { join, page };
+
+if (require.main === module){
+  const out = path.join(root, "index.html"), s = page();
   fs.writeFileSync(out, s);
-  console.log("wrote", out, Math.round(s.length / 1024) + "KB,", k, "scripts parse");
+  console.log("wrote", out, Math.round(s.length / 1024) + "KB");
 }

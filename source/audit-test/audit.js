@@ -16,7 +16,7 @@
  */
 (async function(){
   "use strict";
-  const KEY = "opus.generated.v1", OTHER = ["opus.generated.journal", "opus.generated.alerts", "opus.generated.rates", "opus.generated.predict", "opus.generated.files", "opus.generated.split"];
+  const KEY = "opus.generated.v1", OTHER = ["opus.generated.journal", "opus.generated.alerts", "opus.generated.rates", "opus.generated.predict", "opus.generated.files", "opus.generated.split", "opus.generated.care"];
   const D = () => JSON.parse(localStorage.getItem(KEY) || "{}");
   if (localStorage.getItem("opus.generated.sync")) return { refused: "Sync is connected on this device. Disconnect it first: this audit changes the books.", passed: 0, total: 0, fails: [] };
   if (!(D().meta && D().meta.sample)) return { refused: "These are not sample books. Load sample data first.", passed: 0, total: 0, fails: [] };
@@ -884,6 +884,7 @@
     HTMLAnchorElement.prototype.click = realClick; window.fetch = realFetch; delete document.visibilityState;
     if (document.getElementById("fdlg").open) document.getElementById("fdlg").close();
     window.__opus.reload(); location.hash = home || "#/overview";
+    if (window.__opus.copies && !/copies/.test(savedOther[OTHER.indexOf("opus.generated.care")] || "")){ await window.__opus.copies.clear(); }
     /* The file store goes too, unless these sample books had files of their own. */
     if (savedOther[OTHER.indexOf("opus.generated.files")] === null) await new Promise(r => { const q = indexedDB.deleteDatabase("opus.generated.files"); q.onsuccess = q.onerror = q.onblocked = () => r(); });
   }

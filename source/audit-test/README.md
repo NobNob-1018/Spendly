@@ -1,17 +1,27 @@
 # The checks
 
 The app never loads these. They are run before each update, on made-up sample
-data, to show that nothing broke. Start the local server (`node source/serve.js`)
-and open http://dev.localhost:8899/spendly.html, the source joined afresh at every
-load.
+data, to show that nothing broke.
 
-All four run in the page's console. They leave no files and no settings
+    node source/audit-test/run.js
+
+runs all of them on the built app, at every size, several at a time, in a
+browser nobody sees. It needs Node 22 and Chrome or Edge, and installs nothing.
+It also checks that `index.html` is what the source makes, and that no check
+leaves anything behind. GitHub runs the same line after every push
+(`.github/workflows/checks.yml`): a green tick or a red cross beside the commit.
+
+To run one by hand, start the local server (`node source/serve.js`) and open
+http://dev.localhost:8899/spendly.html, the source joined afresh at every load.
+
+All five run in the page's console. They leave no files and no settings
 behind. Run them in a window of real size: a hidden or collapsed preview can
 report a width of 0, and the tests then quietly run the phone layout.
 
     await eval(await fetch("/source/audit-test/audit.js", { cache: "reload" }).then(r => r.text()))
     await eval(await fetch("/source/audit-test/selftest.js", { cache: "reload" }).then(r => r.text()))
     await eval(await fetch("/source/audit-test/synctest.js", { cache: "reload" }).then(r => r.text()))
+    await eval(await fetch("/source/audit-test/safetest.js", { cache: "reload" }).then(r => r.text()))
     await eval(await fetch("/source/audit-test/probe.js", { cache: "reload" }).then(r => r.text()))
 
 The same lines work on the built app at http://localhost:8899. That page registers the
@@ -64,6 +74,11 @@ unregister the worker and clear its caches, or the old test runs.
 - **`synctest.js`** — 19 checks against a stand-in for GitHub that answers
   from memory. Nothing is sent to the real GitHub and no real token is used.
   It puts the books, the sync settings and `fetch` back afterwards.
+- **`safetest.js`** — 47 checks on what could lose records: two windows open
+  at once (the second is the same page in a hidden frame), records that cannot be
+  read, bringing them back from a copy, a backup or sync, no room left to save,
+  the seven daily copies, the reminder, and erasing. The page has to be in
+  front: one behind another tab waits to be looked at before it redraws.
 - **`probe.js`** — read-only. It walks every page and every Settings section
   in both themes, and reports anything wider than the screen, text cut off
   inside its own box (screen-reader-only text is clipped on purpose and

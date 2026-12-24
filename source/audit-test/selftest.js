@@ -13,7 +13,7 @@
  */
 (async function(){
   "use strict";
-  const KEY = "opus.generated.v1";
+  const KEY = "opus.generated.v1", CARE = "opus.generated.care", care0 = localStorage.getItem(CARE);
   const D = () => JSON.parse(localStorage.getItem(KEY) || "{}");
   if (localStorage.getItem("opus.generated.sync")) return { refused: "Sync is connected on this device. Disconnect it first: this test adds and deletes entries, and they would reach your gist.", passed: 0, total: 0, fails: [] };
   if (!(D().meta && D().meta.sample)) return { refused: "These are not sample books. Load sample data first - this test adds, edits and deletes entries.", passed: 0, total: 0, fails: [] };
@@ -763,6 +763,8 @@ const all = c.map((p, i) => { const o = open(sy, i), op = i ? c[i - 1] : p; retu
     ok("Redo takes both away again, and Undo brings them back once more", gone && books() === b0 && names() === "Open,Since,Earlier", names());
     if (s0 === null) localStorage.removeItem(SK); else localStorage.setItem(SK, s0); sp.load(); }
 
+  /* The backup it brought in was nobody's sample, so the app looked after it: that is put back too. */
+  if (window.__opus.copies){ if (!/copies/.test(care0 || "")) await window.__opus.copies.clear(); if (care0 === null) localStorage.removeItem(CARE); else localStorage.setItem(CARE, care0); }
   window.fetch = liveFetch;
   location.hash = "#/overview";
   const fails = R.filter(x => x.startsWith("FAIL"));
