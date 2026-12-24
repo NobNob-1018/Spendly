@@ -8,17 +8,16 @@ server, no frameworks, nothing to install.
 ## What it does
 
 - **Accounts, entries and transfers**, with interest worked out daily and
-  balances you can reconcile. One purchase can be split across categories, and
-  photos or files can be attached.
-- **Budgets** by the week, month or year. What is left can carry over.
-- **Bill Calendar:** bills and subscriptions, booked when they fall due.
-- **Bill Splitter:** a receipt by photo, pasted text or typing; who had what;
-  shares that add up to the centavo.
-- **Loans and investments:** money lent and borrowed, and things bought to sell.
-- **Rates**, and on larger screens **Predictions** for Bitcoin and Ether. The
-  predictions are mechanical readings of past prices, not financial advice.
-- **Reports**, search, undo and redo, a history of changes, and a switch that
-  hides amounts.
+  balances you can match and adjust.
+  - You have full control over adding expenses and income.
+- **Some functions of the app include:**
+  - **Budgets:** full control over what you need to budget for.
+  - **Bill Calendar:** bills and subscriptions, mapped on a calendar for an
+    easier view.
+  - **Bill Splitter:** add a bill from a photo or by hand.
+- **Loans and investments:** easy management of loans and investments.
+- **Forex rates, and predictions for BTC and ETH.**
+  - The predictions are an analysis of past prices, not financial advice.
 
 ## Your data
 
