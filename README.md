@@ -56,7 +56,6 @@ icon-v2*                the icons
 .nojekyll               lets GitHub Pages serve the files as they are
 source/                 the app as it is worked on (spendly.html), its build and its checks
 tools/serve.js          a small local server for trying it out
-backup/                 earlier versions of the app, no longer worked on
 ```
 
 `index.html` is a built file: a change made to it here is lost at the next build.
@@ -67,6 +66,9 @@ node source/build.js     # writes index.html
 ```
 
 Raise `VERSION` in `sw.js` with every release, so phones drop the old copy.
+
+Earlier versions of the app are in this repository's history: the `backup/`
+folder at commit `307855e` holds the ones from before 18 November 2026.
 
 To try it locally:
 

@@ -26,8 +26,9 @@ icons, and the service worker (`./sw.js`), so the app opens offline and updates
 itself in the background. Work here, test here, then build. **Bump `VERSION` in `sw.js` on every build**, or phones keep
 the old copy for one more open.
 
-The earlier build is kept in `backup/spendly-before-new-build-2026-11-18/`,
-with `RESTORE.md` saying how to put it back.
+The build from before 18 November 2026 is in the repository's history, at commit
+`307855e`: `backup/spendly-before-new-build-2026-11-18/`, with a `RESTORE.md`
+saying how to put it back.
 
 ### Moving in from the earlier version
 
