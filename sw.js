@@ -12,15 +12,8 @@
 
    Bump VERSION on release. The activate handler deletes every cache that is not in
    the current set, so a bump is also the cache eviction. */
-const VERSION = 'spendly-v72';
+const VERSION = 'spendly-v73';
 const SHELL   = VERSION + '-shell';
-const VENDOR  = VERSION + '-vendor';
-
-/* Chart.js is version-pinned in the markup and SRI-checked, so the bytes at this URL
-   can never change under us. That makes it safe to cache-first and keep. */
-const VENDOR_URLS = [
-  'https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js'
-];
 
 self.addEventListener('install', e => {
   e.waitUntil((async () => {
@@ -51,7 +44,7 @@ self.addEventListener('activate', e => {
   e.waitUntil((async () => {
     /* The bill splitter's text reader, about 15 MB, is kept by the page itself and
        checked by it before use. It does not change with a release, so it stays. */
-    const keep = [SHELL, VENDOR, 'opus-reader-2'];
+    const keep = [SHELL, 'opus-reader-2'];
     const names = await caches.keys();
     await Promise.all(names.map(n => keep.includes(n) ? null : caches.delete(n)));
     await self.clients.claim();
@@ -64,20 +57,7 @@ self.addEventListener('fetch', e => {
 
   const url = new URL(req.url);
 
-  /* Vendor: immutable, so cache-first and never revalidate. */
-  if (VENDOR_URLS.some(v => req.url.startsWith(v.split('?')[0]))) {
-    e.respondWith((async () => {
-      const c = await caches.open(VENDOR);
-      const hit = await c.match(req);
-      if (hit) return hit;
-      const res = await fetch(req);
-      if (res && (res.ok || res.type === 'opaque')) c.put(req, res.clone());
-      return res;
-    })());
-    return;
-  }
-
-  /* Anything else off-origin (the GitHub API the sync feature talks to) must go
+  /* Anything off-origin (the GitHub API the sync feature talks to) must go
      straight to the network. Caching a sync response would hand back a stale copy
      of the user's own records, which is the one thing this must never do. */
   if (url.origin !== self.location.origin) return;
