@@ -8,7 +8,7 @@
  *
  * Run it in the page's console, on SAMPLE data, with sync off:
  *
- *   await eval(await fetch("audit.js", { cache: "reload" }).then(r => r.text()))
+ *   await eval(await fetch("/audit-test/audit.js", { cache: "reload" }).then(r => r.text()))
  *
  * It leaves no trace: no file is downloaded (the download is caught and read
  * instead), nothing goes out to the network, and the books, the line of

@@ -54,7 +54,8 @@ sw.js                   keeps it working offline and up to date
 manifest.webmanifest    name, colours and icons for the home screen
 icon-v2*                the icons
 .nojekyll               lets GitHub Pages serve the files as they are
-source/                 the app as it is worked on (spendly.html), its build and its checks
+source/                 the app as it is worked on (spendly.html), and its build
+audit-test/             the checks run before each update; the app never loads them
 tools/serve.js          a small local server for trying it out
 ```
 

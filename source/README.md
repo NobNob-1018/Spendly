@@ -4,7 +4,8 @@
 |---|---|
 | `spendly.html` | The app, as it is worked on. Edit this one. |
 | `build.js` | Makes the live `index.html` from it. |
-| `audit.js`, `selftest.js`, `synctest.js`, `probe.js` | The checks. See the end of this file. |
+
+The checks are in [`../audit-test`](../audit-test/README.md).
 
 The files are called Spendly. On screen the app is called **Spend Tracker**.
 
@@ -883,71 +884,3 @@ second one.
 - **Sample figures and real books are never mixed.** Connecting with sample
   data to a gist that holds real books is refused, and the reverse too.
   Loading sample data or erasing switches sync off on that device first.
-
-## Testing
-
-All four run in the page's console. They leave no files and no settings
-behind. Run them in a window of real size: a hidden or collapsed preview can
-report a width of 0, and the tests then quietly run the phone layout.
-
-    await eval(await fetch("audit.js", { cache: "reload" }).then(r => r.text()))
-    await eval(await fetch("selftest.js", { cache: "reload" }).then(r => r.text()))
-    await eval(await fetch("synctest.js", { cache: "reload" }).then(r => r.text()))
-    await eval(await fetch("probe.js", { cache: "reload" }).then(r => r.text()))
-
-From the main program at the repository root, fetch them as
-`source/audit.js` and so on. The root page registers the
-service worker on localhost too, and it hands back its stored copy of any
-file it has seen, whatever the fetch asks for: after changing a test,
-unregister the worker and clear its caches, or the old test runs.
-
-- **`audit.js`** — 317 checks, the same on a phone and a desktop. It drives
-  the real forms, buttons and keys for each kind of entry (expense, income,
-  transfer), loans both ways (payments, editing a payment, editing the loan,
-  Mark as paid, deleting a payment, a loan, and a loan's first entry), items
-  (buying, a cost, the sale with fees, editing and deleting the sale, editing
-  what was paid, deleting the item by its first entry and by its own form,
-  an item with no account), a new
-  account with a tiered rate, reconcile and Update value, archive and
-  delete, every way of undoing, budgets (what carries over each week, month and year),
-  bills on their due date and on the calendar, splitting one purchase, photos and files, the bill splitter from typing a bill in to
-  adding it to the books, categories, export, hiding amounts.
-  After each step it checks every account, what is owed either way and net
-  worth against its own arithmetic from storage, never against the screen
-  it is checking. Interest is worked out day by day there too, one entry a
-  day: the tiered rate, 20% tax off each day, each day earning on the days
-  before it, and books from before (one entry a month) turning into days
-  without counting anything twice. It runs on
-  sample data only and refuses while sync is connected. The export is caught
-  and read rather than downloaded, the network is shut off, and the books,
-  the line of changes, alerts, rates, predictions, bill splits and the file store are put back exactly. It takes two
-  to three minutes, and gives the same answer in a tab behind another.
-- **`selftest.js`** — 220 checks on a desktop and 189 on a phone (the phone runs its own in place of the sidebar ones and Predictions,
-  which has no sidebar and no floating New), including addresses, Back, redo, the palette's
-  amount search and the keys. One of them works out this month's interest, day by day, by its own arithmetic. The bill splitter's shares are
-  worked out the long way for 1,500 made-up bills, and six receipts' texts are read. It puts back any preference it changes. It undoes what it did, and
-  refuses to run while sync is connected. On a phone it checks the coin
-  cards on Rates and that a Predictions address opens Rates. Its Predictions part runs on
-  made-up prices (nothing is sent; Bitcoin also gets 1,500 older made-up days
-  served the way Bitstamp serves them). It works out the one-month range by its
-  own arithmetic, picks the two predicted stretches again from all of them, and checks
-  their prices day by day, the switch between 3 and 6 months, that they rise and fall by a usual amount with several
-  turns, where they sit, their colours, the table, the method, the live record
-  (one forecast seeded 41 days back, and one of the older method that must not
-  be counted), and both CoinGecko fallbacks. A forecast from a history cut off at
-  a day must match the one worked out for that day, so nothing later can have
-  leaked in. On series whose answer is known: on a random walk the ranges hold
-  about as often as they say and the candles swing about as much as it does, a
-  price that hardly moves gets small swings, and one that jumps every day large
-  ones.
-- Each gate can run at the same time as the others in a tab of its own, at its
-  own address (`a.localhost:8899`, `b.localhost:8899`, …), so their storage is
-  apart. Load the sample data there first (Settings › Data).
-- **`synctest.js`** — 19 checks against a stand-in for GitHub that answers
-  from memory. Nothing is sent to the real GitHub and no real token is used.
-  It puts the books, the sync settings and `fetch` back afterwards.
-- **`probe.js`** — read-only. It walks every page and every Settings section
-  in both themes, and reports anything wider than the screen, text cut off
-  inside its own box (screen-reader-only text is clipped on purpose and
-  skipped), or anything below AA contrast (disabled controls are exempt, as
-  WCAG 1.4.3 allows).
