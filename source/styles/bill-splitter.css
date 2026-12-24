@@ -1,0 +1,69 @@
+/* ---------- the bill splitter ------------------------------------------------ */
+.bs-way{ display:flex; gap:8px; } .bs-way:empty{ display:none; } @media (max-width:480px){ .bs-way .more{ display:none; } }
+.bs-g{ display:grid; grid-template-columns:minmax(0,1.5fr) minmax(320px,1fr); gap:var(--gap); align-items:start; }
+.bs-side{ position:sticky; top:calc(var(--top-h) + 12px); min-width:0; }
+@media (max-width:1120px){ .bs-g{ grid-template-columns:minmax(0,1fr); } .bs-side{ position:static; } }
+.bs-start .meter{ width:min(280px, 100%); margin:14px 0 4px; } .bs-start .meter i{ transition:width .2s linear; }
+.bs-start .btn-ghost{ margin-top:8px; }
+.bs-top{ display:flex; align-items:flex-start; gap:18px; } .bs-top .fields{ flex:1; min-width:0; } .bs-top .att-o{ flex:none; width:92px; height:124px; margin-top:26px; }
+/* Who is there. */
+.bs-ppl{ display:grid; gap:14px; }
+.bs-ps{ display:flex; flex-wrap:wrap; gap:8px; margin:0; padding:0; list-style:none; }
+.bs-ps li{ display:flex; align-items:center; gap:9px; max-width:100%; height:44px; padding:0 14px 0 5px; border-radius:999px; background:var(--inset); font-weight:500; }
+.bs-ps .glyph, .bs-r .glyph{ width:34px; height:34px; font-size:14px; }
+.bs-ps li:has(.bs-x){ padding-right:4px; }
+.bs-x{ position:relative; flex:none; display:grid; place-items:center; width:30px; height:30px; margin-left:-4px; padding:0; border:0; border-radius:50%; background:none; color:var(--ink-3); }
+.bs-x::after{ content:""; position:absolute; inset:-7px -4px; }
+.bs-add1{ display:flex; gap:8px; } .bs-add1 .input{ flex:1; min-width:0; } .bs-add1 .btn, .bs-add .btn{ flex:none; }
+/* The names under an item. Not chosen is an outline; chosen is filled, with a check. */
+.bs-w{ display:flex; gap:8px; margin:0 -20px; padding:4px 20px; overflow-x:auto; scrollbar-width:none; overscroll-behavior-x:contain; }
+.bs-w::-webkit-scrollbar{ display:none; }
+.bs-w.cut{ -webkit-mask-image:linear-gradient(90deg, #000 calc(100% - 56px), transparent calc(100% - 4px)); mask-image:linear-gradient(90deg, #000 calc(100% - 56px), transparent calc(100% - 4px)); }
+.bs-w.cutl{ -webkit-mask-image:linear-gradient(90deg, transparent 4px, #000 56px); mask-image:linear-gradient(90deg, transparent 4px, #000 56px); }
+.bs-w.cut.cutl{ -webkit-mask-image:linear-gradient(90deg, transparent 4px, #000 56px calc(100% - 56px), transparent calc(100% - 4px)); mask-image:linear-gradient(90deg, transparent 4px, #000 56px calc(100% - 56px), transparent calc(100% - 4px)); }
+.bs-c{ flex:none; display:inline-flex; align-items:center; gap:6px; height:36px; max-width:200px; padding:0 14px; border:0; border-radius:999px; background:none; box-shadow:inset 0 0 0 1.5px color-mix(in srgb, var(--ink-3) 42%, transparent);
+  color:var(--ink); font:500 15px/1 var(--body, inherit); font-family:inherit; white-space:nowrap; cursor:pointer; transition:transform .12s var(--out); }
+.bs-c:active{ transform:scale(.97); }
+.bs-c .ic{ flex:none; margin-left:-3px; }
+.bs-c[aria-pressed="true"], .bs-c.many, .bs-c:has(input:checked){ background:var(--accent); box-shadow:none; color:#fff; font-weight:600; }
+.bs-c input{ position:absolute; opacity:0; pointer-events:none; } .bs-c:has(input:not(:checked)) .ic{ display:none; } .bs-c:has(input:focus-visible){ outline:3px solid var(--focus); outline-offset:2px; }
+.bs-c.many{ gap:0; padding:0 4px; max-width:none; } .bs-c.many:active{ transform:none; }
+.bs-c.many button{ display:inline-flex; align-items:center; justify-content:center; gap:6px; min-width:30px; height:36px; padding:0; border:0; border-radius:999px; background:none; color:inherit; font:inherit; font-size:18px; cursor:pointer; }
+.bs-c.many .nm{ padding:0 8px 0 10px; font-size:15px; } .bs-c.many b{ min-width:16px; text-align:center; font-variant-numeric:tabular-nums; }
+.bs-w.wrap{ flex-wrap:wrap; margin:0; padding:2px 0; overflow:visible; }
+/* An item, and what it comes to. */
+.bs-i{ position:relative; padding:4px 20px 12px; }
+.bs-i.x{ padding-bottom:4px; }
+.bs-i::after, .bs-add::after{ content:""; position:absolute; left:20px; right:0; bottom:0; height:1px; background:var(--sep); }
+.bs-n{ display:flex; align-items:center; gap:14px; width:100%; min-height:var(--row); padding:8px 0; border:0; border-radius:10px; background:none; color:inherit; font:inherit; text-align:left; cursor:pointer; }
+.bs-n .grow, .bs-r .grow{ min-width:0; } .bs-n .grow b, .bs-r .grow b, .bs-n .desc-sub, .bs-r .desc-sub{ display:block; } .bs-n b, .bs-r b{ font-weight:600; line-height:1.35; } .bs-n > b, .bs-r > b{ flex:none; font-variant-numeric:tabular-nums; }
+.bs-n .desc-sub .warn, .bs-n .warn{ color:var(--warn); font-weight:500; }
+.bs-add{ position:relative; display:grid; grid-template-columns:minmax(0,1fr) 68px 124px auto; gap:8px; padding:14px 20px 16px; } .bs-add .err{ grid-column:1 / -1; } .bs-add .err:empty{ display:none; }
+.bs-more{ padding:8px 6px 2px; }
+.bs-sum{ display:grid; gap:4px; padding:10px 20px 12px; } .bs-sum > div{ display:flex; justify-content:space-between; color:var(--ink-3); font-variant-numeric:tabular-nums; } .bs-sum .t{ color:var(--ink); font:600 19px/1.3 var(--display); letter-spacing:-.015em; }
+.bs-sum > .bs-off{ flex-wrap:wrap; align-items:center; gap:8px 14px; padding-top:4px; } .bs-off .bs-chk{ flex:1 1 220px; }
+.bs-chk{ display:flex; align-items:flex-start; gap:8px; margin:0; padding:0; border:0; background:none; color:var(--ink-3); font:inherit; font-size:14px; line-height:1.4; text-align:left; } .bs-chk .ic{ flex:none; margin-top:2px; } .bs-chk.warn{ color:var(--warn); } .bs-chk.pos{ color:var(--pos); }
+button.bs-chk{ cursor:pointer; } button.bs-chk span{ text-decoration:underline; text-underline-offset:3px; text-decoration-color:color-mix(in srgb, currentColor 45%, transparent); }
+/* Each one's share. */
+.bs-sumr .sp-bar{ height:12px; margin:12px 20px 4px; background:var(--fill); }
+.bs-rs{ padding:6px 0; }
+.bs-r{ display:flex; align-items:center; gap:12px; width:100%; min-height:58px; padding:8px 16px 8px 20px; border:0; background:none; color:inherit; font:inherit; text-align:left; cursor:pointer; }
+.bs-r > b{ font-size:17px; } .bs-r > .ic{ flex:none; color:var(--ink-3); transition:transform .2s cubic-bezier(.23,1,.32,1); } .bs-r[aria-expanded="true"] > .ic{ transform:rotate(90deg); }
+.sp-more ul.bs-d{ padding:0 20px 10px 66px; } .sp-more .bs-d li{ align-items:flex-start; justify-content:space-between; padding:8px 0; line-height:1.35; } .bs-d li > span:first-child{ display:grid; min-width:0; } .bs-d small{ color:var(--ink-3); font-size:13px; } .bs-d li > .num{ flex:none; } .bs-d .s{ font-weight:600; }
+.bs-sumr > .bs-chk{ margin:2px 20px 14px; }
+.bs-acts{ display:flex; flex-wrap:wrap; align-items:center; gap:8px; padding:14px 20px 18px; border-top:1px solid var(--sep); } .bs-acts .btn{ flex:1 1 auto; } .bs-in{ display:inline-flex; align-items:center; gap:6px; padding:0 8px; font-weight:600; }
+.list > .li.bs-old{ padding:0 12px 0 20px; }
+.bs-old .bs-n{ flex:1; min-width:0; }
+/* Adding it to the books. */
+.bs-bk{ display:grid; border-radius:16px; background:var(--inset); padding:4px 16px; margin:4px 0; } .bs-bk .sw-row{ min-height:58px; padding:8px 0; cursor:default; } .bs-bk label.sw-row{ cursor:pointer; } .bs-bk .sw-row + .sw-row{ border-top:1px solid var(--sep); } .bs-bk .sw-row > b{ flex:none; font-weight:600; font-variant-numeric:tabular-nums; }
+.bs-book:has([name="paid"][value="mine"]:checked) .bs-owe{ display:none; }
+form[data-form="bs-extra"] :is(.how-order, .how-even, .how-some){ display:none; }
+form[data-form="bs-extra"]:has([name="how"][value="order"]:checked) .how-order, form[data-form="bs-extra"]:has([name="how"][value="even"]:checked) .how-even, form[data-form="bs-extra"]:has([name="how"][value="some"]:checked) small.how-some{ display:block; }
+form[data-form="bs-extra"]:has([name="how"][value="some"]:checked) .field.how-some{ display:flex; }
+@media (max-width:820px){
+  .bs-w{ margin:0 -16px; padding:4px 16px; } .bs-i{ padding-left:16px; padding-right:16px; } .bs-i::after, .bs-add::after{ left:16px; } .bs-c, .bs-c.many button{ height:40px; } .bs-c.many button{ min-width:36px; }
+  .bs-add{ grid-template-columns:64px minmax(0,1fr) auto; padding:14px 16px 16px; } .bs-add > .input:first-child{ grid-column:1 / -1; }
+  .bs-sum{ padding-left:16px; padding-right:16px; } .bs-r{ padding:8px 12px 8px 16px; } .bs-sumr .sp-bar{ margin-left:16px; margin-right:16px; } .sp-more ul.bs-d{ padding:0 16px 10px 62px; } .bs-sumr > .bs-chk{ margin-left:16px; margin-right:16px; } .bs-acts{ padding:14px 16px 16px; }
+  .bs-top:not(:has(.att-o)) .fields{ grid-template-columns:repeat(2, minmax(0,1fr)); } .bs-top{ gap:14px; } .bs-top .att-o{ width:76px; height:104px; } .list > .li.bs-old{ padding:0 8px 0 16px; } }
+:root[data-targets="on"] :is(.bs-c, .bs-c.many button){ height:44px; }
+@media (hover:hover){ .bs-c:not([aria-pressed="true"], .many):hover{ background:var(--fill); } .bs-c:has(input:checked):hover{ background:var(--accent); } .bs-r:hover{ background:var(--hover); } .bs-x:hover{ background:var(--fill-2); color:var(--ink); } .bs-n:hover .grow > b{ text-decoration:underline; text-underline-offset:3px; text-decoration-thickness:1px; } }

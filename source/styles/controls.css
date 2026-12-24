@@ -1,0 +1,40 @@
+/* ---------- controls -------------------------------------------------------- */
+.btn{ display:inline-flex; align-items:center; justify-content:center; gap:6px; height:var(--ctl); padding:0 18px;
+  border-radius:var(--r-btn); border:0; background:var(--fill); color:var(--ink); font-weight:500; white-space:nowrap; text-decoration:none;
+  transition:background-color .15s var(--out), transform .12s var(--out); }
+.btn:active{ transform:scale(.97); }
+.btn-primary{ background:var(--accent); color:#fff; font-weight:600; }
+.btn-tint{ background:var(--accent-soft); color:var(--accent-ink); font-weight:600; }
+.btn-ghost{ background:transparent; color:var(--accent-ink); }
+.btn-danger{ background:var(--neg-soft); color:var(--neg); font-weight:600; }
+.btn-ghost.btn-danger{ background:transparent; font-weight:500; }
+.btn-sm{ height:32px; padding:0 14px; font-size:14px; gap:5px; }
+.btn[disabled]{ opacity:.4; pointer-events:none; }
+.icon-btn{ display:inline-grid; place-items:center; width:34px; height:34px; border-radius:50%; border:0;
+  background:transparent; color:var(--ink-3); transition:background-color .15s var(--out), color .15s var(--out), transform .12s var(--out); }
+.icon-btn:active{ transform:scale(.94); }
+.icon-btn[disabled]{ opacity:.3; pointer-events:none; }
+.input, select.input{ width:100%; height:var(--ctl); padding:0 14px; border-radius:var(--r-ctl); border:0;
+  background:var(--fill); transition:box-shadow .15s var(--out); }
+textarea.input{ height:auto; min-height:72px; padding:9px 12px; resize:vertical; line-height:1.45; }
+.input:focus{ box-shadow:0 0 0 3.5px var(--focus); }
+.input::placeholder{ color:var(--ink-3); }
+select.input{ appearance:none; -webkit-appearance:none; padding-right:30px; cursor:pointer;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='14' viewBox='0 0 10 14' fill='none' stroke='%238E8E93' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 5l3-3 3 3M2 9l3 3 3-3'/%3E%3C/svg%3E");
+  background-position:calc(100% - 10px) 50%; background-repeat:no-repeat; }
+/* select.input sets width:100% at a higher specificity than a lone class. */
+select.input.select-sm{ width:auto; flex:none; height:38px; font-size:15px; }
+/* The list a select opens is drawn by the browser from these two values. Left
+   to inherit, it put light text on a light list in the dark theme. */
+select.input option{ background-color:var(--float); color:var(--ink); font-weight:400; }
+/* In a toolbar a select is words and a chevron, until it is narrowing something. */
+.toolbar select.input, .list-h select.input{ background-color:transparent; border-radius:999px; }
+.toolbar select.input[data-on="true"]{ background-color:var(--accent-soft); color:var(--accent-ink); font-weight:600; }
+.seg{ display:inline-flex; padding:3px; border-radius:11px; background:var(--fill); }
+.seg button, .seg label, .seg a{ display:inline-flex; align-items:center; justify-content:center; gap:6px; height:32px; padding:0 16px; border:0; border-radius:8px;
+  background:transparent; color:var(--ink); font-weight:500; font-size:14px; cursor:pointer; white-space:nowrap;
+  transition:background-color .18s var(--out), box-shadow .18s var(--out); }
+.seg button[aria-pressed="true"], .seg label:has(input:checked), .seg a[aria-current="page"]{ background:var(--thumb); box-shadow:var(--thumb-shadow); font-weight:600; }
+.seg a{ text-decoration:none; }
+/* Settings' sections, as one row of tabs that scrolls sideways when it must. */
+.tabs{ position:relative; align-self:flex-start; max-width:100%; overflow-x:auto; scrollbar-width:none; }

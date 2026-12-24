@@ -1,0 +1,80 @@
+/* Loans & investments: a hairline between the loan tabs and the item tabs; an
+   item's mark is a tag, where a person's is their initial; the line under an
+   item's form that says what the entry will do. */
+.tabs .tab-gap{ flex:none; width:1.5px; align-self:stretch; margin:8px 7px; border-radius:1px; background:var(--ink-3); opacity:.45; }
+.avatar.item-mark{ display:inline-grid; place-items:center; color:var(--accent-ink); background:var(--accent-soft); }
+.form-live{ margin:14px 0 0; padding:12px 14px; border-radius:12px; background:var(--fill); color:var(--ink-2); font-size:14px; line-height:1.45; }
+.form-live:empty{ display:none; }
+.form-live b{ color:var(--ink); font-variant-numeric:tabular-nums; }
+.form-live b.pos{ color:var(--pos); } .form-live b.neg{ color:var(--neg); }
+.empty-acts{ display:flex; flex-wrap:wrap; justify-content:center; gap:8px; }
+/* Below zero: said in the form, in the warning colour, never blocking. */
+.over-line{ display:flex; align-items:flex-start; gap:8px; margin:12px 0 0; padding:10px 12px; border-radius:12px; background:color-mix(in srgb, var(--warn) 12%, transparent); color:var(--warn); font-size:14px; line-height:1.45; }
+.over-line:empty{ display:none; }
+.over-line .ic{ flex:none; margin-top:2px; }
+.over-line b{ font-variant-numeric:tabular-nums; }
+.import-say{ margin:14px 0 0; color:var(--ink-2); font-size:14px; line-height:1.5; }
+/* Advanced options: one row in the form says what is set; its panel turns in beside the sheet. */
+.adv-at{ grid-column:1 / -1; }
+.adv-btn{ width:100%; height:44px; justify-content:flex-start; gap:10px; padding:0 12px 0 14px; border-radius:12px; font-weight:500; }
+.adv-btn .adv-v{ margin-left:auto; color:var(--ink-3); font-weight:400; font-variant-numeric:tabular-nums; }
+.adv-btn > .ic:last-child{ color:var(--ink-3); }
+/* More: what is needed now and then, folded behind one row. */
+.fm{ gap:0; }
+.fm-b > .ic:last-child{ transition:transform .22s cubic-bezier(.23,1,.32,1); } .fm.open .fm-b > .ic:last-child{ transform:rotate(90deg); }
+.fm.open .fm-b .adv-v{ visibility:hidden; }
+.fm-more{ display:grid; grid-template-rows:0fr; transition:grid-template-rows .24s cubic-bezier(.23,1,.32,1); }
+.fm.open .fm-more{ grid-template-rows:1fr; }
+/* The four pixels round the edge are room for a focus ring. */
+.fm-more > div{ min-height:0; margin:0 -4px; overflow:hidden; } .fm:not(.open) .fm-more > div{ visibility:hidden; transition:visibility 0s .24s; }
+.fm-in{ display:grid; gap:8px; padding:8px 4px 4px; }
+/* Splitting: what the money went on, part by part, inside the form. */
+.field .sp-lab{ min-height:0; line-height:1.45; } .field:not(.full) > .sp-lab .lab-act{ margin-left:4px; }
+.lab-act{ position:relative; display:inline-flex; align-items:center; gap:6px; margin-left:auto; padding:0; border:0; background:none; color:var(--accent-ink); font-size:14px; font-weight:600; line-height:inherit; }
+.lab-act::after{ content:""; position:absolute; inset:-11px -8px; }
+.lab-act:disabled{ color:var(--ink-3); cursor:default; }
+.sp{ display:grid; gap:10px; padding:14px; border-radius:16px; background:var(--inset); }
+.sp-bar{ display:flex; gap:3px; height:10px; border-radius:999px; overflow:hidden; background:var(--fill); }
+.sp-bar i{ min-width:3px; background:var(--c); } .sp-bar i.rest{ background:none; }
+.sp-rows{ display:grid; gap:8px; }
+.sp-r{ display:grid; grid-template-columns:minmax(0,1fr) 136px 28px; gap:8px; align-items:center; }
+.sp-c{ position:relative; min-width:0; } .sp-c i{ position:absolute; z-index:1; left:13px; top:50%; width:9px; height:9px; margin-top:-4.5px; border-radius:50%; background:var(--c); pointer-events:none; }
+.sp-c .input{ width:100%; padding-left:32px; }
+.sp-r .lim{ width:auto; height:44px; border-radius:12px; }
+.sp-r .sp-x{ width:28px; height:28px; margin:0; background:none; color:var(--ink-3); }
+.sp-x::after{ content:""; position:absolute; inset:-8px -6px; } .sp-x{ position:relative; }
+.sp-f{ display:flex; align-items:center; gap:12px; min-height:26px; } .sp-f .lab-act{ margin:0; flex:none; }
+.sp-st{ display:inline-flex; align-items:center; gap:5px; margin-left:auto; color:var(--ink-3); font-size:14px; font-variant-numeric:tabular-nums; text-align:right; }
+.sp-st.ok{ color:var(--pos); } .sp-st.left{ color:var(--warn); } .sp-st.over{ color:var(--neg); }
+@media (max-width:820px){ .sp{ padding:12px; } .sp-r{ grid-template-columns:minmax(0,1fr) 118px 26px; gap:6px; } .parts-b > span{ display:none; } .sp-more ul{ padding-left:68px; padding-right:16px; } }
+:root[data-motion="reduce"] :is(.fm-more, .fm-b > .ic, .sp-more, .parts-b .ic){ transition:none; }
+@media (prefers-reduced-motion:reduce){ :root:not([data-motion="full"]) :is(.fm-more, .fm-b > .ic, .sp-more, .parts-b .ic){ transition:none; } }
+/* Photos and files: a row like the others, and what has been added under it. */
+.att-l{ display:flex; flex-wrap:wrap; gap:14px; padding:8px 2px 2px; } .att-l:empty{ display:none; }
+.att-t{ position:relative; width:76px; }
+.att-o{ display:grid; place-items:center; width:76px; height:76px; padding:0; overflow:hidden; border:0; border-radius:14px; background:var(--fill); color:var(--ink-2); transition:transform .12s var(--out); }
+.att-o:active{ transform:scale(.97); }
+.att-o img{ width:100%; height:100%; object-fit:cover; }
+.att-o span{ display:grid; justify-items:center; gap:4px; font-size:12px; font-weight:600; }
+.att-o.away{ color:var(--ink-3); background:none; box-shadow:inset 0 0 0 1px var(--sep); }
+.att-t small{ display:block; margin-top:4px; color:var(--ink-3); font-size:12px; text-align:center; }
+.att-x{ position:absolute; top:-8px; right:-8px; display:grid; place-items:center; width:24px; height:24px; padding:0; border:0; border-radius:50%; background:var(--ink); color:var(--card); }
+.att-x::after{ content:""; position:absolute; inset:-8px; }
+.clip{ flex:none; display:inline-flex; align-items:center; gap:2px; color:var(--ink-3); font-size:13px; font-variant-numeric:tabular-nums; }
+:root[data-privacy="on"] .att-o img{ filter:blur(9px); }
+.fview{ width:min(860px, calc(100vw - 24px)); }
+.fview[open]{ display:flex; flex-direction:column; }
+.fview .dlg-h h2{ font-size:19px; min-width:0; } .fview .dlg-h .icon-btn{ flex:none; }
+.fv-b{ flex:1 1 auto; min-height:0; display:grid; place-items:center; padding:12px 28px 20px; overflow:auto; }
+.fv-b img{ display:block; max-width:100%; max-height:calc(100dvh / var(--zoom, 1) - 220px); border-radius:12px; }
+.fv-f{ display:grid; justify-items:center; gap:10px; padding:36px 0; color:var(--ink-3); }
+@media (max-width:820px){ .fview{ width:calc(100vw / var(--zoom, 1)); max-width:calc(100vw / var(--zoom, 1)); margin:auto 0 0; } .fv-b{ padding:8px 16px 16px; } .fview .dlg-f{ padding:0 16px calc(20px + env(safe-area-inset-bottom)); } .fview .dlg-h{ padding:18px 16px 6px 20px; } }
+.adv-pop .seg{ display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0,1fr); margin-bottom:14px; }
+.adv-pop .calc-grid{ grid-template-columns:minmax(0,1fr); }
+.adv-pop:not(:has([name="ik"][value="flat"]:checked)) .ik-amt{ display:none; }
+.adv-pop:not(:has([name="ik"][value="once"]:checked)):not(:has([name="ik"][value="monthly"]:checked)) .ik-pct{ display:none; }
+.adv-pop .calc-out b{ color:var(--ink); font-variant-numeric:tabular-nums; }
+.adv-pop:has([name="rep"][value=""]:checked) .rep-until{ display:none; }
+.adv-pop:has([name="fxCur"] option[value=""]:checked) .fx-on{ display:none; }
+.li.rec{ gap:10px; }
+.li.rec .grow{ min-width:0; } .li.rec .grow > *{ display:block; }

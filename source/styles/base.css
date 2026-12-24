@@ -1,0 +1,123 @@
+/* =============================================================================
+   SPENDLY - built from nothing.
+
+   One file, no libraries, no network. The system's own typeface, drawn charts.
+
+   The design in four rules:
+     1. One thing leads each page. A large title, then the figure that matters;
+        everything else is quieter than both.
+     2. Surfaces, not boxes. A group is a plain card on a grey ground. Nothing
+        has an outline; rows are parted by a hairline that starts at the text.
+     3. Blue means "you can act here" or "this is selected". Green and red mean
+        money in and money out. An account or a category carries a colour of
+        its own, so it can be picked out of a list; nothing else is coloured.
+     4. Read on the page, change in a sheet.
+   ============================================================================= */
+
+:root{
+  color-scheme: light;
+  --bg:#F5F5F7; --side:#ECECEF; --card:#FFFFFF; --raised:#FFFFFF; --float:#FFFFFF;
+  --fill:rgba(118,118,128,.12); --fill-2:rgba(118,118,128,.20); --hover:rgba(0,0,0,.035); --inset:rgba(118,118,128,.08);
+  --sep:rgba(60,60,67,.13);
+  --ink:#1D1D1F; --ink-2:#424245; --ink-3:#69696E;
+  --accent:var(--a-fill, #0071E3); --accent-hover:color-mix(in srgb, var(--accent) 86%, #fff); --accent-ink:var(--a-ink-l, #0066CC);
+  --accent-soft:color-mix(in srgb, var(--accent) 11%, transparent); --focus:color-mix(in srgb, var(--accent) 45%, transparent);
+  --pos:#1C7A35; --neg:#D70015; --warn:#A84D00;
+  --pos-fill:#34C759; --neg-fill:#FF3B30; --warn-fill:#FF9500;   /* drawn data, never text */
+  --neg-soft:rgba(255,59,48,.11);
+  --thumb:#FFFFFF; --thumb-shadow:0 3px 8px rgba(0,0,0,.12), 0 3px 1px rgba(0,0,0,.04);
+  --toast:rgba(29,29,31,.92); --toast-ink:#F5F5F7; --toast-act:#4DA3FF;
+  --scrim:rgba(0,0,0,.32);
+  --shadow:0 30px 70px rgba(0,0,0,.20), 0 4px 14px rgba(0,0,0,.08);
+  --shadow-sm:0 8px 26px rgba(0,0,0,.14), 0 0 0 .5px rgba(0,0,0,.08);
+  --r-card:18px; --r-ctl:10px;
+  --row:52px; --ctl:40px; --gap:20px;
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI Variable Text","Segoe UI",system-ui,Roboto,"Helvetica Neue",Arial,sans-serif;
+  --display:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI Variable Display","Segoe UI",system-ui,Roboto,"Helvetica Neue",Arial,sans-serif;
+  --out:cubic-bezier(.23,1,.32,1);      /* things arriving */
+  --sheet:cubic-bezier(.32,.72,0,1);    /* a sheet rising */
+}
+:root[data-theme="dark"]{
+  color-scheme: dark;
+  --bg:#000000; --side:#0E0E10; --card:#1C1C1E; --raised:#1C1C1E; --float:#2C2C2E;
+  --fill:rgba(118,118,128,.24); --fill-2:rgba(118,118,128,.36); --hover:rgba(255,255,255,.05); --inset:rgba(118,118,128,.16);
+  --sep:rgba(84,84,88,.55);
+  --ink:#F5F5F7; --ink-2:#D1D1D6; --ink-3:#9E9EA5;
+  --accent-ink:var(--a-ink-d, #409CFF);
+  --accent-soft:color-mix(in srgb, var(--accent-ink) 17%, transparent); --focus:color-mix(in srgb, var(--accent-ink) 60%, transparent);
+  --pos:#30D158; --neg:#FF6961; --warn:#FF9F0A;
+  --pos-fill:#30D158; --neg-fill:#FF453A; --warn-fill:#FF9F0A;
+  --neg-soft:rgba(255,69,58,.16);
+  --thumb:#636366; --thumb-shadow:0 3px 8px rgba(0,0,0,.3);
+  --toast:rgba(58,58,60,.94); --toast-ink:#F5F5F7; --toast-act:#4DA3FF;
+  --scrim:rgba(0,0,0,.56);
+  --shadow:0 30px 70px rgba(0,0,0,.66), 0 0 0 .5px rgba(255,255,255,.10);
+  --shadow-sm:0 8px 26px rgba(0,0,0,.5), 0 0 0 .5px rgba(255,255,255,.10);
+}
+:root[data-density="compact"]{ --row:42px; --ctl:34px; --gap:14px; }
+
+*{ box-sizing:border-box; scrollbar-width:thin; scrollbar-color:var(--fill-2) transparent; }
+html{ -webkit-text-size-adjust:100%; scrollbar-gutter:stable; }   /* a short page is laid out as wide as a long one */
+body{ margin:0; background:var(--bg); color:var(--ink); font:400 16px/1.45 var(--font);
+  -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility; caret-color:var(--accent-ink); }
+h1,h2,h3,p,dl,dd{ margin:0; }
+button,input,select,textarea{ font:inherit; color:inherit; }
+button{ cursor:pointer; -webkit-tap-highlight-color:transparent; }
+a{ color:inherit; -webkit-tap-highlight-color:transparent; }
+:focus{ outline:none; }
+:focus-visible{ outline:3px solid var(--focus); outline-offset:2px; }
+/* A field draws its own ring. It must not be given the page's as well. */
+.input:focus-visible, .search input:focus-visible, .amount input:focus-visible, .pal-in input:focus-visible{ outline:none; }
+::selection{ background:color-mix(in srgb, var(--accent) 24%, transparent); }
+.num{ font-variant-numeric:tabular-nums lining-nums; }
+.muted{ color:var(--ink-3); }
+.pos{ color:var(--pos); } .neg{ color:var(--neg); } .warn{ color:var(--warn); }
+.ic{ flex:none; }
+.sr{ position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+.row{ display:flex; align-items:center; gap:10px; } .grow{ flex:1 1 auto; min-width:0; }
+.truncate{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+
+/* ---------- frame ----------------------------------------------------------- */
+.app{ display:grid; grid-template-columns:264px minmax(0,1fr); min-height:100vh; }
+.side{ position:sticky; top:0; height:100vh; overflow-y:auto; display:flex; flex-direction:column;
+  padding:20px 14px 22px; background:var(--side); border-right:1px solid var(--sep); }
+.brand{ display:flex; align-items:center; padding:6px 12px 26px; }
+.brand b{ font:700 20px/1.2 var(--display); letter-spacing:-.022em; }
+.nav{ position:relative; }
+.nav a{ display:flex; align-items:center; gap:13px; height:44px; padding:0 12px; border-radius:11px;
+  color:var(--ink); font-size:16px; font-weight:500; text-decoration:none; }
+.nav a .ic{ color:var(--accent-ink); }
+/* Where you are is the one filled row: the blue behind it is .nav-pill. */
+.nav a[aria-current="page"]{ color:#fff; font-weight:600; }
+.nav a[aria-current="page"] .ic{ color:#fff; }
+/* Settings sits apart from the pages above it, by a hairline rather than a gap. */
+.nav .nav-gap{ height:1px; margin:0 12px; background:var(--sep); }
+.side-foot{ margin-top:auto; flex:none; padding:16px 12px 0; border-top:1px solid var(--sep); }
+.side-foot .k{ font-size:13px; color:var(--ink-3); }
+.side-foot .v{ font:700 22px/1.25 var(--display); letter-spacing:-.025em; }
+.side-foot .cents{ color:var(--ink-3); }
+.side-foot .s{ min-height:19px; font-size:13px; color:var(--ink-3); }
+
+.main{ min-width:0; display:flex; flex-direction:column; }
+.top{ position:sticky; top:0; z-index:20; display:flex; align-items:center; gap:10px; height:64px; padding:0 40px;
+  background:color-mix(in srgb, var(--bg) 78%, transparent);
+  -webkit-backdrop-filter:saturate(1.8) blur(20px); backdrop-filter:saturate(1.8) blur(20px);
+  border-bottom:1px solid transparent; transition:border-color .2s var(--out); }
+/* The small title is only there once the large one has scrolled away. */
+.top-title{ font:600 16px/1 var(--display); letter-spacing:-.01em; white-space:nowrap; opacity:0; transition:opacity .2s var(--out); }
+.top.scrolled{ border-bottom-color:var(--sep); }
+.top.scrolled .top-title{ opacity:1; }
+.top .spacer{ flex:1 1 auto; }
+.search{ position:relative; flex:0 1 280px; min-width:120px; }
+.search .ic{ position:absolute; left:12px; top:50%; transform:translateY(-50%); color:var(--ink-3); pointer-events:none; }
+.search input{ width:100%; height:38px; padding:0 14px 0 36px; border-radius:var(--r-ctl); border:0; background:var(--fill);
+  transition:box-shadow .15s var(--out); }
+.search input::placeholder{ color:var(--ink-3); }
+.search input:focus{ box-shadow:0 0 0 3.5px var(--focus); }
+.search input::-webkit-search-cancel-button{ -webkit-appearance:none; }
+#view{ width:100%; max-width:1160px; margin:0 auto; padding:4px 40px 112px; }
+#view[data-route="settings"]{ max-width:800px; }
+/* A history is read down, not across: it does not need the full width. */
+#view[data-route="transactions"]{ max-width:1000px; }
+.page-h{ display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px; min-height:44px; margin:0 0 22px; }
+.page-h h1{ font:700 34px/1.12 var(--display); letter-spacing:-.024em; }

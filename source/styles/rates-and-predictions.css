@@ -1,0 +1,143 @@
+/* ---- pass 18: rates ---- */
+.fx-status{ display:flex; flex-wrap:wrap; align-items:center; gap:6px 12px; color:var(--ink-3); font-size:14px; }
+.fx-status .grow{ flex:1; }
+.fx-warn{ color:var(--ink-2); }
+.fx-status .btn{ gap:6px; }
+.fx-status .btn.busy .ic{ animation:spin .9s linear infinite; }
+.fx-wait{ display:flex; align-items:center; gap:10px; padding:22px; color:var(--ink-3); }
+.fx-conv{ padding:20px 22px 16px; }
+.fx-conv-in{ display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); align-items:end; gap:12px; }
+.fx-box{ display:flex; flex-direction:column; gap:8px; min-width:0; }
+.fx-box .fx-cur{ display:flex; align-items:center; min-height:32px; color:var(--ink-3); font-size:14px; }
+.fx-box .select-sm{ align-self:flex-start; }
+.fx-box .input[data-fx]{ width:100%; height:54px; font-size:22px; font-weight:600; font-variant-numeric:tabular-nums; }
+.fx-eq{ display:grid; place-items:center; height:54px; color:var(--ink-3); }
+.fx-eq .icon-btn{ width:44px; height:44px; color:inherit; }
+.fx-rate{ margin-top:12px; color:var(--ink-3); font-size:14px; font-variant-numeric:tabular-nums; }
+.coin{ display:flex; flex-direction:column; gap:2px; padding:18px 20px 14px; }
+.coin header{ display:flex; align-items:center; gap:12px; }
+.coin-mark{ display:grid; place-items:center; flex:none; width:38px; height:38px; border-radius:50%; background:var(--c); color:#fff; font-size:20px; font-weight:700; }
+.coin header .grow{ display:flex; flex-direction:column; flex:1; min-width:0; }
+.coin header small, .coin-f{ color:var(--ink-3); font-size:13px; }
+.chg{ display:inline-flex; align-items:baseline; gap:5px; font-weight:600; font-variant-numeric:tabular-nums; }
+.chg small{ color:var(--ink-3); font-size:12px; font-weight:400; }
+.coin-v{ margin-top:10px; font:700 30px/1.1 var(--display); letter-spacing:-.02em; font-variant-numeric:tabular-nums; }
+.coin-s{ color:var(--ink-3); font-size:14px; font-variant-numeric:tabular-nums; }
+.coin-spark{ height:64px; margin:10px -2px 4px; }
+.coin-spark .chart, .fx-spark .chart{ width:100%; height:100%; }
+.fx-list{ display:flex; flex-direction:column; }
+.fx-row{ display:flex; align-items:center; gap:14px; padding:12px 12px 12px 20px; }
+.fx-row + .fx-row{ border-top:1px solid var(--sep); }
+.fx-code{ display:grid; place-items:center; flex:none; width:48px; height:30px; border-radius:8px; background:var(--fill); font-size:13px; font-weight:700; letter-spacing:.02em; }
+.fx-row .grow{ display:flex; flex-direction:column; flex:1; min-width:0; }
+.fx-row .grow small{ color:var(--ink-3); font-size:13px; }
+.fx-spark{ flex:none; width:120px; height:32px; }
+.fx-right{ display:flex; flex-direction:column; align-items:flex-end; flex:none; min-width:120px; text-align:right; }
+.fx-right b{ font-size:16px; font-variant-numeric:tabular-nums; }
+.fx-right small{ color:var(--ink-3); font-size:12px; white-space:nowrap; }
+.fx-none{ padding:18px 20px; color:var(--ink-3); }
+.fx-src{ color:var(--ink-3); font-size:13px; line-height:1.5; }
+.fx-src a{ color:var(--accent-ink); }
+@media (max-width:620px){ .fx-spark{ display:none; } .fx-conv-in{ grid-template-columns:minmax(0,1fr); } .fx-eq{ height:auto; transform:rotate(90deg); } .fx-right{ min-width:0; } .fx-row{ gap:10px; padding:12px 6px 12px 16px; }
+  .rates .fx-status{ display:grid; grid-template-columns:minmax(0,1fr) auto; } .rates .fx-status > .grow{ display:none; } .rates .fx-status > span{ grid-column:1; } .rates .fx-status > .btn{ grid-column:2; grid-row:1 / span 2; } }
+/* ---- pass 32: predictions ----
+   Candles: rising ones hollow, falling ones solid, so up and down differ by
+   shape as well as colour (teal and red, checked for colour-blind readers in
+   both themes). The forecast has its own colour, indigo, never the accent, so
+   no accent can make it read as a candle. Text wears text inks. (dataviz) */
+.pred{ --up:#0E9384; --dn:#D92D20; --fc:#5856D6; --pv:#B54708; }
+:root[data-theme="dark"] .pred{ --up:#26B5A2; --dn:#FF6158; --fc:#8582F0; --pv:#DB8420; }
+.spin-dot{ display:inline-block; flex:none; width:14px; height:14px; border-radius:50%; border:2px solid var(--sep); border-top-color:var(--ink-3); animation:spin .9s linear infinite; }
+.pred-top{ display:flex; flex-wrap:wrap; align-items:center; gap:12px 16px; }
+.pred-top .fx-status{ flex:1 1 320px; min-width:0; }
+.pred .tabs{ -webkit-mask-image:none; mask-image:none; }
+.pred-head{ display:flex; flex-direction:column; gap:12px; padding:18px 20px 20px; }
+.pred-price{ display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 12px; }
+.pred-price .coin-v{ margin-top:0; font-size:34px; }
+.pred-moves{ display:grid; grid-template-columns:repeat(6, minmax(0,1fr)); gap:6px; }
+.pred-moves > div{ display:flex; flex-direction:column; gap:4px; min-width:0; padding:10px 12px; border-radius:12px; background:var(--fill); }
+.pred-moves small{ color:var(--ink-3); font-size:12px; }
+.pred-moves b{ font-size:15px; font-weight:600; font-variant-numeric:tabular-nums; white-space:nowrap; }
+.pred-legend{ display:flex; flex-wrap:wrap; align-items:center; gap:6px 16px; margin:2px 0 8px; color:var(--ink-3); font-size:13px; }
+.pred-legend span{ display:inline-flex; align-items:center; gap:7px; }
+.pred-legend i{ display:inline-block; flex:none; }
+.pred-legend .k-up{ width:8px; height:13px; border:1.5px solid var(--up); border-radius:2px; }
+.pred-legend .k-dn{ width:8px; height:13px; border-radius:2px; background:var(--dn); }
+.pred-legend .k-line{ width:16px; height:2px; border-radius:1px; background:var(--ink-2); }
+.pred-legend .k-pup, .pred-legend .k-pdn{ width:8px; height:13px; border:1.5px solid var(--pv); border-radius:2px; }
+.pred-legend .k-pdn{ margin-left:-3px; background:var(--pv); }
+.pred-legend .k-50{ width:12px; height:12px; border-radius:3px; background:color-mix(in srgb, var(--fc) 30%, transparent); }
+.pred-legend .k-80{ width:12px; height:12px; border-radius:3px; background:color-mix(in srgb, var(--fc) 12%, transparent); }
+.pred-legend .k-note{ margin-left:auto; }
+.cdl-chart .fut-bg{ fill:var(--fc); opacity:.05; }
+.cdl-chart .cdl .wick{ stroke-width:1; vector-effect:non-scaling-stroke; }
+.cdl-chart .cdl.up .wick{ stroke:var(--up); }
+.cdl-chart .cdl.up .body{ fill:none; stroke:var(--up); stroke-width:1.25; vector-effect:non-scaling-stroke; }
+.cdl-chart .cdl.dn .wick{ stroke:var(--dn); }
+.cdl-chart .cdl.dn .body{ fill:var(--dn); }
+.cdl-chart .line{ --c:var(--ink-2); }
+.cdl-chart .fan{ fill:var(--fc); stroke:none; }
+/* The predicted candles are read the same way, hollow for a rise and solid for a fall, but in amber, the far side of the wheel
+   from the indigo ranges: teal and red are only for what happened. (dataviz) */
+.cdl-chart .pcdl .wick{ stroke:var(--pv); stroke-width:1; vector-effect:non-scaling-stroke; }
+.cdl-chart .pcdl .body{ fill:var(--pv); }
+.cdl-chart .pcdl.up .body{ fill:none; stroke:var(--pv); stroke-width:1.25; vector-effect:non-scaling-stroke; }
+.cdl-chart .f80{ opacity:.14; } .cdl-chart .f50{ opacity:.24; }
+
+.cdl-chart .now{ stroke:var(--ink-3); stroke-width:1.5; stroke-dasharray:3 4; vector-effect:non-scaling-stroke; }
+.cdl-chart .now-l{ fill:var(--ink-3); font-size:12px; font-weight:500; font-family:var(--font); }
+.cdl-chart .fc-l{ fill:var(--ink-2); font-weight:600; }
+.cdl-chart .end-l{ fill:var(--ink); font-size:12.5px; font-weight:600; font-family:var(--font); font-variant-numeric:tabular-nums; paint-order:stroke; stroke:var(--card); stroke-width:4px; stroke-linejoin:round; }
+.cdl-chart .dot{ fill:var(--ink); stroke:var(--card); stroke-width:2; }
+
+.pred-span{ margin:0 0 14px; }
+.acc-chip{ display:inline-flex; align-items:center; height:30px; padding:0 12px; border:0; border-radius:15px; background:var(--fill); color:var(--ink-2); font:600 13px/1 var(--font); white-space:nowrap; cursor:pointer; }
+@media (hover:hover){ .acc-chip:hover{ background:var(--hover); color:var(--ink); } }
+.pred-method{ margin-top:10px; color:var(--ink-2); font-size:14px; line-height:1.5; }
+.pred-method b{ color:var(--ink); font-weight:600; }
+.pred-method button.link{ display:inline; font-size:14px; font-weight:600; text-decoration:underline; text-underline-offset:2px; }
+.pred-wait{ display:flex; align-items:center; gap:10px; padding:14px 0 4px; color:var(--ink-3); font-size:14px; }
+.pred-tablewrap{ margin:12px -20px -14px; }
+.pred-sig .pred-tablewrap{ margin-bottom:0; }
+.pred-table .pred-core{ color:var(--ink); font-weight:600; }
+.pred-table td{ white-space:nowrap; }
+.pred-table td small{ margin-left:8px; font-size:13px; }
+.lean{ display:inline-flex; align-items:center; gap:6px; height:28px; padding:0 12px; border-radius:14px; background:var(--fill); font-size:14px; font-weight:600; white-space:nowrap; }
+.sig{ display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:14px 20px; margin:4px 0 18px; }
+.sig dt{ color:var(--ink-3); font-size:13px; }
+.sig dd{ display:flex; flex-direction:column; gap:2px; margin-top:2px; }
+.sig dd b{ font-size:16px; font-weight:600; }
+.sig dd small{ color:var(--ink-3); font-size:13px; line-height:1.4; }
+.pred-h3{ margin-bottom:8px; font:600 15px/1.3 var(--display); }
+/* How it works: a window over the page. Its tables run edge to edge, the text in line with the rest. */
+.how-dlg .dlg-b{ display:block; padding-top:4px; }
+.how-dlg .pred-h3{ margin-top:22px; }
+.how-dlg .pred-tablewrap{ margin:12px -28px 0; }
+.how-dlg .table .first{ padding-left:28px; } .how-dlg .table .last{ padding-right:28px; }
+.how-dlg .table th:first-child, .how-dlg .table td:first-child{ background-size:calc(100% - 28px) 1px; }
+.pred-sig .sig{ grid-template-columns:repeat(4, minmax(0,1fr)); }
+.pred-steps{ display:flex; flex-direction:column; gap:12px; margin:4px 0 0; padding-left:20px; }
+.pred-steps li::marker{ color:var(--ink-3); font-weight:600; }
+.pred-steps b{ display:block; font-size:15px; font-weight:600; }
+.pred-steps span{ display:block; margin-top:2px; line-height:1.45; }
+.pred-steps small{ display:block; margin-top:3px; color:var(--ink-3); font-size:13px; line-height:1.4; }
+.pred-says{ display:flex; flex-direction:column; gap:8px; margin:0; padding-left:18px; line-height:1.5; }
+.pred-says li::marker{ color:var(--ink-3); }
+.pred-fine{ margin-top:12px; color:var(--ink-3); font-size:13px; line-height:1.5; }
+.pred-verdict{ line-height:1.55; }
+.pred-how{ margin-top:16px; padding-top:6px; border-top:1px solid var(--sep); }
+.pred-how > summary{ display:flex; align-items:center; gap:8px; width:max-content; max-width:100%; min-height:40px; color:var(--ink-2); font-size:15px; font-weight:600; list-style:none; cursor:pointer; }
+.pred-how > summary::-webkit-details-marker{ display:none; }
+.pred-how > summary .ic{ flex:none; transition:transform .2s var(--out); }
+.pred-how[open] > summary .ic{ transform:rotate(90deg); }
+.pred-how p{ margin-top:12px; color:var(--ink-2); font-size:14px; line-height:1.55; }
+.pred-fit{ display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:10px 20px; margin-top:8px; }
+.pred-fit dt{ color:var(--ink-3); font-size:13px; }
+.pred-fit dd{ font-weight:600; }
+@media (max-width:1100px){ .pred-sig .sig{ grid-template-columns:repeat(2, minmax(0,1fr)); }
+  /* the date goes under its row's name, so five columns fit a tablet */
+  .pred-table td small{ display:block; margin:1px 0 0; font-size:12px; line-height:1.2; } }
+/* On a tablet the last heading takes two lines, so the four columns fit. */
+@media (max-width:1000px){ .pred-chart .pred-table th.last{ width:96px; white-space:normal; line-height:1.3; } }
+@media (max-width:620px){ .pred-moves{ grid-template-columns:repeat(3, minmax(0,1fr)); } .sig, .pred-fit{ grid-template-columns:minmax(0,1fr); } .pred-price .coin-v{ font-size:28px; }
+  .pred-legend .k-note{ margin-left:0; } .pred-table td{ font-size:15px; } .pred-table td small{ display:block; margin:1px 0 0; font-size:12px; line-height:1.2; } .pred-bt td.first, .pred-live td.first{ white-space:normal; } }

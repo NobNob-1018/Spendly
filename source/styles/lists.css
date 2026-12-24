@@ -1,0 +1,94 @@
+/* ---------- tables & lists -------------------------------------------------- */
+.table{ width:100%; border-collapse:collapse; }
+.table th{ height:40px; padding:0 12px; text-align:left; font-size:13px; font-weight:500; color:var(--ink-3); white-space:nowrap;
+  background:linear-gradient(var(--sep), var(--sep)) bottom / 100% 1px no-repeat; }
+.table td{ height:var(--row); padding:0 12px; vertical-align:middle;
+  background:linear-gradient(var(--sep), var(--sep)) bottom / 100% 1px no-repeat; }
+/* The hairline starts at the text, not at the edge of the card. */
+.table th:first-child, .table td:first-child{ background-size:calc(100% - 20px) 1px; background-position:right bottom; }
+.table tbody tr:last-child td{ background-image:none; }
+.table .r{ text-align:right; }
+.table tbody tr{ transition:background-color .12s var(--out); }
+.table tbody tr.click{ cursor:pointer; }
+.table tbody tr:focus-visible{ outline:3.5px solid var(--focus); outline-offset:-4px; border-radius:12px; }
+.table tbody tr.sel{ background:var(--accent-soft); }
+.table .first{ padding-left:20px; } .table .last{ padding-right:20px; }
+/* A tick is a filled circle, as it is wherever a row can be picked. */
+.cb{ appearance:none; -webkit-appearance:none; flex:none; width:22px; height:22px; margin:0; border:1.5px solid var(--ink-3); border-radius:50%;
+  background:transparent center / 13px no-repeat; cursor:pointer; vertical-align:middle; transition:background-color .12s var(--out), border-color .12s var(--out); }
+.cb:checked{ border-color:var(--accent); background-color:var(--accent);
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E"); }
+/* ---------- the list's own controls, and an account's sheet ----------------- */
+.list-h{ display:flex; flex-wrap:wrap; align-items:center; gap:6px 8px; margin:4px 2px -6px; }
+@media (max-width:560px){ .list-h h2{ flex:1 0 100%; } .list-h .grow{ display:none; } .list-h select.input{ flex:1 1 0; min-width:0; } }
+.list-h h2{ font:600 19px/1.25 var(--display); letter-spacing:-.015em; }
+.dlg.wide{ width:620px; }
+.sheet{ display:flex; flex-direction:column; max-height:calc(100dvh - 26px); }
+.sheet .dlg-h{ gap:14px; }
+.sheet .dlg-h .desc-sub{ margin-top:2px; }
+.sheet-sum{ display:flex; flex-wrap:wrap; gap:6px 32px; padding:6px 28px 16px; border-bottom:1px solid var(--sep); }
+.sheet-sum span{ display:block; color:var(--ink-3); font-size:13px; }
+.sheet-sum b{ font:600 17px/1.3 var(--display); letter-spacing:-.012em; }
+.sheet-b{ flex:1 1 auto; min-height:120px; overflow:auto; padding:6px 8px; }
+.sheet-b .txr{ border-radius:12px; }
+.sheet-more{ display:flex; justify-content:center; padding:6px 0 10px; }
+.sheet .dlg-f{ padding-top:14px; border-top:1px solid var(--sep); }
+textarea.notes{ min-height:168px; }
+.bud .icon-btn{ margin-right:-8px; }
+/* ---------- the history ----------------------------------------------------- */
+/* A day is its own group: its name and total above, its entries in one card.
+   A line inside a card never means a new day; only a new card does. */
+.days{ display:flex; flex-direction:column; gap:22px; }
+.day-h{ display:flex; align-items:baseline; justify-content:space-between; gap:12px; padding:0 6px 8px; }
+.day-h h3{ font:600 16px/1.3 var(--display); letter-spacing:-.012em; }
+.day-h span{ color:var(--ink-3); font-size:14px; font-variant-numeric:tabular-nums; white-space:nowrap; }
+.txl{ display:flex; flex-direction:column; }
+.txr{ position:relative; display:flex; align-items:center; gap:14px; min-height:64px; padding:10px 20px; cursor:pointer; transition:background-color .12s var(--out); }
+/* The hairline starts where the words do, past the mark. */
+:is(.txr, .sp-more) + .txr::before{ content:""; position:absolute; top:0; left:74px; right:0; height:1px; background:var(--sep); }
+.txl.picking :is(.txr, .sp-more) + .txr::before{ left:110px; }
+.txr:focus-visible{ outline-offset:-3px; border-radius:14px; }
+.txr.sel{ background:var(--accent-soft); }
+/* Who or what the money went to, as a mark tinted with its category. */
+.glyph{ flex:none; width:40px; height:40px; border-radius:50%; display:grid; place-items:center;
+  background:color-mix(in srgb, var(--c, var(--ink-3)) 24%, var(--card)); color:var(--ink); font:600 16px/1 var(--display); }
+.glyph.k{ background:var(--fill); color:var(--ink-2); }
+.txr .what{ flex:1 1 auto; min-width:0; }
+.txr .what b, .txr .what span{ display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.txr .what b{ font-weight:600; line-height:1.35; }
+.txr .what span{ color:var(--ink-3); font-size:14px; line-height:1.35; }
+.txr .amt{ font-weight:600; }
+/* A split entry: a ring of its categories, how many there are, and, pressed,
+   what went to each, under the row it belongs to. */
+.glyph.ring{ position:relative; background:conic-gradient(var(--g)); }
+.glyph.ring::before{ content:""; position:absolute; inset:3px; border-radius:50%; background:var(--card); }
+.glyph.ring b{ position:relative; font-weight:600; }
+.parts-b{ position:relative; flex:none; display:inline-flex; align-items:center; gap:4px; height:28px; padding:0 8px 0 11px; border:0; border-radius:999px; background:var(--fill); color:var(--ink-2); font-size:13px; font-weight:600; font-variant-numeric:tabular-nums; }
+.parts-b::after{ content:""; position:absolute; inset:-8px -4px; }
+.parts-b .ic{ transform:rotate(90deg); transition:transform .22s cubic-bezier(.23,1,.32,1); } .parts-b[aria-expanded="true"] .ic{ transform:rotate(-90deg); }
+.sp-more{ display:grid; grid-template-rows:0fr; transition:grid-template-rows .24s cubic-bezier(.23,1,.32,1); }
+.sp-more.open{ grid-template-rows:1fr; }
+.sp-more > div{ min-height:0; overflow:hidden; } .sp-more:not(.open) > div{ visibility:hidden; transition:visibility 0s .24s; }
+.sp-more ul{ list-style:none; margin:0; padding:0 20px 10px 74px; }
+.sp-more li{ display:flex; align-items:center; gap:10px; min-height:38px; border-top:1px solid var(--sep); font-size:15px; }
+.sp-more li i{ flex:none; width:9px; height:9px; border-radius:50%; background:var(--c); }
+.sp-more li b{ margin-left:auto; padding-left:12px; font-weight:500; }
+.txl.picking .sp-more ul{ padding-left:110px; }
+.txr .amt:has(> .of){ text-align:right; }
+.txr .amt .of{ display:block; color:var(--ink-3); font-size:13px; font-weight:400; line-height:1.35; }
+.bulk-p{ position:sticky; top:72px; z-index:6; box-shadow:var(--shadow-sm); }
+.pager.bare{ border-top:0; padding:2px 6px 0; }
+
+.desc-main{ font-weight:500; }
+.desc-sub{ color:var(--ink-3); font-size:14px; }
+.amt{ font-weight:500; white-space:nowrap; }
+.list{ display:flex; flex-direction:column; }
+.list > .li{ position:relative; display:flex; align-items:center; gap:12px; min-height:var(--row); padding:10px 20px; }
+.list > .li::after{ content:""; position:absolute; left:20px; right:0; bottom:0; height:1px; background:var(--sep); }
+.list > .li:has(> .avatar)::after, .list > .li:has(> .tile)::after{ left:70px; }
+.list > .li:last-child::after{ display:none; }
+a.li, button.li{ width:100%; border:0; background:transparent; text-align:left; text-decoration:none; transition:background-color .12s var(--out); }
+.li > .icon-btn{ flex:none; }
+.li .desc-main, .li .desc-sub{ line-height:1.3; }
+.avatar{ width:38px; height:38px; border-radius:50%; display:grid; place-items:center; flex:none;
+  background:var(--fill); color:var(--ink-2); font-size:15px; font-weight:600; }

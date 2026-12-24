@@ -1,0 +1,138 @@
+/* ---------- narrower screens ------------------------------------------------ */
+/* What net worth is made of is one long line. Beside it, on a window narrower
+   than this, the chart was squeezed to nothing, so it goes underneath. */
+@media (max-width:1240px){
+  .hero-main{ grid-template-columns:minmax(0,1fr); }
+}
+@media (max-width:1180px){
+  .g-kpi{ grid-template-columns:repeat(3, minmax(0,1fr)); }
+  .g-kpi .hero{ grid-column:1 / -1; }
+  .g-3{ grid-template-columns:repeat(2, minmax(0,1fr)); }
+  .g-3 > :last-child:nth-child(odd){ grid-column:1 / -1; }
+  .acct-sum{ grid-template-columns:minmax(0,1fr); }
+  .top{ padding:0 28px; }
+  #view{ padding-left:28px; padding-right:28px; }
+}
+/* The chart-beside-breakdown pair needs about 1,100px of window before the
+   narrower card can hold a category name and its figure on one line. */
+@media (max-width:1100px){
+  .g-2{ grid-template-columns:minmax(0,1fr); }
+}
+@media (max-width:1000px){
+  .g-half{ grid-template-columns:minmax(0,1fr); }
+}
+@media (max-width:820px){
+  :root{ --gap:16px; }
+  .app{ grid-template-columns:minmax(0,1fr); }
+  .side{ display:none; }
+  .top{ height:52px; padding:0 16px; gap:8px; }
+  .search{ flex:1 1 auto; min-width:0; }
+  /* The tab bar carries the + down here, where the thumb is. */
+  .top .spacer{ display:none; }
+  /* Put away, it takes no room, its gap included. Beside the period there is no room for it at all. */
+  .top-title{ max-width:0; margin-right:-8px; overflow:hidden; }
+  .top.scrolled .top-title{ max-width:46vw; margin-right:4px; text-overflow:ellipsis; }
+  .top:has(#period:not([hidden])) .top-title{ max-width:0; margin-right:-8px; }
+  #view{ padding:2px 16px calc(104px + env(safe-area-inset-bottom)); }
+  .page-h{ margin-bottom:16px; }
+  .page-h{ row-gap:4px; }
+  .page-h h1{ padding-block:5px; font-size:30px; }   /* as tall as a button, so it sits alike with and without one beside it */
+  .g-3, .g-kpi, .g-kpi.g-kpi-3{ grid-template-columns:minmax(0,1fr); }
+  .g-3 > :last-child:nth-child(odd){ grid-column:auto; }
+  .hero-main, .acct-sum{ padding:20px 16px 16px; gap:14px; }
+  .hero-v{ font-size:36px; }
+  .hero-chart{ height:96px; }
+  .acct-grid, .mix{ grid-template-columns:minmax(0,1fr); }
+  .acct{ padding:18px 16px 14px; }
+  .acct-spark{ margin-left:-16px; margin-right:-16px; }
+  .hero-stats{ grid-template-columns:minmax(0,1fr); }
+  .hero-stats .kpi, .g-kpi > .kpi:not(.hero){ padding:12px 16px; flex-direction:row; align-items:baseline; flex-wrap:wrap; gap:2px 10px; }
+  .g-kpi > .kpi:not(.hero){ padding-left:16px; padding-right:16px; }
+  .hero-stats .kpi .k, .g-kpi > .kpi:not(.hero) .k{ flex:1 1 auto; font-size:15px; color:var(--ink); }
+  .hero-stats .kpi .v, .g-kpi > .kpi:not(.hero) .v{ font:500 15px/1.4 var(--font); letter-spacing:0; }
+  .hero-stats .kpi .v .cents, .g-kpi > .kpi:not(.hero) .v .cents{ color:inherit; }
+  .hero-stats .kpi .s, .g-kpi > .kpi:not(.hero) .s{ flex:1 1 100%; min-height:0; justify-content:flex-end; }
+  .kpi .s:empty{ display:none; }
+  .g-kpi > .kpi.hero{ padding-left:16px; padding-right:16px; }
+  .hero-stats .kpi + .kpi{ border-left:0; border-top:1px solid var(--sep); }
+  .kpi.hero .v{ font-size:30px; }
+  .choices{ grid-template-columns:minmax(0,1fr); }
+  .welcome{ margin-top:4vh; }
+  .welcome h2{ font-size:32px; }
+  .keys{ grid-template-columns:minmax(0,1fr); }
+  .keys div:nth-last-child(2){ border-bottom:1px solid var(--sep); }
+  .fields{ grid-template-columns:minmax(0,1fr); }
+  .summary{ margin-left:0; width:100%; }
+  .set-row{ flex-wrap:wrap; }
+  .set-row:has(> :is(.switch, .btn, .select-sm)){ flex-wrap:nowrap; }   /* a small control stays beside its words */
+  .tabbar{ position:fixed; z-index:30; left:0; right:0; bottom:0; display:grid; grid-template-columns:repeat(5, 1fr);
+    padding:6px 8px calc(6px + env(safe-area-inset-bottom)); background:color-mix(in srgb, var(--card) 80%, transparent);
+    -webkit-backdrop-filter:saturate(1.8) blur(20px); backdrop-filter:saturate(1.8) blur(20px); border-top:1px solid var(--sep); }
+  .tabbar a, .tabbar button{ display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; height:48px;
+    border:0; border-radius:10px; background:transparent; color:var(--ink-3); font-size:11px; font-weight:500; text-decoration:none; }
+  .tabbar a[aria-current="page"]{ color:var(--accent-ink); }
+  .tabbar .add span{ display:grid; place-items:center; width:44px; height:44px; border-radius:50%; background:var(--accent); color:#fff; }
+  #toasts{ bottom:calc(78px + env(safe-area-inset-bottom)); }
+  .sheet, .dlg form{ max-height:calc(100dvh / var(--zoom, 1) - 40px); }
+  /* The app has its own pull; the browser's must not answer as well. */
+  html, body{ overscroll-behavior-y:contain; }
+  .txr{ touch-action:pan-y; }
+  /* The top of a sheet is a handle: the page must not scroll from it. */
+  .dlg-h, .sheet-sum{ touch-action:none; }   /* room for the grabber above it */
+  .sheet .dlg-f{ padding-left:16px; padding-right:16px; }
+  .sheet-sum{ padding:6px 20px 14px; gap:6px 24px; }
+  .sheet-b{ padding:4px 0; }
+  .sheet-b .txr{ border-radius:0; }
+  .lim{ width:116px; }
+  .lim .per{ display:none; }   /* the line under the name says which week, month or year */
+  .txr{ padding:10px 16px; gap:12px; }
+  :is(.txr, .sp-more) + .txr::before{ left:68px; }
+  .txl.picking :is(.txr, .sp-more) + .txr::before{ left:102px; }
+  .days{ gap:18px; }
+  .bulk-p{ top:60px; }
+  .tabs.cut{ -webkit-mask-image:linear-gradient(to right, #000 calc(100% - 24px), transparent); mask-image:linear-gradient(to right, #000 calc(100% - 24px), transparent); }
+  .tabs.cutl{ -webkit-mask-image:linear-gradient(to right, transparent, #000 24px); mask-image:linear-gradient(to right, transparent, #000 24px); }
+  .tabs.cut.cutl{ -webkit-mask-image:linear-gradient(to right, transparent, #000 24px calc(100% - 24px), transparent); mask-image:linear-gradient(to right, transparent, #000 24px calc(100% - 24px), transparent); }
+  .tabs a{ padding:0 12px; }
+  .sync-f{ flex-direction:column; }
+  .sync-f .input{ flex:none; }
+  .duo{ grid-template-columns:minmax(0,1fr); }
+  .duo > a{ padding:18px 16px; }
+  .duo > a + a{ border-left:0; border-top:1px solid var(--sep); }
+  .hide-m{ display:none; }
+  .table th, .table td{ padding-left:8px; padding-right:8px; }
+  .table .first{ padding-left:16px; } .table .last{ padding-right:16px; }
+  .table th:first-child, .table td:first-child{ background-size:calc(100% - 16px) 1px; }
+  .list > .li, .set-row, .panel-h{ padding-left:16px; padding-right:16px; }
+  .list > .li::after, .set-row::after{ left:16px; }
+  .list > .li:has(> .avatar)::after, .list > .li:has(> .tile)::after{ left:66px; }
+  .split-list .li{ padding-left:0; padding-right:0; }
+  .panel-b{ padding-left:16px; padding-right:16px; }
+  .panel-b.flush{ padding-left:0; padding-right:0; }
+  .cats, .keys{ padding-left:16px; padding-right:16px; }
+  .panel-h{ flex-wrap:wrap; row-gap:8px; }
+  .panel-h .aside{ flex-wrap:wrap; }
+  /* The last resort, not the plan: anything still too wide scrolls inside its
+     own card instead of dragging the whole page sideways. */
+  .panel{ overflow-x:auto; }
+  .stepper b{ min-width:112px; }
+  .seg button, .seg label{ padding:0 12px; }
+  /* The controls take one row and scroll sideways, so the first entries stay
+     on screen. The fade at the end says the row goes on. */
+  .toolbar{ flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none; margin:-4px -16px 8px; padding:4px 16px; }
+  .toolbar.cut{ -webkit-mask-image:linear-gradient(to right, #000 calc(100% - 28px), transparent); mask-image:linear-gradient(to right, #000 calc(100% - 28px), transparent); }
+  .toolbar > *{ flex:none; }
+  .toolbar .seg button{ padding:0 9px; }   /* so the next control shows at the edge */
+  dialog{ border-radius:calc(var(--r-card) + 4px) calc(var(--r-card) + 4px) 0 0; }
+  dialog[open]{ animation:rise .34s var(--sheet); }
+  dialog.pal[open]{ animation:none; }
+  .dlg, .confirm, .pal{ width:calc(100vw / var(--zoom, 1)); max-width:calc(100vw / var(--zoom, 1)); margin:auto 0 0; }
+  .dlg::before{ content:""; display:block; width:36px; height:5px; margin:8px auto -6px; border-radius:3px; background:var(--fill-2); }
+  .dlg-f{ padding-bottom:calc(20px + env(safe-area-inset-bottom)); }
+  .pal{ margin-top:0; }
+}
+/* On a phone the main button takes the width that is left, on its own line when the others fill the first. */
+@media (max-width:520px){ .dlg-f > :is(.btn-primary, [type="submit"]){ flex:1000 1 104px; } }
+@media (prefers-reduced-motion:reduce){
+  :root:not([data-motion="full"]) *, :root:not([data-motion="full"]) *::before, :root:not([data-motion="full"]) *::after{ animation-duration:.001ms !important; transition-duration:.001ms !important; }
+}

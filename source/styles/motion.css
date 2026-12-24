@@ -1,0 +1,94 @@
+/* ---------- finish ----------------------------------------------------------- */
+/* A faint grain over the coloured backgrounds, so the wash reads as printed. */
+:root:not([data-bg="plain"]) body::after{ content:""; position:fixed; inset:0; z-index:-1; pointer-events:none; opacity:.07; mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+/* Large figures: lining, equal-width digits, so a counting figure never jitters. */
+.hero-v, .acct-v, .kpi .v, .side-foot .v, .lent-on b{ font-variant-numeric:tabular-nums lining-nums; font-feature-settings:"tnum" 1, "lnum" 1; }
+.hero-v{ letter-spacing:-.038em; }
+.acct-v{ letter-spacing:-.034em; }
+.page-h h1, .panel-h h2, .welcome h2, .empty h3, .dlg-h h2{ text-wrap:balance; }
+.empty p, .welcome > p, .set-row .t span, .fine, .sync-b > p{ text-wrap:pretty; }
+/* The net worth line draws itself once each time Overview is opened. */
+@keyframes reveal{ from{ clip-path:inset(0 100% 0 0); } }
+.hero-chart.draw .chart{ animation:reveal .48s var(--out); }
+/* A loan: what is left, and beside it the day it began. */
+.loan-top{ display:flex; flex-wrap:wrap; align-items:flex-end; justify-content:space-between; gap:6px 16px; margin-top:16px; }
+.loan-top .acct-v{ margin-top:0; }
+.lent-on{ display:flex; flex-direction:column; align-items:flex-end; gap:2px; padding-bottom:3px; text-align:right; }
+.lent-on span{ color:var(--ink-3); font-size:13px; }
+.lent-on b{ font-weight:600; font-size:15px; white-space:nowrap; }
+
+/* ---------- moving between places ------------------------------------------ */
+/* A page arrives from the direction you moved in: down the list, from below;
+   a Settings section, from the side it sits on. Short, and only on arrival. */
+@keyframes enter{ from{ opacity:0; transform:translate(var(--ex, 0px), var(--ey, 0px)); } }
+.enter{ animation:enter .3s var(--out); }
+/* A section that opens unfolds from its top edge. */
+@keyframes unfold{ from{ opacity:0; transform:translateY(-6px) scale(.985); } }
+.unfold{ animation:unfold .3s var(--out); transform-origin:top center; }
+/* The sidebar: a highlight follows the pointer between items, and the blue
+   pill glides to the page you open. */
+.nav-wrap{ position:relative; }
+/* Every row is put in its place by a transform (placeNav), so the rows under a
+   group, the group itself and the blue pill all move on one clock, and none of
+   it waits for the page that is being drawn beside it. */
+.nav > *, .nav-sub > a{ position:absolute; top:0; left:0; right:0; }
+.nav > *{ z-index:1; transition:transform var(--nav-t) var(--sheet); }
+.nav a, .nav a .ic{ transition:color .14s var(--out); }
+.nav > a{ transition:transform var(--nav-t) var(--sheet), color .14s var(--out); }
+.nav a[aria-current="page"], .nav a[aria-current="page"] .ic{ transition-delay:0s, .07s; }
+.nav-sub a[aria-current="page"], .nav a[aria-current="page"] .ic{ transition-delay:.07s; }
+.nav-hl, .nav-pill{ position:absolute; left:0; right:0; top:0; height:60px; border-radius:11px; pointer-events:none; }
+.nav-hl{ background:var(--fill); opacity:0; }
+.nav-pill{ background:var(--accent); }
+.cb-gap{ flex:none; width:22px; }
+
+/* ---------- more motion ------------------------------------------------------ */
+/* A segmented control's thumb slides from the old choice to the new one. */
+.seg{ position:relative; }
+.seg > button, .seg > label, .seg > a{ position:relative; z-index:1; }
+.seg-glide{ position:absolute; z-index:0; left:0; border-radius:8px; background:var(--thumb); box-shadow:var(--thumb-shadow); pointer-events:none;
+  transition:transform .26s var(--out), width .26s var(--out); }
+.seg .seg-arriving{ background:transparent !important; box-shadow:none !important; }
+/* An entry just saved lands where it belongs, lit for a moment. */
+@keyframes land{ 0%{ opacity:0; transform:translateY(-10px); background-color:var(--accent-soft); } 35%{ opacity:1; transform:none; background-color:var(--accent-soft); } 100%{ background-color:transparent; } }
+.txr.landed{ animation:land 1.2s var(--out); }
+.txl{ position:relative; }
+/* A spending bar is drawn left to right the first time a page shows it. */
+.split.grow{ animation:reveal .7s var(--out); }
+/* Saved: the button becomes a check for a moment before the sheet goes. */
+.btn.done{ background:var(--pos-fill) !important; color:#fff !important; }
+.btn.done .ic{ animation:pop .32s var(--out); }
+@keyframes pop{ from{ transform:scale(.4); opacity:0; } }
+/* Phone gestures: the action under a swiped row, and the pull-to-sync dial. */
+.swipe-under{ position:absolute; left:0; right:0; z-index:0; display:flex; align-items:center; justify-content:space-between; padding:0 22px; color:#fff; font-weight:600; font-size:15px; }
+.swipe-under.del{ background:var(--neg-fill); justify-content:flex-end; }
+.swipe-under.open{ background:var(--accent); justify-content:flex-start; }
+.swipe-under span{ display:inline-flex; align-items:center; gap:8px; }
+.txr.swiping{ background:var(--card); }
+.ptr{ position:fixed; z-index:25; top:calc(env(safe-area-inset-top) + 58px); left:50%; width:38px; height:38px; margin-left:-19px; border-radius:50%; display:grid; place-items:center;
+  background:var(--float); box-shadow:var(--shadow-sm); color:var(--ink-3); opacity:0; transform:translateY(-70px); pointer-events:none; transition:transform .45s var(--sheet), opacity .2s var(--out), color .15s; }
+.ptr.show{ opacity:1; }
+.ptr.armed{ color:var(--accent-ink); }
+.ptr.spin .ic{ animation:spin .8s linear infinite; }
+@keyframes spin{ to{ transform:rotate(360deg); } }
+/* Hide amounts is an eye beside the net worth figure in the sidebar. A phone
+   has no sidebar, so there it sits beside the figure on Overview instead. */
+.side-v{ display:flex; align-items:center; gap:4px; min-width:0; }
+.side-v .v{ min-width:0; }
+.eye{ flex:none; display:inline-grid; place-items:center; width:32px; height:32px; padding:0; border:0; border-radius:50%; background:transparent; color:var(--ink-3); cursor:pointer; transition:background-color .15s var(--out), color .15s var(--out); }
+.eye[aria-pressed="true"]{ color:var(--accent-ink); }
+.eye.phone-eye{ display:none; margin-left:8px; vertical-align:middle; }
+@media (max-width:820px){ .eye.phone-eye{ display:inline-grid; width:36px; height:36px; } }
+
+/* Background choices, as small pictures of themselves. */
+.set-row:has(+ .bg-picks)::after{ display:none; }
+.bg-picks{ display:grid; grid-template-columns:repeat(auto-fill, minmax(88px, 1fr)); gap:12px 10px; padding:2px 20px 18px; }
+.bgp{ display:flex; flex-direction:column; gap:6px; padding:0; border:0; background:none; color:var(--ink-2); font-size:13px; font-weight:500; cursor:pointer; text-align:center; }
+.bgp i{ display:block; height:54px; border-radius:12px; box-shadow:inset 0 0 0 1px var(--sep); transition:box-shadow .18s var(--out), transform .12s var(--out); }
+.bgp:active i{ transform:scale(.96); }
+.bgp[aria-pressed="true"]{ color:var(--ink); font-weight:600; }
+.bgp[aria-pressed="true"] i{ box-shadow:0 0 0 2px var(--card), 0 0 0 4px var(--accent); }
+/* A run of months with nothing in them is one quiet row. */
+.table tr.quiet td{ height:44px; color:var(--ink-3); }
+::view-transition-old(root), ::view-transition-new(root){ animation-duration:.38s; }

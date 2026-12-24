@@ -54,13 +54,13 @@ sw.js                   keeps it working offline and up to date
 manifest.webmanifest    name, colours and icons for the home screen
 icon-v2*                the icons
 .nojekyll               lets GitHub Pages serve the files as they are
-source/                 the app as it is worked on (spendly.html), and its build
+source/                 the app as it is worked on, a file per page, with notes
 audit-test/             the checks run before each update; the app never loads them
 tools/serve.js          a small local server for trying it out
 ```
 
 `index.html` is a built file: a change made to it here is lost at the next build.
-Edit `source/spendly.html`, then:
+Change the files in [`source/`](source/README.md), then:
 
 ```bash
 node source/build.js     # writes index.html

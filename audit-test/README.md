@@ -2,7 +2,8 @@
 
 The app never loads these. They are run before each update, on made-up sample
 data, to show that nothing broke. Start the local server (`node tools/serve.js`)
-and open http://localhost:8899/source/spendly.html.
+and open http://dev.localhost:8899/spendly.html, the source joined afresh at every
+load.
 
 All four run in the page's console. They leave no files and no settings
 behind. Run them in a window of real size: a hidden or collapsed preview can

@@ -1,0 +1,92 @@
+/* Archived cards: out of the tab, a link away, a little quieter. */
+.arch-row{ display:flex; justify-content:center; margin:14px 0 4px; }
+.arch-list{ margin-top:12px; opacity:.72; }
+@media (max-width:820px){ .tx-kpis{ display:none; } }
+/* More, on a phone: one panel of round marks above the bar. The pop-over covers the page down to the bar, so a tap beside the panel only closes it. */
+.more-pop{ position:fixed; inset:0 0 calc(61px + env(safe-area-inset-bottom)); width:auto; height:auto; max-width:none; max-height:none; margin:0; border:0; background:none; color:var(--ink); overflow:hidden; touch-action:none;
+  padding:10px calc(10px + env(safe-area-inset-right)) 13px calc(10px + env(safe-area-inset-left)); transition:display .2s allow-discrete, overlay .2s allow-discrete; }
+.more-pop:popover-open{ display:flex; flex-direction:column; justify-content:flex-end; }
+.more-pan{ max-height:100%; overflow:auto; overscroll-behavior:contain; touch-action:pan-y; border-radius:calc(var(--r-card) + 6px); background:var(--card); box-shadow:0 16px 48px rgba(0,0,0,.28), 0 0 0 1px var(--sep);
+  transform-origin:90% calc(100% + 40px); transition:transform .2s var(--out), opacity .16s var(--out); }
+@starting-style{ .more-pop:popover-open .more-pan{ opacity:0; transform:scale(.94); } }
+.more-pop:not(:popover-open) .more-pan{ opacity:0; transform:scale(.97); transition-duration:.14s; }
+.more-r{ display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); padding:10px 6px; }
+.more-r + .more-r{ border-top:1px solid var(--sep); }
+.more-pop .mb{ display:flex; flex-direction:column; align-items:center; gap:7px; padding:6px 2px; border-radius:var(--r-ctl); color:var(--ink); text-align:center; text-decoration:none; -webkit-tap-highlight-color:transparent; }
+.more-pop .mb:focus-visible{ outline:3px solid var(--focus); outline-offset:-2px; }
+.more-pop::backdrop{ background:rgba(0,0,0,.32); -webkit-backdrop-filter:blur(3px); backdrop-filter:blur(3px); transition:background .2s, backdrop-filter .2s, display .2s allow-discrete, overlay .2s allow-discrete; }
+:root[data-theme="dark"] .more-pop:popover-open::backdrop{ background:rgba(0,0,0,.52); }
+@starting-style{ .more-pop:popover-open::backdrop{ background:rgba(0,0,0,0); -webkit-backdrop-filter:blur(0); backdrop-filter:blur(0); } }
+.more-pop:not(:popover-open)::backdrop{ background:rgba(0,0,0,0); -webkit-backdrop-filter:blur(0); backdrop-filter:blur(0); }
+.more-pop .mb-l{ max-width:min(100%, 104px); font-size:13px; font-weight:500; line-height:1.25; text-wrap:balance; }
+.more-pop .mb-c{ display:grid; place-items:center; width:52px; height:52px; border-radius:50%; background:var(--fill); color:var(--accent-ink); transition:transform .12s var(--out); }
+.more-pop .mb:active .mb-c{ transform:scale(.94); }
+.more-pop .mb[aria-current="page"] .mb-c{ background:var(--accent); color:#fff; }
+.more-pop .mb[aria-current="page"] .mb-l{ font-weight:600; }
+.tabbar [data-act="more"] .ic{ transition:transform .22s cubic-bezier(.23,1,.32,1); }
+.tabbar [data-act="more"][aria-expanded="true"]{ color:var(--accent-ink); }
+.tabbar [data-act="more"][aria-expanded="true"] .ic{ transform:rotate(90deg); }
+:root[data-motion="reduce"] .more-pan{ transition:opacity .15s !important; transform:none !important; }
+@media (prefers-reduced-motion:reduce){ :root:not([data-motion="full"]) .more-pan{ transition:opacity .15s !important; transform:none !important; } }
+/* Loans & investments on a phone: the totals in one row, each loan or item in one slim row that opens in place. */
+.cx-sum{ display:grid; grid-template-columns:1fr 1fr; padding:0; overflow:hidden; }
+.cx-sum a{ display:block; min-width:0; padding:12px 16px; color:inherit; text-decoration:none; }
+.cx-sum a + a{ border-left:1px solid var(--sep); }
+.cx-sum .k{ color:var(--ink-3); font-size:13px; }
+.cx-sum .v{ font:700 20px/1.25 var(--display); letter-spacing:-.015em; font-variant-numeric:tabular-nums; }
+.cx-sum .s{ margin-top:1px; color:var(--ink-3); font-size:12.5px; }
+.cx-list{ padding:0; overflow:hidden; }
+.cx-item + .cx-item{ border-top:1px solid var(--sep); }
+.cx-row{ display:block; padding:10px 14px 9px; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+.cx-row:focus-visible{ outline:3px solid var(--focus); outline-offset:-3px; border-radius:var(--r-card); }
+.cx-top{ display:grid; grid-template-columns:32px minmax(0,1fr) auto 16px; align-items:center; gap:0 10px; }
+.cx-top .avatar{ width:32px; height:32px; font-size:14px; }
+.cx-mid{ min-width:0; }
+.cx-name{ margin:0; font-size:15px; font-weight:600; line-height:1.3; letter-spacing:0; }
+.cx-sub{ color:var(--ink-3); font-size:12.5px; line-height:1.35; }
+.cx-amt{ text-align:right; font-size:15px; font-weight:700; line-height:1.3; font-variant-numeric:tabular-nums; white-space:nowrap; }
+.cx-amt small{ display:block; color:var(--ink-3); font-size:12px; font-weight:400; }
+.cx-top > .ic{ color:var(--ink-3); transition:transform .22s cubic-bezier(.23,1,.32,1); }
+.cx-item.open .cx-top > .ic{ transform:rotate(90deg); }
+.cx-meter{ height:3px; margin:8px 0 0 42px; overflow:hidden; border-radius:2px; background:var(--fill); }
+.cx-meter i{ display:block; height:100%; border-radius:2px; background:var(--accent); }
+.cx-meter.pos i{ background:var(--pos-fill); } .cx-meter.neg i{ background:var(--neg-fill); }
+.cx-more{ display:grid; grid-template-rows:0fr; transition:grid-template-rows .24s cubic-bezier(.23,1,.32,1); }
+.cx-item.open .cx-more{ grid-template-rows:1fr; }
+.cx-more > div{ overflow:hidden; }
+.cx-item:not(.open) .cx-more > div{ visibility:hidden; transition:visibility 0s .24s; }
+.cx-in{ padding:2px 14px 14px 56px; }
+.cx-in .facts{ display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:8px 12px; margin:6px 0 12px; padding:0; border:0; }
+.cx-in .facts > div{ display:block; padding:0; border:0; }
+.cx-in .facts dt{ color:var(--ink-3); font-size:12px; text-align:left; }
+.cx-in .facts dd{ margin:0; font-size:14px; font-weight:500; text-align:left; white-space:normal; overflow-wrap:anywhere; }
+.cx-in .facts dd .link{ max-width:100%; padding:0; }
+.cx-in .facts dd .link .truncate{ min-width:0; }
+.cx-in .acct-f{ display:flex; gap:8px; margin:0; padding:0; border:0; }
+.cx-in .acct-f .btn{ flex:1 1 0; }
+.cx-in .acct-f .cx-edit{ flex:0 0 44px; padding:0; }
+.arch-list.cx-list{ margin-top:12px; }
+:root[data-motion="reduce"] :is(.cx-more, .cx-top > .ic){ transition:none; }
+@media (prefers-reduced-motion:reduce){ :root:not([data-motion="full"]) :is(.cx-more, .cx-top > .ic){ transition:none; } }
+/* ---------- pages inside a page ----------------------------------------------
+   Bill Calendar and Bill Splitter sit under Budgets in the sidebar, Rates and
+   Predictions under Loans & investments: set in a little and a size smaller, so
+   they read as part of it. An arrow on the page above says they are there. */
+.nav a.sub{ height:38px; margin-left:20px; gap:11px; padding:0 10px; font-size:15px; }
+.nav-wrap{ --nav-t:.28s; }
+.nav-hl{ transition:transform .22s var(--out), clip-path .22s var(--out), opacity .16s var(--out); }
+.nav-pill{ transition:transform var(--nav-t) var(--sheet), clip-path var(--nav-t) var(--sheet); }
+/* A group is uncovered from the top down. Its lower edge and the row below it
+   start together, end together and share a curve, so one never crosses the other. */
+.nav-sub{ clip-path:inset(-4px -4px 100% -4px); opacity:0; visibility:hidden; }
+.nav-sub.open{ clip-path:inset(-4px); opacity:1; visibility:visible; }
+.nav > .nav-sub{ transition:transform var(--nav-t) var(--sheet), clip-path var(--nav-t) var(--sheet), opacity .16s var(--out), visibility 0s var(--nav-t); }
+.nav > .nav-sub.open{ transition:transform var(--nav-t) var(--sheet), clip-path var(--nav-t) var(--sheet), opacity .2s var(--out) .04s, visibility 0s; }
+.nav-wrap.still :is(.nav > *, .nav a, .nav .ic, .nav-chev, .nav-pill){ transition:none; }
+:root[data-motion="reduce"] :is(.nav > *, .nav > .nav-sub, .nav > .nav-sub.open, .nav-chev, .nav-pill, .nav-hl){ transition:none; }
+@media (prefers-reduced-motion:reduce){ :root:not([data-motion="full"]) :is(.nav > *, .nav > .nav-sub, .nav > .nav-sub.open, .nav-chev, .nav-pill, .nav-hl){ transition:none; } }
+:root[data-targets="on"] .nav a.sub{ height:48px; }
+.nav-chev{ flex:none; display:grid; margin-left:auto; transition:transform var(--nav-t) var(--sheet); }
+.nav a .nav-chev .ic{ color:var(--ink-3); }
+.nav a[aria-current="page"] .nav-chev .ic{ color:#fff; }
+.nav a[aria-expanded="true"] .nav-chev{ transform:rotate(90deg); }

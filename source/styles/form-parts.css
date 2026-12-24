@@ -1,0 +1,97 @@
+/* ---- pass 13: the account form, the circled (i), the bell ---- */
+/* A label is one line; an (i) beside it holds anything that needs explaining. */
+.field .lab{ display:flex; align-items:center; gap:6px; min-height:22px; font-size:14px; color:var(--ink-3); }
+.info{ position:relative; display:inline-grid; place-items:center; flex:none; width:22px; height:22px; margin:-2px 0; padding:0; border:0; border-radius:50%; background:transparent; color:var(--ink-3); cursor:pointer; transition:color .15s var(--out); }
+.info::after{ content:""; position:absolute; inset:-10px; }
+@media (hover:hover){ .info:hover{ color:var(--accent-ink); } }
+.info[aria-expanded="true"]{ color:var(--accent-ink); }
+.info:focus-visible{ outline:2px solid var(--accent-ink); outline-offset:1px; }
+.info-pop{ width:min(290px, calc(100vw / var(--zoom, 1) - 24px)); padding:12px 14px; color:var(--ink-2); font-size:14px; line-height:1.45; }
+/* A currency before a figure, a % after a rate, inside the box. */
+.affix{ position:relative; display:block; }
+.affix > .input{ width:100%; }
+.affix > i{ position:absolute; top:0; bottom:0; display:grid; place-items:center; padding:0 12px; color:var(--ink-3); font-size:15px; font-style:normal; pointer-events:none; }
+.affix.pre > i{ left:2px; } .affix.pre > .input{ padding-left:calc(26px + var(--pw, 1) * .6em); }
+.affix.suf > i{ right:2px; } .affix.suf > .input{ padding-right:38px; }
+/* A titled part of a form, with its own control in the heading. */
+.fset{ display:flex; flex-direction:column; gap:16px; padding-top:20px; border-top:1px solid var(--sep); }
+.fset-h{ display:flex; align-items:center; justify-content:space-between; gap:12px; min-height:34px; }
+.fset-h h3{ font-size:17px; font-weight:600; letter-spacing:-.01em; }
+.dlg .seg.seg-sm{ display:inline-grid; min-width:210px; }
+.dlg .seg.seg-sm label{ height:32px; padding:0 14px; font-size:14px; }
+.calc-at{ justify-content:flex-end; }
+.calc-btn{ align-self:flex-start; height:44px; gap:8px; }
+.fields .tier{ display:none; }
+.fset:has([name="tiered"][value="on"]:checked) .tier{ display:flex; animation:tier-in .22s var(--out); }
+@keyframes tier-in{ from{ opacity:0; transform:translateY(-4px); } }
+/* The working-out opens over the form, so nothing in the form moves. */
+.calc-pop{ width:min(360px, calc(100vw / var(--zoom, 1) - 24px)); padding:16px; }
+.calc-pop > b{ font-size:16px; }
+.calc-sub{ margin:4px 0 14px; color:var(--ink-3); font-size:13px; line-height:1.45; }
+.calc-grid{ display:grid; grid-template-columns:minmax(0,1.25fr) minmax(0,1fr); gap:12px; }
+.calc-grid .full{ grid-column:1 / -1; }
+.calc-pop .input{ height:44px; border-radius:12px; }
+.calc-out{ min-height:40px; margin:12px 0 0; color:var(--ink-2); font-size:14px; line-height:1.45; }
+.calc-f{ display:flex; justify-content:flex-end; gap:8px; margin-top:6px; }
+@media (max-width:820px){ .dlg .seg.seg-sm{ min-width:0; } }
+/* The dues list is wide enough for a whole name. */
+#duespop{ width:min(390px, calc(100vw / var(--zoom, 1) - 32px)); }
+.due b.truncate{ white-space:normal; overflow:visible; }
+.bell-btn .ic, .hist-btn .ic{ transform-origin:50% 14%; }
+/* ---- pass 14: the working-out beside the sheet; money changes ---- */
+dialog.dlg{ transition:translate .4s var(--sheet); }
+/* It closes the way it opened, turning back on the edge it came from while the sheet slides home; any way it is closed. */
+.calc-pop.side{ padding:20px; border-radius:22px; transition:transform .38s cubic-bezier(.45,0,.55,1), opacity .3s cubic-bezier(.4,0,1,1) .06s, overlay .38s allow-discrete, display .38s allow-discrete; }
+.calc-pop.side:popover-open{ animation:none; }
+.calc-pop.side:not(:popover-open){ opacity:0; transform:perspective(1100px) rotateY(-78deg); pointer-events:none; }
+.pop-link{ display:flex; align-items:center; gap:8px; width:100%; margin-top:4px; padding:10px; border:0; border-radius:10px; background:transparent; color:var(--accent-ink); font:inherit; font-size:14px; font-weight:500; text-align:left; cursor:pointer; }
+@media (hover:hover){ .pop-link:hover{ background:var(--fill); } }
+.ml-dlg .dlg-b{ gap:6px; }
+.ml-sub{ color:var(--ink-3); font-size:14px; line-height:1.45; margin-bottom:6px; }
+.ml-day{ padding:12px 2px 4px; color:var(--ink-3); font-size:13px; font-weight:600; }
+.ml-row{ display:flex; align-items:center; gap:12px; padding:10px 2px; border-bottom:1px solid var(--sep); }
+.ml-row .grow{ display:flex; flex-direction:column; gap:2px; min-width:0; flex:1; }
+.ml-row b{ font-size:15px; font-weight:600; }
+.ml-row b em{ margin-left:8px; padding:1px 7px; border-radius:6px; background:var(--fill); color:var(--ink-3); font-size:12px; font-style:normal; font-weight:600; }
+.ml-row small{ color:var(--ink-3); font-size:13px; line-height:1.4; }
+.ml-row.undone b{ color:var(--ink-2); }
+.ml-t{ flex:none; color:var(--ink-3); font-size:13px; font-variant-numeric:tabular-nums; }
+.ml-row .btn{ flex:none; }
+/* ---- pass 15: alerts that can be read and archived ---- */
+.due{ display:block; padding:0; border-radius:12px; }
+.due-main{ display:flex; align-items:center; gap:12px; padding:8px 10px 2px; color:inherit; text-decoration:none; border-radius:10px; }
+.due-main:focus-visible{ background:var(--fill); outline:none; }
+.due .avatar{ position:relative; }
+.due.unread .avatar::after{ content:""; position:absolute; top:-1px; right:-1px; width:10px; height:10px; border-radius:50%; background:var(--accent); box-shadow:0 0 0 2px var(--raised); }
+.due-acts{ display:flex; flex-wrap:wrap; gap:2px; padding:0 8px 8px 47px; }
+.due-acts button{ height:28px; padding:0 9px; border:0; border-radius:8px; background:transparent; color:var(--accent-ink); font:inherit; font-size:13px; font-weight:500; cursor:pointer; }
+@media (hover:hover){ .due-acts button:hover{ background:color-mix(in srgb, var(--ink) 7%, transparent); } }
+.due-acts button:focus-visible{ outline:2px solid var(--accent-ink); outline-offset:-2px; }
+.due.arch .due-main{ opacity:.72; }
+.due-arch{ margin-top:6px; border-top:1px solid var(--sep); }
+.due-arch > summary{ padding:12px 10px 6px; color:var(--ink-3); font-size:12px; font-weight:600; list-style:none; cursor:pointer; }
+.due-arch > summary::-webkit-details-marker{ display:none; }
+/* ---- pass 16: recently deleted; an entry's last edit ---- */
+.dels{ margin-top:6px; }
+.dels > summary{ display:flex; align-items:center; gap:8px; width:max-content; min-height:40px; padding:0 6px; color:var(--ink-2); font-size:15px; font-weight:600; list-style:none; cursor:pointer; }
+.dels > summary::-webkit-details-marker{ display:none; }
+.dels > summary .count{ display:inline-grid; place-items:center; min-width:20px; height:20px; padding:0 6px; border-radius:999px; background:var(--fill); color:var(--ink-2); font-size:12px; }
+.dels[open] > summary{ margin-bottom:8px; }
+.dels-l{ padding:4px 0; }
+.del-row{ display:flex; align-items:center; gap:14px; padding:10px 16px 10px 20px; }
+.del-row + .del-row{ border-top:1px solid var(--sep); }
+.del-row .grow{ display:flex; flex-direction:column; gap:2px; min-width:0; flex:1; }
+.del-row b{ font-size:15px; font-weight:600; color:var(--ink-2); }
+.del-row small{ color:var(--ink-3); font-size:13px; }
+.del-row .amt{ color:var(--ink-3); text-decoration:line-through; text-decoration-color:color-mix(in srgb, var(--ink-3) 70%, transparent); }
+.del-row .btn{ flex:none; gap:6px; }
+.tx-hist{ display:flex; align-items:center; gap:10px; margin-top:-4px; padding:8px 8px 8px 12px; border-radius:12px; background:var(--fill); color:var(--ink-2); font-size:14px; line-height:1.4; }
+.tx-hist > .ic{ flex:none; color:var(--ink-3); }
+.tx-hist .btn{ flex:none; }
+.tx-hist.undone{ color:var(--ink-3); }
+/* ---- pass 17: which way a loan's money moves ---- */
+form[data-form="loan"]:has([name="dir"][value="borrowed"]:checked) .dir-lent,
+form[data-form="loan"]:not(:has([name="dir"][value="borrowed"]:checked)) .dir-borrowed{ display:none; }
+.hero-mix{ display:flex; flex-wrap:wrap; align-items:center; gap:2px 12px; margin-top:8px; color:var(--ink-3); font-size:14px; }
+.hero-mix .num{ color:var(--ink-2); font-weight:600; }
+.hero-mix .info{ margin-left:-6px; }
