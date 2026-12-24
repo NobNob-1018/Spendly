@@ -138,7 +138,7 @@ async function connectSync(token){
     const remote = await readGist(found.id, token);
     if (sampleClash(remote)) throw new Error(S.meta.sample ? "Your gist holds your real books, and these here are sample figures. Erase them first (Settings › Data) so the two are not mixed." : "Your gist holds sample figures from another device. Erase them there, or delete that gist on GitHub, then connect again.");
   } else {
-    found = await (await gh("POST", "/gists", { description: "Opus-Generated sync. Private books for one person; keep this gist secret.", public: false, files: { [GIST_FILE]: { content: JSON.stringify(syncPayload(S)) } } }, token)).json();
+    found = await (await gh("POST", "/gists", { description: "Spend Tracker sync. Private books for one person; keep this gist secret.", public: false, files: { [GIST_FILE]: { content: JSON.stringify(syncPayload(S)) } } }, token)).json();
   }
   sync = { token, gist: found.id, login: me.login || "", last: 0, error: "" }; saveSync();
   await syncNow();
@@ -157,7 +157,7 @@ function syncPanel(){
   if (!syncOn()) return `<section class="panel"><header class="panel-h"><h2>Sync between devices</h2><div class="aside">Off</div></header>
     <div class="panel-b sync-b">
       <p>Keep this device and your others in step through a private gist on your own GitHub account. Nothing goes anywhere else, and nothing leaves this device until you connect.</p>
-      <ol class="steps"><li><a class="link" href="https://github.com/settings/tokens/new?scopes=gist&amp;description=Opus-Generated%20sync" target="_blank" rel="noopener noreferrer">Make a token on GitHub</a> with only the <b>gist</b> scope ticked.</li><li>Paste it here and connect. Do the same on each device.</li></ol>
+      <ol class="steps"><li><a class="link" href="https://github.com/settings/tokens/new?scopes=gist&amp;description=Spend%20Tracker%20sync" target="_blank" rel="noopener noreferrer">Make a token on GitHub</a> with only the <b>gist</b> scope ticked.</li><li>Paste it here and connect. Do the same on each device.</li></ol>
       <form class="sync-f" data-form="sync-connect"><input class="input" type="password" name="token" placeholder="Paste the token" autocomplete="off" spellcheck="false" aria-label="GitHub token" ${ui.connecting ? "disabled" : ""}><button class="btn btn-primary" type="submit" ${ui.connecting ? "disabled" : ""}>${ui.connecting ? "Connecting…" : "Connect"}</button></form>
       <div class="err" role="alert">${esc(ui.syncErr || "")}</div>
       <p class="desc-sub">The token stays on this device. It is never put in a backup, an export or the gist.</p>

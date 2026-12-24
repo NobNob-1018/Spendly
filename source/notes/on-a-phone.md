@@ -3,7 +3,7 @@
 - **On a phone** the tab bar steps aside while you read down and comes back
   when you scroll up. A sideways swipe moves between Overview, Activity and
   Accounts; the page follows the finger, and the ends resist.
-- **Installable:** the root's `manifest.webmanifest` and icons (`icon-v2*`, a
+- **Installable:** the root's `manifest.webmanifest` and icons (`icons/`, a
   rising line with no letter mark) let a phone add Spend Tracker to its home
   screen. It opens full screen. `spendly.html` itself has no service worker;
   the built `index.html` does, and works offline. Cards sit side by side only when each is at least 340px wide, and

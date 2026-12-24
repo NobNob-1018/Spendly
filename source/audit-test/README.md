@@ -1,7 +1,7 @@
 # The checks
 
 The app never loads these. They are run before each update, on made-up sample
-data, to show that nothing broke. Start the local server (`node tools/serve.js`)
+data, to show that nothing broke. Start the local server (`node source/serve.js`)
 and open http://dev.localhost:8899/spendly.html, the source joined afresh at every
 load.
 
@@ -9,10 +9,10 @@ All four run in the page's console. They leave no files and no settings
 behind. Run them in a window of real size: a hidden or collapsed preview can
 report a width of 0, and the tests then quietly run the phone layout.
 
-    await eval(await fetch("/audit-test/audit.js", { cache: "reload" }).then(r => r.text()))
-    await eval(await fetch("/audit-test/selftest.js", { cache: "reload" }).then(r => r.text()))
-    await eval(await fetch("/audit-test/synctest.js", { cache: "reload" }).then(r => r.text()))
-    await eval(await fetch("/audit-test/probe.js", { cache: "reload" }).then(r => r.text()))
+    await eval(await fetch("/source/audit-test/audit.js", { cache: "reload" }).then(r => r.text()))
+    await eval(await fetch("/source/audit-test/selftest.js", { cache: "reload" }).then(r => r.text()))
+    await eval(await fetch("/source/audit-test/synctest.js", { cache: "reload" }).then(r => r.text()))
+    await eval(await fetch("/source/audit-test/probe.js", { cache: "reload" }).then(r => r.text()))
 
 The same lines work on the built app at http://localhost:8899. That page registers the
 service worker on localhost too, and it hands back its stored copy of any
@@ -69,3 +69,6 @@ unregister the worker and clear its caches, or the old test runs.
   inside its own box (screen-reader-only text is clipped on purpose and
   skipped), or anything below AA contrast (disabled controls are exempt, as
   WCAG 1.4.3 allows).
+
+Do not run them across midnight. The new day's interest is added at the next
+change, as it should be, and balances noted before midnight then no longer match.

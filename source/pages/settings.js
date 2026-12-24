@@ -73,7 +73,7 @@ const SETTINGS = {
       ${setRow("Sample data", "Six months of invented figures to explore with.", `<button class="btn btn-sm" data-act="sample">Load sample</button>`)}
       ${setRow("Erase everything", "Removes every account, entry, loan, budget, bill split, photo and file from this device.", `<button class="btn btn-sm btn-danger" data-act="erase">Erase</button>`)}
     </section>
-    <p class="fine">Spend Tracker · Opus-Generated · ${S.tx.length.toLocaleString()} entries, ${S.accounts.length} accounts, ${S.loans.length} loans</p>`,
+    <p class="fine">Spend Tracker · ${S.tx.length.toLocaleString()} entries, ${S.accounts.length} accounts, ${S.loans.length} loans</p>`,
   keyboard: () => { const keys = KEYS;
     return `<section class="panel"><header class="panel-h"><h2>Keyboard</h2></header><div class="keys">${keys.map(([a, k]) => `<div><span>${a}</span><span>${k.split(" ").map(x => `<kbd>${x}</kbd>`).join(" ")}</span></div>`).join("")}</div></section>
     <p class="fine">Single keys work whenever you are not typing in a field.</p>`; }

@@ -4,7 +4,7 @@
     {
       "name": "spendly",
       "runtimeExecutable": "node",
-      "runtimeArgs": ["tools/serve.js"],
+      "runtimeArgs": ["source/serve.js"],
       "port": 8899
     }
   ]

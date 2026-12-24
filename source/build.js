@@ -6,7 +6,7 @@
  * in the order they stand there. The order matters: a later style wins over an
  * earlier one, and a script file uses what the files before it have made.
  *
- * While working, http://dev.localhost:8899/spendly.html (tools/serve.js) is the same
+ * While working, http://dev.localhost:8899/spendly.html (node source/serve.js) is the same
  * thing joined afresh at every load, without the service worker. Bump VERSION in
  * sw.js whenever index.html changes, or phones keep the old copy one open longer.
  */
@@ -34,6 +34,8 @@ if (require.main === module){
   /* The icons carry a version in their names (icon-v2-…). A phone or browser that
      saved the old picture under the old name has to fetch the new one; the same
      name with new bytes was kept from the old cache. Rename again for a new picture. */
+  /* The small icon travels inside the page, so index.html is whole by itself. */
+  once('<link rel="icon" href="icons/icon-v2.svg" type="image/svg+xml">', '<link rel="icon" href="data:image/svg+xml;base64,' + fs.readFileSync(path.join(root, "icons", "icon-v2.svg")).toString("base64") + '" type="image/svg+xml">', "favicon");
   const stamp = new Date().toISOString().slice(0, 16).replace(/[-:]/g, "").replace("T", "-");
   once("</body>", `<script>
 /* The build, stamped. The earlier build's Settings › About › "Check for a
@@ -48,8 +50,8 @@ if ("serviceWorker" in navigator && (location.protocol === "https:" || location.
   addEventListener("load", () => { navigator.serviceWorker.register("./sw.js").catch(() => {}); });
 </script>
 </body>`, "service worker");
-  for (const ref of ['href="manifest.webmanifest"', 'href="icon-v2.svg"', 'href="icon-v2-180.png"']) if (!s.includes(ref)) throw new Error("missing " + ref);
-  for (const f of ["manifest.webmanifest", "icon-v2.svg", "icon-v2-180.png", "icon-v2-192.png", "icon-v2-512.png", "sw.js"]) if (!fs.existsSync(path.join(root, f))) throw new Error("the root has no " + f);
+  for (const ref of ['href="manifest.webmanifest"', 'href="icons/icon-v2-180.png"']) if (!s.includes(ref)) throw new Error("missing " + ref);
+  for (const f of ["manifest.webmanifest", "icons/icon-v2.svg", "icons/icon-v2-180.png", "icons/icon-v2-192.png", "icons/icon-v2-512.png", "sw.js"]) if (!fs.existsSync(path.join(root, f))) throw new Error("the root has no " + f);
   /* The manifest and the worker's shell must name the same icons the page does. */
   for (const f of ["manifest.webmanifest", "sw.js"]){ const t = fs.readFileSync(path.join(root, f), "utf8"); if (/icon-(180|192|512)\.png|[\/"']icon\.svg/.test(t)) throw new Error(f + " still names an icon without its version"); }
   const re = /<script(?![^>]*src)[^>]*>([\s\S]*?)<\/script>/g; let m, k = 0;

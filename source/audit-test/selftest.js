@@ -6,7 +6,7 @@
  *
  * Run it in the page's console, on SAMPLE data only:
  *
- *   await eval(await fetch("/audit-test/selftest.js", { cache: "reload" }).then(r => r.text()))
+ *   await eval(await fetch("/source/audit-test/selftest.js", { cache: "reload" }).then(r => r.text()))
  *
  * It refuses to touch anything but sample books (Settings > Load sample), puts
  * everything back with undo, and never exports a file.

@@ -1,6 +1,6 @@
 /* SYNC TEST for spendly.html - against a pretend GitHub, never the real one.
  *
- *   await eval(await fetch("/audit-test/synctest.js", { cache: "reload" }).then(r => r.text()))
+ *   await eval(await fetch("/source/audit-test/synctest.js", { cache: "reload" }).then(r => r.text()))
  *
  * For the length of the test window.fetch is replaced by a stand-in that plays
  * GitHub's part from memory, so nothing leaves the machine. The token is a

@@ -1,5 +1,5 @@
-/* A static server for trying the app locally. It serves the REPO ROOT (its own
-   parent), so index.html is at /, on http://localhost:8899.
+/* A static server for trying the app locally. It serves the REPO ROOT (one
+   folder up), so index.html is at /, on http://localhost:8899.
    /spendly.html is the app as it is worked on: the files in source/, joined
    afresh at every load.
 
@@ -15,7 +15,7 @@ http.createServer((req, res) => {
   if (p === "/") p = "/index.html";
   if (p === "/spendly.html"){
     let page, code = 200;
-    try { page = require("../source/build.js").join(); } catch (e) { code = 500; page = "<pre>" + e.message.replace(/</g, "&lt;") + "</pre>"; }
+    try { page = require("./build.js").join(); } catch (e) { code = 500; page = "<pre>" + e.message.replace(/</g, "&lt;") + "</pre>"; }
     res.writeHead(code, { "Content-Type": "text/html", "Cache-Control": "no-store, no-cache, must-revalidate" }); res.end(page); return;
   }
   const file = path.join(ROOT, p);

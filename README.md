@@ -52,14 +52,15 @@ shows the next time the app is opened.
 index.html              the app
 sw.js                   keeps it working offline and up to date
 manifest.webmanifest    name, colours and icons for the home screen
-icon-v2*                the icons
-.nojekyll               lets GitHub Pages serve the files as they are
-source/                 the app as it is worked on, a file per page, with notes
-audit-test/             the checks run before each update; the app never loads them
-tools/serve.js          a small local server for trying it out
+icons/                  the icons
+source/                 the app as it is worked on: a file per page, notes, checks
 ```
 
-`index.html` is a built file: a change made to it here is lost at the next build.
+`index.html` is the whole app: copied anywhere by itself, it opens and works. The
+files beside it are for the website and the phone (the icon, working offline and
+updates).
+
+It is a built file: a change made to it here is lost at the next build.
 Change the files in [`source/`](source/README.md), then:
 
 ```bash
@@ -74,5 +75,5 @@ folder at commit `307855e` holds the ones from before 18 November 2026.
 To try it locally:
 
 ```bash
-node tools/serve.js      # http://localhost:8899
+node source/serve.js     # http://localhost:8899
 ```

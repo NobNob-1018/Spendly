@@ -12,7 +12,7 @@
 
    Bump VERSION on release. The activate handler deletes every cache that is not in
    the current set, so a bump is also the cache eviction. */
-const VERSION = 'spendly-v73';
+const VERSION = 'spendly-v74';
 const SHELL   = VERSION + '-shell';
 
 self.addEventListener('install', e => {
@@ -29,7 +29,7 @@ self.addEventListener('install', e => {
 
        One request per file rather than all-or-nothing, so a single failure does not
        leave the shell empty and the app unopenable offline. */
-    const shellUrls = ['./', './index.html', './manifest.webmanifest', './icon-v2.svg', './icon-v2-180.png', './icon-v2-192.png', './icon-v2-512.png'];
+    const shellUrls = ['./', './index.html', './manifest.webmanifest', './icons/icon-v2.svg', './icons/icon-v2-180.png', './icons/icon-v2-192.png', './icons/icon-v2-512.png'];
     await Promise.all(shellUrls.map(async url => {
       try {
         const res = await fetch(new Request(url, { cache: 'reload', credentials: 'same-origin' }));

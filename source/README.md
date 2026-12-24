@@ -8,15 +8,15 @@
 | `shared/` | What every page uses: money, the books, sync, backup, undo, touch, keyboard, icons and charts |
 | `styles/` | How it all looks |
 | [`notes/`](notes/) | How each part behaves, and why |
+| [`audit-test/`](audit-test/README.md) | The checks run before each update; the app never loads them |
 | [`build.js`](build.js) | Joins everything into the live `index.html` |
-
-The checks are in [`../audit-test`](../audit-test/README.md).
+| [`serve.js`](serve.js) | A small local server, for looking at it while working |
 
 ## Changing the app
 
 1. Change the file. To add one, also name it in `spendly.html`: a later style
    wins over an earlier one, and a script file uses what the files before it made.
-2. Look at it: `node tools/serve.js`, then http://dev.localhost:8899/spendly.html.
+2. Look at it: `node source/serve.js`, then http://dev.localhost:8899/spendly.html.
    The files are joined afresh at every load. Keep the `dev.`: on plain
    `localhost` the live page's offline copy can answer instead, with an old one.
 3. Run the checks.
