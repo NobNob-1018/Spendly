@@ -62,6 +62,8 @@ async function check(send, [file, w, h]){
   const until = async (e, ms) => { const t = Date.now(); while (Date.now() - t < ms){ try{ if (await run(e)) return true; }catch(x){} await wait(250); } return false; };
   try{
     await tell("Emulation.setDeviceMetricsOverride", { width: w, height: h, deviceScaleFactor: 1, mobile: false }); await tell("Emulation.setTimezoneOverride", { timezoneId: "Asia/Manila" });
+    /* GitHub's machine has animations turned off. They are part of what is checked. */
+    await tell("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "no-preference" }] });
     await tell("Page.navigate", { url: `http://check${++made}.localhost:${SITE}/index.html#/overview` });
     if (!await until(`!!document.querySelector('#view [data-act="sample"]')`, 30000)) throw new Error("the app did not open");
     await run(`document.querySelector('#view [data-act="sample"]').click(); 1`); if (!await until(`!!document.querySelector("#view .hero-v")`, 15000)) throw new Error("the sample data did not load");

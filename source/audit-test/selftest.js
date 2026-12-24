@@ -182,7 +182,7 @@
       dlg.querySelector('[data-act="calc-close"]').click(); await sleep(60);
       /* The sheet's own setting, not its computed one: a slide in progress reports where it is, not where it is going. */
       ok("on a wide window the working-out turns in beside the sheet, the two centred together, and the sheet comes back as it closes", beside && !dlg.style.translate, Math.round(cr.left) + " vs " + Math.round(x0 + W + 20) + ", " + dlg.style.translate);
-      const waits = !roomy || /\.16s/.test(dlg.style.transition);
+      const still = matchMedia("(prefers-reduced-motion: reduce)").matches, waits = !roomy || (still ? !dlg.style.transition : /\.16s/.test(dlg.style.transition));   /* with motion turned down it does not slide at all */
       dlg.querySelector('[data-act="calc-open"]').click(); await sleep(60); const top2 = cp.style.top;
       dlg.querySelector('[data-act="calc-close"]').click(); await sleep(60);
       ok("opened again it sits at the same height, and on closing the sheet waits for the panel before it slides home", !roomy || (top1 === top2 && Math.abs(parseFloat(top2) - (innerHeight - cp.offsetHeight) / 2) < 2 && waits), top1 + " / " + top2 + " / " + waits); }
