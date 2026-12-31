@@ -16,7 +16,7 @@ const care = {
     try{ if (Object.keys(c).length) localStorage.setItem(CARE, JSON.stringify(c)); else localStorage.removeItem(CARE); }catch(e){} }
 };
 /* Somebody's own records: not sample figures, not an empty app, and readable. */
-const ownBooks = () => !broken && !(S.meta && S.meta.sample) && !!(S.accounts.length || S.tx.length || S.loans.length || (S.items || []).length);
+const ownBooks = () => !broken && !(S.meta && S.meta.sample) && !!(S.accounts.length || S.tx.length || S.loans.length || (S.items || []).length || (S.splits || []).length);
 
 /* ---- two windows ----
    Every change is saved as it is made, so what another window saved is this

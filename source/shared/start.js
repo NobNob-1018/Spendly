@@ -35,4 +35,4 @@ setTimeout(Files.sweep, 4000);
 /* The copies: found at once if they are needed now, and today's made shortly. */
 if (broken) Copies.look().then(() => { if (broken) render(); }); setTimeout(Copies.begin, broken ? 0 : 5000); setTimeout(Keep.look, 1500);
 /* For synctest.js: read the books back from storage, as a reload would. */
-Object.defineProperty(window, "__opus", { value: Object.freeze({ merge: mergeBooks, model: Model, receipt: Receipt, reader: Reader, splitter: Splitter, copies: Copies, sweep: Files.sweep, reload: reread }) });
+Object.defineProperty(window, "__opus", { value: Object.freeze({ merge: mergeBooks, model: Model, receipt: Receipt, reader: Reader, splitter: Splitter, splitSheet: SplitSheet, copies: Copies, sweep: Files.sweep, reload: reread }) });

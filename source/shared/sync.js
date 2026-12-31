@@ -172,5 +172,5 @@ function syncPanel(){
       ${setRow("The gist", "Private, on your account. Every device reads and writes this one file.", `<a class="btn btn-sm btn-ghost" href="https://gist.github.com/${encodeURIComponent(sync.gist)}" target="_blank" rel="noopener noreferrer">Open on GitHub</a>`)}
       ${setRow("Disconnect", "Removes the token from this device. The gist and your other devices are not touched.", `<button class="btn btn-sm btn-danger" data-act="sync-off">Disconnect</button>`)}
     </section>
-    <p class="fine">Accounts, entries, loans, categories and limits sync. Theme, density, currency and the chosen period stay with each device. Photos and files stay on the device they were added on. An entry changed on two devices keeps the later change; one deleted on either stays deleted.</p>`;
+    <p class="fine">Accounts, entries, loans, categories, limits and saved bill splits sync. Theme, density, currency and the chosen period stay with each device. Photos and files stay on the device they were added on. An entry changed on two devices keeps the later change; one deleted on either stays deleted.</p>`;
 }

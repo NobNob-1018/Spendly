@@ -29,7 +29,7 @@ service worker on localhost too, and it hands back its stored copy of any
 file it has seen, whatever the fetch asks for: after changing a test,
 unregister the worker and clear its caches, or the old test runs.
 
-- **`audit.js`** — 317 checks, the same on a phone and a desktop. It drives
+- **`audit.js`** — 350 checks on a desktop and 341 on a phone. Who had what in the bill splitter is a different layout on each, with its own checks. It drives
   the real forms, buttons and keys for each kind of entry (expense, income,
   transfer), loans both ways (payments, editing a payment, editing the loan,
   Mark as paid, deleting a payment, a loan, and a loan's first entry), items
@@ -39,7 +39,7 @@ unregister the worker and clear its caches, or the old test runs.
   account with a tiered rate, reconcile and Update value, archive and
   delete, every way of undoing, budgets (what carries over each week, month and year),
   bills on their due date and on the calendar, splitting one purchase, photos and files, the bill splitter from typing a bill in to
-  adding it to the books, categories, export, hiding amounts.
+  sending it, saving it as a record and adding it to the books, with three bills and with nine people, categories, export, hiding amounts.
   After each step it checks every account, what is owed either way and net
   worth against its own arithmetic from storage, never against the screen
   it is checking. Interest is worked out day by day there too, one entry a
@@ -50,10 +50,11 @@ unregister the worker and clear its caches, or the old test runs.
   and read rather than downloaded, the network is shut off, and the books,
   the line of changes, alerts, rates, predictions, bill splits and the file store are put back exactly. It takes two
   to three minutes, and gives the same answer in a tab behind another.
-- **`selftest.js`** — 220 checks on a desktop and 189 on a phone (the phone runs its own in place of the sidebar ones and Predictions,
+- **`selftest.js`** — 225 checks on a desktop and 194 on a phone (the phone runs its own in place of the sidebar ones and Predictions,
   which has no sidebar and no floating New), including addresses, Back, redo, the palette's
   amount search and the keys. One of them works out this month's interest, day by day, by its own arithmetic. The bill splitter's shares are
-  worked out the long way for 1,500 made-up bills, and six receipts' texts are read. It puts back any preference it changes. It undoes what it did, and
+  worked out the long way for 1,500 made-up bills, 60 splits of up to three bills are written as Excel files and every formula in them worked out again,
+  and the texts of eleven receipts are read. It puts back any preference it changes. It undoes what it did, and
   refuses to run while sync is connected. On a phone it checks the coin
   cards on Rates and that a Predictions address opens Rates. Its Predictions part runs on
   made-up prices (nothing is sent; Bitcoin also gets 1,500 older made-up days

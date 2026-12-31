@@ -14,7 +14,8 @@ server, no frameworks, nothing to install.
   - **Budgets:** full control over what you need to budget for.
   - **Bill Calendar:** bills and subscriptions, mapped on a calendar for an
     easier view.
-  - **Bill Splitter:** add a bill from a photo or by hand.
+  - **Bill Splitter:** add up to three bills from a photo or by hand, then share
+    the split as a picture or a spreadsheet.
 - **Loans and investments:** easy management of loans and investments.
 - **Forex rates, and predictions for BTC and ETH.**
   - The predictions are an analysis of past prices, not financial advice.
@@ -38,8 +39,9 @@ app. It goes online only for these:
 - **Automatic copies** of the last seven days are kept on the same device, for
   when records are damaged or changed by mistake.
 - It can be open in two windows at once; they stay in step.
-- Bill splits, photos and files stay on the device they were added on. A backup
-  can include the photos and files, but not the splits.
+- Photos and files stay on the device they were added on, and a backup can
+  include them. A bill split is in backups and in sync once it is saved as a
+  record.
 - Records belong to the address the app is opened from. To move from one copy to
   another, export a backup from the first and import it in the second.
 

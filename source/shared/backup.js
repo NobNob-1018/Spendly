@@ -123,11 +123,17 @@ function importFile(file){
    nothing here goes unless the file says it was deleted. Two categories with
    the same name become one. Sample figures are only ever replaced, never
    mixed with real ones. */
+/* Bill splits saved as records are somebody's own, even over sample figures or
+   an otherwise empty app, so books that replace those take them along. */
+function carrySplits(next){
+  const mine = (S.meta && S.meta.sample) || !(S.tx.length || S.accounts.length) ? S.splits || [] : [], have = new Set((next.splits || []).map(b => b.id));
+  return mine.length ? { ...next, splits: [...(next.splits || []), ...mine.filter(b => !have.has(b.id))] } : next;
+}
 let pendingImport = null;
 function importAsk(next, what, files){
   pendingImport = { next, what, files }; const sample = !!(S.meta && S.meta.sample), n = v => (v || []).length.toLocaleString();
   openDialog(`<form data-form="import-how">${head("Bring in " + esc(what))}<div class="dlg-b">
-    <p class="muted">It holds ${n(next.accounts)} accounts, ${n(next.tx)} entries, ${n(next.loans)} loans and ${n(next.items)} items.</p>
+    <p class="muted">It holds ${n(next.accounts)} accounts, ${n(next.tx)} entries, ${n(next.loans)} loans and ${n(next.items)} items${(next.splits || []).length ? ", and " + n(next.splits) + " saved bill split" + (next.splits.length === 1 ? "" : "s") : ""}.</p>
     <div class="seg" role="radiogroup" aria-label="How to bring it in"><label><input type="radio" name="how" value="merge" ${sample ? "disabled" : "checked"}><span>Merge</span></label><label><input type="radio" name="how" value="replace" ${sample ? "checked" : ""}><span>Replace</span></label></div>
     <p class="import-say" role="status"></p>
     <div class="err" role="alert"></div></div>${foot("Import")}</form>`);
@@ -152,7 +158,7 @@ function importApply(next, how, what, files, o = {}){
   if (broken) return mend(() => { importApply(next, how, what, files, { quiet: true }); render(); toast("Your records are back: " + holds({ tx: S.tx.length, accounts: S.accounts.length }) + "."); });
   if (how === "merge"){ const m = mergeImport(S, next), added = m.tx.length - S.tx.length;
     commit("Merged " + what + ": " + (added === 1 ? "1 new entry" : added.toLocaleString() + " new entries"), () => { S = m; }); }
-  else commit("Imported " + next.tx.length.toLocaleString() + " entries", () => { S = next; }, o);
+  else commit("Imported " + next.tx.length.toLocaleString() + " entries", () => { S = carrySplits(next); }, o);
   if (files) Files.unpack(files).then(n => { if (n) toast((n === 1 ? "1 file" : n + " files") + " came with it."); }, () => toast("The entries came across, but this browser could not store their files.", { tone: "neg" }));
   applyTheme(); go("overview");
 }

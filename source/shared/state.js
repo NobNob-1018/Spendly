@@ -24,7 +24,7 @@ const TYPE_ICON = { bank:"bank", cash:"cash", wallet:"phone", investment:"growth
 const blank = () => ({
   v: 1,
   settings: { theme:"system", density:"comfortable", currency:"PHP", period:"this-month", accent:"blue", bg:"plain", cardAlpha:100, edges:"none", corners:"round", textSize:100, motion:"system", perPage:50 },
-  accounts: [], categories: DEFAULT_CATS.map(c => ({ ...c })), tx: [], loans: [], items: [], recurring: [], budgets: {},
+  accounts: [], categories: DEFAULT_CATS.map(c => ({ ...c })), tx: [], loans: [], items: [], recurring: [], splits: [], budgets: {},
   meta: { created: new Date().toISOString(), sample: false }
 });
 /* The books as they are on this device, when this window last read or wrote
@@ -56,7 +56,7 @@ function load(){
    leaves a grave in S.gone, or the other device would hand it straight back.
    This sits above the loading of the books because priming runs the moment
    they are loaded: a device that primes late reads every record as just edited. */
-const SYNCED = ["accounts", "categories", "tx", "loans", "items", "recurring"];
+const SYNCED = ["accounts", "categories", "tx", "loans", "items", "recurring", "splits"];
 let sigs = new Map();
 const sigOf = r => JSON.stringify(r, (k, v) => k === "u" ? undefined : v);
 function primeSigs(){
@@ -100,7 +100,8 @@ const cached = (k, fn) => { if (!memo.has(k)) memo.set(k, fn()); return memo.get
    after, so it is small enough to keep, and can be taken back on its own
    later. A change that replaced the whole books (sample data, erase, import)
    keeps the whole copy instead, and lives only until the page closes. Erase
-   keeps the bill splits with it, which are not part of the books.
+   keeps the bill split in hand with it, which is not part of the books until
+   it is saved as a record.
    - The last five changes are saved on this device, so Undo still works after
      a refresh, or after the app was closed on a phone.
    - Every change to entries or loans also goes in the money log, which keeps
@@ -111,7 +112,7 @@ const cached = (k, fn) => { if (!memo.has(k)) memo.set(k, fn()); return memo.get
    the log. Undoing an older one from the log is itself a change, which marks
    the old one undone and can be undone in turn. */
 const past = [], future = [], log = [];
-const JOURNAL = "opus.generated.journal", COLS = ["accounts", "tx", "loans", "categories", "items", "recurring"];
+const JOURNAL = "opus.generated.journal", COLS = ["accounts", "tx", "loans", "categories", "items", "recurring", "splits"];
 const recSig = r => JSON.stringify(r, (k, v) => k === "u" ? undefined : v);
 const keepRec = (c, r) => !(c === "tx" && r.auto === "interest");   /* interest is worked out again anyway */
 const findRec = (c, id) => (S[c] || []).find(r => r.id === id);
@@ -171,6 +172,7 @@ function loadJournal(){
   try{ const j = JSON.parse(localStorage.getItem(JOURNAL) || "null"); if (!j || j.v !== 1) return;
     (j.stack || []).forEach(h => { if (h && h.patch) past.push(h); }); (j.log || []).forEach(e => { if (e && e.patch) log.push(e); }); }catch(e){}
 }
+const lastChange = () => past.length ? past[past.length - 1].id : "";
 /* How much of each budget its week, month or year has used, to notice a crossing. */
 const budgetUse = () => new Map(budIds().map(id => { const b = budNow(id); return [id, b.room > 0 ? b.spent / b.room * 100 : 0]; }));
 function commit(label, fn, o = {}){

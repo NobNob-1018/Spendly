@@ -93,6 +93,9 @@ function privacyFx(){
 /* A day's heading stays at the top while its entries pass under it, and only
    then takes a frosted backing. */
 function stuckHeads(){
+  /* On a phone a message goes above the bill splitter's bar of people, not over it. */
+  const d = $("#view .bs-dk"), m = $("#toasts"); if (m){ const r = d && d.getBoundingClientRect(); m.classList.toggle("up", !!r && r.top < innerHeight - 70 && r.bottom > innerHeight - 160); }
+
   const hs = $$("#view .day-h"); if (!hs.length) return;
   const top = (parseFloat(getComputedStyle(hs[0]).top) || 0) * zoomNow();
   hs.forEach(h => { const r = h.getBoundingClientRect(), s = h.parentElement.getBoundingClientRect();

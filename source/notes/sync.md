@@ -16,9 +16,9 @@ second one.
 - **The token stays on the device** under its own key
   (`opus.generated.sync`). It is not part of the books, so it is never in a
   backup, an export, or the gist. Disconnect removes it.
-- **What syncs:** accounts, entries, loans, bills, categories and budgets.
-  Photos and files do not, and neither do bill splits: they stay on the
-  device they were added on. Theme, density, currency and the chosen period stay with each device.
+- **What syncs:** accounts, entries, loans, bills, categories, budgets and saved
+  bill splits. Photos and files do not, and neither does a bill split that has
+  not been saved: they stay on the device they were added on. Theme, density, currency and the chosen period stay with each device.
 - **The merge rule:** an entry changed on two devices keeps the later change.
   One deleted on either device stays deleted, unless it was changed again
   after the deletion. Limits follow the same rule.

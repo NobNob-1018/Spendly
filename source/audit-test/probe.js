@@ -38,10 +38,15 @@
   /* (a phone has no Predictions: its addresses land on Rates) */
   localStorage.removeItem(PK); location.hash = "#/predictions/bitcoin";
   if (!matchMedia("(max-width:820px)").matches) for (let t = 0; t < 400; t++){ const f = JSON.parse(localStorage.getItem(PK) || "{}").fits || {}; if (f.bitcoin && f.ethereum && document.querySelector("#view .cdl-chart .f80")) break; await sleep(50); }
+  /* The bill splitter is looked at empty, and as full as it gets: eight people and three bills, with everything on it that can be there. */
+  const SK = "opus.generated.split", sk0 = localStorage.getItem(SK), fill = v => { if (v === null) localStorage.removeItem(SK); else localStorage.setItem(SK, v); window.__opus.splitter.load(); };
+  const FULL = (() => { const P = ["You", "Ana", "Ben", "Carlo", "Dina", "Emil", "Faye", "Gabriela Buenaventura"].map((name, c) => ({ id: c ? "p" + c : "me", name, c })), all = Object.fromEntries(P.map(p => [p.id, 1])), it = (id, name, n, a, who) => ({ id, name, n, a, who }), date = "2026-12-24";
+    const b = (id, name, items, extras, total) => ({ id, name, date, photo: null, items, extras, total }), one = { ...b("s_full", "Kanto Grill", [it("i1", "Chicken inasal", 5, 94500, all), it("i2", "Grilled squid with a long name on the receipt", 2, 1269400, { p1: 1, p2: 2 })], [{ id: "x1", kind: "service", label: "Service charge", a: 0, pct: 10, how: "order", who: {} }], 100000), people: P, tx: "", loans: [] };
+    return JSON.stringify({ v: 1, cur: { ...one, more: [b("b_2", "Blue Door Cafe", [it("i3", "Cheesecake", 1, 22000, {})], [], 0), b("b_3", "", [it("i4", "Van home", 1, 180000, all)], [], 0)] }, past: [{ ...one, id: "s_old", name: "An earlier one" }] }); })();
   for (const theme of ["light", "dark"]){
     document.documentElement.dataset.theme = theme;
-    for (const route of ["overview", "transactions", "accounts", "loans", "loans/borrowed", "loans/settled", "loans/holding", "loans/sold", "budgets", "budgets/week", "budgets/bills", "budgets/splitter", "reports", "rates", "predictions/bitcoin", "predictions/ether", "settings", "settings/accessibility", "settings/categories", "settings/recurring", "settings/budgets", "settings/sync", "settings/data", "settings/keyboard"]){
-      location.hash = "#/" + route; await sleep(140);
+    for (const route of ["overview", "transactions", "accounts", "loans", "loans/borrowed", "loans/settled", "loans/holding", "loans/sold", "budgets", "budgets/week", "budgets/bills", "budgets/splitter", "budgets/splitter full", "reports", "rates", "predictions/bitcoin", "predictions/ether", "settings", "settings/accessibility", "settings/categories", "settings/recurring", "settings/budgets", "settings/sync", "settings/data", "settings/keyboard"]){
+      const full = route.endsWith(" full"); if (full) fill(FULL); location.hash = "#/" + route.replace(" full", ""); await sleep(140); if (full){ document.querySelectorAll("#view .bs-r").forEach((r, i) => { if (i < 3) r.click(); }); await sleep(320); }
       /* The sidebar's rows slide and fade by script, which the style above does not stop: measured where they come to rest. */
       document.getElementById("nav").getAnimations({ subtree: true }).forEach(a => { try{ a.finish(); }catch(e){} });
       const cw = document.documentElement.clientWidth, sw = document.documentElement.scrollWidth;
@@ -62,6 +67,7 @@
         const px = parseFloat(cs.fontSize), big = px >= 24 || (px >= 18.66 && parseInt(cs.fontWeight) >= 700), need = big ? 3 : 4.5;
         if (r < need){ const k = theme + " " + (el.className || el.tagName) + " " + r.toFixed(2); if (!seen.has(k)){ seen.add(k); out.contrast.push(theme + " " + route + ": \"" + t.slice(0, 22) + "\" " + r.toFixed(2) + " (needs " + need + ") ." + String(el.className).split(" ")[0] + " " + px + "px"); } }
       }
+      if (full) fill(sk0);
     }
   }
   document.documentElement.dataset.theme = theme0; location.hash = home;

@@ -19,7 +19,7 @@ function moveIn(){
   const d = spendlyHere(); if (!d) return null;
   let next; try{ next = fromSpendly(d); }catch(e){ return null; }
   next.meta.moved = new Date().toISOString();
-  S = next; past.length = 0; future.length = 0; log.length = 0;
+  S = carrySplits(next); past.length = 0; future.length = 0; log.length = 0;
   try{ localStorage.removeItem(JOURNAL); }catch(e){}
   if (!save()) return null;
   primeSigs(); bump();

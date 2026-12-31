@@ -137,9 +137,9 @@ const ACT = {
   "import": () => $("#file").click(),
   /* Replacing the books switches sync off first, so the gist and the other
      devices keep their records. */
-  "sample": () => { const apply = () => { if (syncOn()){ sync = {}; saveSync(); } commit("Sample data loaded", () => { S = sampleData(); }); go("overview"); };
+  "sample": () => { const apply = () => { if (syncOn()){ sync = {}; saveSync(); } commit("Sample data loaded", () => { S = carrySplits(sampleData()); }); go("overview"); };
     if (!S.tx.length && !S.accounts.length && !syncOn()) apply(); else confirmDialog({ title: "Load sample data?", text: "This replaces everything on this device with invented figures. You can undo it straight after." + (syncOn() ? " Sync is switched off here first, so your gist and other devices keep their records." : ""), action: "Replace with sample", danger: true }, apply); },
-  "erase": () => confirmDialog({ title: "Erase everything?", text: "Every account, entry, loan, budget, bill split, photo, file and automatic copy on this device is removed. You can undo it until the app is closed. Export a backup first if you might want your records back later; bill splits are not in it." + (syncOn() ? " Sync is switched off here first, so your gist and other devices keep their records." : ""), action: "Erase everything", danger: true },
+  "erase": () => confirmDialog({ title: "Erase everything?", text: "Every account, entry, loan, budget, bill split, photo, file and automatic copy on this device is removed. You can undo it until the app is closed. Export a backup first if you might want your records back later; a bill split not saved as a record is not in it." + (syncOn() ? " Sync is switched off here first, so your gist and other devices keep their records." : ""), action: "Erase everything", danger: true },
     () => { const keep = S.settings; if (syncOn()){ sync = {}; saveSync(); } commit("Everything erased", () => { S = blank(); S.settings = { ...S.settings, ...keep }; }, { split: Splitter.copy() }); Splitter.erase(); Files.erase(); Copies.erase(true); go("overview"); }),
   "open-account": el => { if (adlg.open) adlg.close(); drill({ account: el.dataset.id }); },
   "open-category": el => drill({ kind: "expense", category: el.dataset.id }),

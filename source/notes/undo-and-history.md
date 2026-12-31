@@ -10,8 +10,8 @@
     keeping them costs little.
   - A change that replaced the whole books (sample data, erase, import) is
     the exception: it keeps a whole copy, and only until the page closes.
-    Erase keeps the bill splits with its copy, so Undo brings them back too.
-    A split begun in between is kept, under Earlier splits.
+    Erase keeps the bill split in hand with its copy, so Undo brings it back
+    too. A split begun in between is kept, under Saved splits.
 - **Money changes.** Every change to entries and loans is kept for later (the
   newest 300), under "Every change to money" in the clock's list, or "Money
   changes" in the palette.

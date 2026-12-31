@@ -42,8 +42,8 @@ check, so a damaged one cannot become the books.
   `opus.generated.copies`. They are written four seconds after a change, or when the
   app is put away.
 - Settings › Data lists them. Restoring one can be undone.
-- Sample figures are not copied. Photos, files, bill splits and the sync token
-  are not in them.
+- Sample figures are not copied. Photos, files, a bill split not saved as a
+  record, and the sync token are not in them.
 - They are on the same device, in the same browser: they help when the records
   are damaged or changed by mistake, not when the browser's data is cleared or the phone is
   lost. A backup file or sync is for that.

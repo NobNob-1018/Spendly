@@ -80,15 +80,17 @@ const Files = (() => {
   fdlg.addEventListener("close", () => { free(); fdlg.innerHTML = ""; });
   /* Every file some entry refers to, now or if a change is undone. */
   function wanted(){ const s = new Set(), add = t => ((t && t.files) || []).forEach(m => s.add(m.id)); S.tx.forEach(add); add({ files: Splitter.files() });
-    [...past, ...future].forEach(h => { [h.before, h.after].forEach(b => { if (b) JSON.parse(b).tx.forEach(add); }); if (h.split) add({ files: [JSON.parse(h.split.cur), ...JSON.parse(h.split.past)].map(b => b.photo).filter(Boolean) }); });
-    [...past, ...future, ...log].forEach(h => (((h.patch || {}).tx) || []).forEach(([, b, a]) => { add(b); add(a); })); return s; }
+    const bills = list => add({ files: Splitter.photos(list) });
+    [...past, ...future].forEach(h => { [h.before, h.after].forEach(b => { if (b){ const d = JSON.parse(b); d.tx.forEach(add); bills(d.splits); } }); if (h.split) bills([JSON.parse(h.split.cur), ...JSON.parse(h.split.past)]); });
+    [...past, ...future, ...log].forEach(h => { const p = h.patch || {}; (p.tx || []).forEach(([, b, a]) => { add(b); add(a); }); (p.splits || []).forEach(([, b, a]) => bills([b, a])); }); return s; }
   async function sweep(){
     const f = flag(); if (!f || broken) return;   /* with the records unreadable, no file can be told to be unwanted */
     try{ const all = await run("readonly", s => s.getAll()), keep = wanted(), old = Date.now() - 864e5, go = all.filter(r => !keep.has(r.id) && (f === "erase" || !(r.at > old)));
       if (go.length) await run("readwrite", s => { go.forEach(r => s.delete(r.id)); });
       if (go.length === all.length){ (await open()).close(); db = null; indexedDB.deleteDatabase(DB); flag(""); } else if (f === "erase") flag("1"); }catch(e){}
   }
-  const listed = () => S.tx.flatMap(t => t.files || []);
+  /* Every file the records name, once each: a receipt can be on a split and on its entry. */
+  const listed = () => [...new Map(S.tx.flatMap(t => t.files || []).concat(Splitter.photos(S.splits)).map(m => [m.id, m])).values()];
   /* A backup that holds the files too, each as text. */
   async function pack(){ const out = {};
     for (const m of listed()){ let r; try{ r = await get(m.id); }catch(e){} if (!r) continue;

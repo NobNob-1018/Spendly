@@ -1699,9 +1699,11 @@ form[data-form="loan"]:not(:has([name="dir"][value="borrowed"]:checked)) .dir-bo
 
 /* ---------- the bill splitter ------------------------------------------------ */
 .bs-way{ display:flex; gap:8px; } .bs-way:empty{ display:none; } @media (max-width:480px){ .bs-way .more{ display:none; } }
-.bs-g{ display:grid; grid-template-columns:minmax(0,1.5fr) minmax(320px,1fr); gap:var(--gap); align-items:start; }
-.bs-side{ position:sticky; top:calc(var(--top-h) + 12px); min-width:0; }
-@media (max-width:1120px){ .bs-g{ grid-template-columns:minmax(0,1fr); } .bs-side{ position:static; } }
+/* Three parts to two, side by side. */
+.bs-g{ display:flex; flex-wrap:wrap; gap:var(--gap); align-items:flex-start; }
+.bs-g > .stack{ flex:1.5 1 0; min-width:0; }
+.bs-side{ flex:1 1 0; position:sticky; top:calc(var(--top-h) + 12px); min-width:min(100%, 320px); }
+@media (max-width:1120px){ .bs-g > :is(.stack, .bs-side){ flex-basis:100%; min-width:0; } .bs-side{ position:static; } }
 .bs-start .meter{ width:min(280px, 100%); margin:14px 0 4px; } .bs-start .meter i{ transition:width .2s linear; }
 .bs-start .btn-ghost{ margin-top:8px; }
 .bs-top{ display:flex; align-items:flex-start; gap:18px; } .bs-top .fields{ flex:1; min-width:0; } .bs-top .att-o{ flex:none; width:92px; height:124px; margin-top:26px; }
@@ -1714,23 +1716,64 @@ form[data-form="loan"]:not(:has([name="dir"][value="borrowed"]:checked)) .dir-bo
 .bs-x{ position:relative; flex:none; display:grid; place-items:center; width:30px; height:30px; margin-left:-4px; padding:0; border:0; border-radius:50%; background:none; color:var(--ink-3); }
 .bs-x::after{ content:""; position:absolute; inset:-7px -4px; }
 .bs-add1{ display:flex; gap:8px; } .bs-add1 .input{ flex:1; min-width:0; } .bs-add1 .btn, .bs-add .btn{ flex:none; }
-/* The names under an item. Not chosen is an outline; chosen is filled, with a check. */
-.bs-w{ display:flex; gap:8px; margin:0 -20px; padding:4px 20px; overflow-x:auto; scrollbar-width:none; overscroll-behavior-x:contain; }
-.bs-w::-webkit-scrollbar{ display:none; }
-.bs-w.cut{ -webkit-mask-image:linear-gradient(90deg, #000 calc(100% - 56px), transparent calc(100% - 4px)); mask-image:linear-gradient(90deg, #000 calc(100% - 56px), transparent calc(100% - 4px)); }
-.bs-w.cutl{ -webkit-mask-image:linear-gradient(90deg, transparent 4px, #000 56px); mask-image:linear-gradient(90deg, transparent 4px, #000 56px); }
-.bs-w.cut.cutl{ -webkit-mask-image:linear-gradient(90deg, transparent 4px, #000 56px calc(100% - 56px), transparent calc(100% - 4px)); mask-image:linear-gradient(90deg, transparent 4px, #000 56px calc(100% - 56px), transparent calc(100% - 4px)); }
-.bs-c{ flex:none; display:inline-flex; align-items:center; gap:6px; height:36px; max-width:200px; padding:0 14px; border:0; border-radius:999px; background:none; box-shadow:inset 0 0 0 1.5px color-mix(in srgb, var(--ink-3) 42%, transparent);
-  color:var(--ink); font:500 15px/1 var(--body, inherit); font-family:inherit; white-space:nowrap; cursor:pointer; transition:transform .12s var(--out); }
+/* Names to choose from, for a charge that is only some people's. Not chosen is an outline; chosen is filled, with a check. */
+.bs-w{ display:flex; flex-wrap:wrap; gap:8px; padding:2px 0; }
+.bs-c{ flex:none; display:inline-flex; align-items:center; gap:6px; height:36px; max-width:200px; padding:0 14px; border-radius:999px; box-shadow:inset 0 0 0 1.5px color-mix(in srgb, var(--ink-3) 42%, transparent); color:var(--ink); font-size:15px; font-weight:500; line-height:1; white-space:nowrap; cursor:pointer; transition:transform .12s var(--out); }
 .bs-c:active{ transform:scale(.97); }
 .bs-c .ic{ flex:none; margin-left:-3px; }
-.bs-c[aria-pressed="true"], .bs-c.many, .bs-c:has(input:checked){ background:var(--accent); box-shadow:none; color:#fff; font-weight:600; }
+.bs-c:has(input:checked){ background:var(--accent); box-shadow:none; color:#fff; font-weight:600; }
 .bs-c input{ position:absolute; opacity:0; pointer-events:none; } .bs-c:has(input:not(:checked)) .ic{ display:none; } .bs-c:has(input:focus-visible){ outline:3px solid var(--focus); outline-offset:2px; }
-.bs-c.many{ gap:0; padding:0 4px; max-width:none; } .bs-c.many:active{ transform:none; }
-.bs-c.many button{ display:inline-flex; align-items:center; justify-content:center; gap:6px; min-width:30px; height:36px; padding:0; border:0; border-radius:999px; background:none; color:inherit; font:inherit; font-size:18px; cursor:pointer; }
-.bs-c.many .nm{ padding:0 8px 0 10px; font-size:15px; } .bs-c.many b{ min-width:16px; text-align:center; font-variant-numeric:tabular-nums; }
-.bs-w.wrap{ flex-wrap:wrap; margin:0; padding:2px 0; overflow:visible; }
-/* An item, and what it comes to. */
+/* More than one bill: which is showing, and what each came to. */
+.bs-tabs{ padding:2px 20px 14px; } .bs-tabs .seg{ display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0,1fr); } .bs-tabs .seg button{ min-width:0; padding:0 10px; }
+.bs-bill > .bs-more{ display:flex; align-items:center; gap:2px; padding:0 14px 12px 10px; } .bs-more .muted{ font-size:14px; } .bs-more .muted.full{ padding-left:10px; } .bs-more .btn-danger{ margin-left:auto; }
+.bs-items .panel-h h2{ min-width:0; } .bs-items .panel-h h2 small{ display:block; color:var(--ink-3); font-size:14px; font-weight:400; line-height:1.35; letter-spacing:0; }
+.bs-bl{ display:grid; gap:2px; padding:8px 12px 10px; border-bottom:1px solid var(--sep); }
+.bs-bl button{ display:flex; align-items:center; gap:12px; min-height:50px; padding:6px 8px; border:0; border-radius:12px; background:none; color:inherit; font:inherit; text-align:left; cursor:pointer; }
+.bs-bl button[aria-pressed="true"]{ background:var(--inset); } .bs-bl .grow{ min-width:0; } .bs-bl b{ display:block; font-weight:500; line-height:1.35; } .bs-bl [aria-pressed="true"] b{ font-weight:600; } .bs-bl small{ display:block; color:var(--ink-3); font-size:13px; } .bs-bl small.warn{ color:var(--warn); } .bs-bl .num{ flex:none; font-variant-numeric:tabular-nums; } .bs-bl p{ display:flex; justify-content:space-between; gap:12px; margin:0; padding:8px 8px 2px; font-weight:600; }
+/* Sending it. */
+.bs-pic{ max-height:min(44vh, 420px); min-height:150px; overflow:auto; border-radius:14px; background:#fff; box-shadow:0 0 0 1px var(--sep); } .bs-pic img{ display:block; width:100%; } .bs-pic p{ padding:20px; color:#66666b; }
+.bs-sl .set-row{ gap:14px; padding-left:0; padding-right:0; } .bs-sl .set-row::after{ left:34px; } .bs-sl .set-row > .ic{ flex:none; color:var(--ink-3); } .bs-sb{ display:flex; flex:none; gap:8px; }
+:root[data-privacy="on"] .bs-pic img{ filter:blur(9px); }
+/* Who had what, on anything wider than a phone: a line for each item, and all of
+   the line opens it. */
+.bs-hint{ margin:0; padding:0 20px 12px; color:var(--ink-3); font-size:14px; line-height:1.4; }
+.bs-i.ln{ padding:0; } .ln:first-child::before{ content:""; position:absolute; left:20px; right:0; top:0; height:1px; background:var(--sep); }
+.bs-o{ display:flex; align-items:center; gap:14px; width:100%; min-height:70px; padding:6px 18px 6px 20px; border:0; background:none; color:inherit; font:inherit; text-align:left; cursor:pointer; } .bs-o:focus-visible{ outline-offset:-3px; border-radius:14px; }
+.bs-o .grow{ min-width:0; } .bs-o b{ font-weight:600; line-height:1.25; } .bs-o small{ display:block; overflow:hidden; color:var(--ink-3); font-size:14px; line-height:1.35; text-overflow:ellipsis; white-space:nowrap; } .bs-o .warn{ color:var(--warn); font-weight:500; }
+.bs-o .grow b{ display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; overflow-wrap:anywhere; } .bs-am{ flex:none; display:grid; justify-items:end; font-variant-numeric:tabular-nums; }
+.bs-o > .ic{ flex:none; color:var(--ink-3); transform:rotate(90deg); transition:transform .24s cubic-bezier(.23,1,.32,1); } .bs-o[aria-expanded="true"] > .ic{ transform:rotate(-90deg); }
+/* What it opens to: everyone, with a tick for who had it. */
+.bs-ev{ display:grid; grid-template-columns:repeat(auto-fill, minmax(200px, 1fr)); gap:0 22px; margin:0 20px 14px; padding:4px 14px; border-radius:16px; background:var(--inset); } .bs-ev.many{ grid-template-columns:repeat(auto-fill, minmax(150px, 1fr)); column-gap:16px; }
+.bs-pn{ display:flex; align-items:center; gap:8px; min-width:0; min-height:44px; } .bs-pn > .bs-pk{ flex:1; gap:10px; min-height:44px; padding:0; color:var(--ink-2); font-weight:500; } .bs-pn.on > .bs-pk{ color:var(--ink); font-weight:600; } .bs-pn .glyph{ width:28px; height:28px; font-size:12px; }
+.bs-pn.all{ grid-column:1 / -1; margin-bottom:4px; padding-bottom:4px; border-bottom:1px solid var(--sep); } .bs-pn.all > .bs-pk{ color:var(--ink); font-weight:600; }
+.bs-ef{ grid-column:1 / -1; display:flex; align-items:center; justify-content:space-between; gap:12px; margin-top:4px; padding-top:4px; border-top:1px solid var(--sep); } .bs-ef span{ color:var(--ink-3); font-size:13.5px; font-variant-numeric:tabular-nums; } .bs-ef .btn{ margin:0 -10px; }
+/* How many. */
+.bs-st{ flex:none; display:inline-flex; align-items:center; border-radius:999px; background:var(--fill); } .bs-st button{ position:relative; width:30px; height:30px; padding:0; border:0; border-radius:50%; background:none; color:inherit; font:400 18px/1 var(--display); cursor:pointer; } .bs-st button::after{ content:""; position:absolute; inset:-6px -3px; } .bs-st b{ min-width:16px; font-weight:600; text-align:center; font-variant-numeric:tabular-nums; } .bs-pn .bs-st{ background:var(--fill-2); }
+:root[data-targets="on"] .bs-pn > .bs-st button{ width:44px; height:44px; }
+@media (hover:hover){ .bs-st button:hover{ background:var(--fill-2); } .bs-o:hover{ background:var(--hover); } .bs-pn:not(.on) > .bs-pk:hover > .bs-tk{ box-shadow:inset 0 0 0 2px var(--accent); } }
+/* On a phone: a row for each item, ticked for whoever is picked in the bar. The
+   price opens the item. How many goes under the price, where there is room for
+   it already, so no row moves. */
+.bs-items:has(.bs-dk){ overflow:clip; }
+.bs-i.pk{ display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; column-gap:10px; min-height:62px; padding:0 10px 0 16px; } .bs-i.pk.lots{ min-height:70px; } .bs-i.pk.on{ background:color-mix(in srgb, var(--accent) 14%, transparent); }
+.bs-pk{ grid-area:1 / 1 / 3 / 2; align-self:stretch; display:flex; align-items:center; gap:14px; min-width:0; padding:6px 0; border:0; border-radius:10px; background:none; color:inherit; font:inherit; text-align:left; cursor:pointer; } .bs-pk .grow{ min-width:0; } .bs-pk b{ display:flex; gap:6px; font-weight:600; line-height:1.35; } .bs-pk i{ flex:none; color:var(--ink-3); font-style:normal; font-weight:500; font-variant-numeric:tabular-nums; } .bs-pk small{ display:block; color:var(--ink-3); font-size:14px; line-height:1.35; } .bs-pk .warn{ color:var(--warn); font-weight:500; }
+.bs-tk{ flex:none; display:grid; place-items:center; width:26px; height:26px; border-radius:50%; box-shadow:inset 0 0 0 1.5px color-mix(in srgb, var(--ink-3) 60%, transparent); color:#fff; transition:transform .12s cubic-bezier(.23,1,.32,1); } .on > .bs-pk > .bs-tk{ background:var(--accent); box-shadow:none; } .bs-pk:active > .bs-tk{ transform:scale(.9); }
+.bs-pr{ grid-area:1 / 2 / 3 / 3; justify-self:end; display:flex; align-items:center; gap:4px; min-height:44px; padding:0 0 0 6px; border:0; border-radius:10px; background:none; color:inherit; font:inherit; font-variant-numeric:tabular-nums; cursor:pointer; } .bs-pr b{ font-weight:600; } .bs-pr .ic{ flex:none; color:var(--ink-3); }
+.pk:has(> .bs-st) > .bs-pr{ grid-row-end:2; align-self:end; min-height:30px; } .pk > .bs-st{ grid-area:2 / 2; justify-self:end; align-self:start; margin-right:4px; background:var(--fill-2); } .pk > .bs-st button{ width:34px; height:32px; }
+/* Who is picked. The bar rides at the bottom of the screen, over the tab bar,
+   while there are items to tap, and comes to rest under the last of them. */
+.bs-dk{ position:sticky; z-index:4; bottom:calc(69px + env(safe-area-inset-bottom)); margin:10px 8px 6px; padding:10px 0 8px; border-radius:20px; background:var(--raised); box-shadow:0 6px 24px rgba(0,0,0,.28), inset 0 0 0 1px var(--sep); transition:bottom .3s var(--out); } body:has(.tabbar.away) .bs-dk{ bottom:calc(10px + env(safe-area-inset-bottom)); }
+@media (max-width:820px){ #toasts.up{ bottom:calc(190px + env(safe-area-inset-bottom)); } body:has(.tabbar.away) #toasts.up{ bottom:calc(131px + env(safe-area-inset-bottom)); } }
+.bs-dk p{ margin:0 14px 6px; color:var(--ink-3); font-size:13px; line-height:1.35; } .bs-dk p b{ color:var(--ink); font-weight:600; }
+.bs-dw{ display:grid; grid-template-columns:repeat(auto-fill, minmax(46px, 1fr)); padding:0 6px; }
+@media (pointer:coarse) and (any-hover:none){ .bs-dw{ grid-auto-flow:column; grid-template-columns:none; grid-auto-columns:minmax(46px, 1fr); overflow-x:auto; overscroll-behavior-x:contain; scrollbar-width:none; } .bs-dw::-webkit-scrollbar{ display:none; } }
+.bs-dw.cut{ -webkit-mask-image:linear-gradient(90deg, #000 calc(100% - 40px), transparent); mask-image:linear-gradient(90deg, #000 calc(100% - 40px), transparent); }
+.bs-dw.cutl{ -webkit-mask-image:linear-gradient(90deg, transparent, #000 40px); mask-image:linear-gradient(90deg, transparent, #000 40px); }
+.bs-dw.cut.cutl{ -webkit-mask-image:linear-gradient(90deg, transparent, #000 40px calc(100% - 40px), transparent); mask-image:linear-gradient(90deg, transparent, #000 40px calc(100% - 40px), transparent); }
+.bs-dw button{ display:grid; justify-items:center; gap:6px; min-width:0; padding:5px 0 4px; border:0; border-radius:12px; background:none; color:var(--ink-2); font-family:inherit; font-size:12.5px; font-weight:500; line-height:1.3; cursor:pointer; } .bs-dw button > .truncate{ max-width:100%; padding:0 2px; } .bs-dw .glyph{ width:38px; height:38px; font-size:14px; } .bs-dw .glyph.k{ font-size:13px; font-weight:600; }
+.bs-dw [aria-pressed="true"]{ color:var(--ink); font-weight:600; } .bs-dw [aria-pressed="true"] .glyph{ outline:2.5px solid var(--accent); outline-offset:2px; } .bs-dw button:active .glyph{ transform:scale(.95); } .bs-dw .glyph{ transition:transform .12s cubic-bezier(.23,1,.32,1); }
+
+:root[data-targets="on"] :is(.pk.lots, .bs-i.pk.lots){ min-height:94px; } :root[data-targets="on"] .pk:has(> .bs-st) > .bs-pr{ min-height:44px; } :root[data-targets="on"] .pk > .bs-st button{ width:44px; height:44px; } :root[data-borders="on"] .bs-tk{ box-shadow:inset 0 0 0 2px var(--ink-2); }
 .bs-i{ position:relative; padding:4px 20px 12px; }
 .bs-i.x{ padding-bottom:4px; }
 .bs-i::after, .bs-add::after{ content:""; position:absolute; left:20px; right:0; bottom:0; height:1px; background:var(--sep); }
@@ -1750,8 +1793,8 @@ button.bs-chk{ cursor:pointer; } button.bs-chk span{ text-decoration:underline; 
 .bs-r > b{ font-size:17px; } .bs-r > .ic{ flex:none; color:var(--ink-3); transition:transform .2s cubic-bezier(.23,1,.32,1); } .bs-r[aria-expanded="true"] > .ic{ transform:rotate(90deg); }
 .sp-more ul.bs-d{ padding:0 20px 10px 66px; } .sp-more .bs-d li{ align-items:flex-start; justify-content:space-between; padding:8px 0; line-height:1.35; } .bs-d li > span:first-child{ display:grid; min-width:0; } .bs-d small{ color:var(--ink-3); font-size:13px; } .bs-d li > .num{ flex:none; } .bs-d .s{ font-weight:600; }
 .bs-sumr > .bs-chk{ margin:2px 20px 14px; }
-.bs-acts{ display:flex; flex-wrap:wrap; align-items:center; gap:8px; padding:14px 20px 18px; border-top:1px solid var(--sep); } .bs-acts .btn{ flex:1 1 auto; } .bs-in{ display:inline-flex; align-items:center; gap:6px; padding:0 8px; font-weight:600; }
-.list > .li.bs-old{ padding:0 12px 0 20px; }
+.bs-acts{ display:flex; flex-wrap:wrap; align-items:center; gap:8px; padding:14px 20px 18px; border-top:1px solid var(--sep); } .bs-acts .btn{ flex:1 1 auto; } .bs-in{ display:inline-flex; align-items:center; gap:6px; padding:0 8px; font-weight:600; } .bs-in .ic{ flex:none; } .bs-in.warn{ color:var(--warn); }
+.list > .li.bs-old{ padding:0 12px 0 20px; } .bs-old .bs-n:disabled{ cursor:default; } .list > .li.bs-old:not(:has(.icon-btn)){ padding-right:52px; } .bs-past > .bs-more{ padding:6px 8px 10px; }
 .bs-old .bs-n{ flex:1; min-width:0; }
 /* Adding it to the books. */
 .bs-bk{ display:grid; border-radius:16px; background:var(--inset); padding:4px 16px; margin:4px 0; } .bs-bk .sw-row{ min-height:58px; padding:8px 0; cursor:default; } .bs-bk label.sw-row{ cursor:pointer; } .bs-bk .sw-row + .sw-row{ border-top:1px solid var(--sep); } .bs-bk .sw-row > b{ flex:none; font-weight:600; font-variant-numeric:tabular-nums; }
@@ -1760,12 +1803,12 @@ form[data-form="bs-extra"] :is(.how-order, .how-even, .how-some){ display:none; 
 form[data-form="bs-extra"]:has([name="how"][value="order"]:checked) .how-order, form[data-form="bs-extra"]:has([name="how"][value="even"]:checked) .how-even, form[data-form="bs-extra"]:has([name="how"][value="some"]:checked) small.how-some{ display:block; }
 form[data-form="bs-extra"]:has([name="how"][value="some"]:checked) .field.how-some{ display:flex; }
 @media (max-width:820px){
-  .bs-w{ margin:0 -16px; padding:4px 16px; } .bs-i{ padding-left:16px; padding-right:16px; } .bs-i::after, .bs-add::after{ left:16px; } .bs-c, .bs-c.many button{ height:40px; } .bs-c.many button{ min-width:36px; }
+  .bs-i{ padding-left:16px; padding-right:16px; } .bs-i::after, .bs-add::after{ left:16px; } .bs-c{ height:40px; }
   .bs-add{ grid-template-columns:64px minmax(0,1fr) auto; padding:14px 16px 16px; } .bs-add > .input:first-child{ grid-column:1 / -1; }
-  .bs-sum{ padding-left:16px; padding-right:16px; } .bs-r{ padding:8px 12px 8px 16px; } .bs-sumr .sp-bar{ margin-left:16px; margin-right:16px; } .sp-more ul.bs-d{ padding:0 16px 10px 62px; } .bs-sumr > .bs-chk{ margin-left:16px; margin-right:16px; } .bs-acts{ padding:14px 16px 16px; }
+  .bs-sum{ padding-left:16px; padding-right:16px; } .bs-r{ padding:8px 12px 8px 16px; } .bs-sumr .sp-bar{ margin-left:16px; margin-right:16px; } .bs-sl .bs-sb{ margin-left:34px; } .bs-tabs{ padding-left:16px; padding-right:16px; } .bs-bl{ padding-left:8px; padding-right:8px; } .sp-more ul.bs-d{ padding:0 16px 10px 62px; } .bs-sumr > .bs-chk{ margin-left:16px; margin-right:16px; } .bs-acts{ padding:14px 16px 16px; }
   .bs-top:not(:has(.att-o)) .fields{ grid-template-columns:repeat(2, minmax(0,1fr)); } .bs-top{ gap:14px; } .bs-top .att-o{ width:76px; height:104px; } .list > .li.bs-old{ padding:0 8px 0 16px; } }
-:root[data-targets="on"] :is(.bs-c, .bs-c.many button){ height:44px; }
-@media (hover:hover){ .bs-c:not([aria-pressed="true"], .many):hover{ background:var(--fill); } .bs-c:has(input:checked):hover{ background:var(--accent); } .bs-r:hover{ background:var(--hover); } .bs-x:hover{ background:var(--fill-2); color:var(--ink); } .bs-n:hover .grow > b{ text-decoration:underline; text-underline-offset:3px; text-decoration-thickness:1px; } }
+:root[data-targets="on"] .bs-c{ height:44px; }
+@media (hover:hover){ .bs-c:not(:has(input:checked)):hover{ background:var(--fill); } .bs-r:hover{ background:var(--hover); } .bs-x:hover{ background:var(--fill-2); color:var(--ink); } .bs-bl button:hover{ background:var(--hover); } .bs-bl button[aria-pressed="true"]:hover{ background:var(--inset); } .bs-n:not(:disabled):hover .grow > b{ text-decoration:underline; text-underline-offset:3px; text-decoration-thickness:1px; } }
 </style>
 </head>
 <body>
@@ -1893,7 +1936,7 @@ const TYPE_ICON = { bank:"bank", cash:"cash", wallet:"phone", investment:"growth
 const blank = () => ({
   v: 1,
   settings: { theme:"system", density:"comfortable", currency:"PHP", period:"this-month", accent:"blue", bg:"plain", cardAlpha:100, edges:"none", corners:"round", textSize:100, motion:"system", perPage:50 },
-  accounts: [], categories: DEFAULT_CATS.map(c => ({ ...c })), tx: [], loans: [], items: [], recurring: [], budgets: {},
+  accounts: [], categories: DEFAULT_CATS.map(c => ({ ...c })), tx: [], loans: [], items: [], recurring: [], splits: [], budgets: {},
   meta: { created: new Date().toISOString(), sample: false }
 });
 /* The books as they are on this device, when this window last read or wrote
@@ -1925,7 +1968,7 @@ function load(){
    leaves a grave in S.gone, or the other device would hand it straight back.
    This sits above the loading of the books because priming runs the moment
    they are loaded: a device that primes late reads every record as just edited. */
-const SYNCED = ["accounts", "categories", "tx", "loans", "items", "recurring"];
+const SYNCED = ["accounts", "categories", "tx", "loans", "items", "recurring", "splits"];
 let sigs = new Map();
 const sigOf = r => JSON.stringify(r, (k, v) => k === "u" ? undefined : v);
 function primeSigs(){
@@ -1969,7 +2012,8 @@ const cached = (k, fn) => { if (!memo.has(k)) memo.set(k, fn()); return memo.get
    after, so it is small enough to keep, and can be taken back on its own
    later. A change that replaced the whole books (sample data, erase, import)
    keeps the whole copy instead, and lives only until the page closes. Erase
-   keeps the bill splits with it, which are not part of the books.
+   keeps the bill split in hand with it, which is not part of the books until
+   it is saved as a record.
    - The last five changes are saved on this device, so Undo still works after
      a refresh, or after the app was closed on a phone.
    - Every change to entries or loans also goes in the money log, which keeps
@@ -1980,7 +2024,7 @@ const cached = (k, fn) => { if (!memo.has(k)) memo.set(k, fn()); return memo.get
    the log. Undoing an older one from the log is itself a change, which marks
    the old one undone and can be undone in turn. */
 const past = [], future = [], log = [];
-const JOURNAL = "opus.generated.journal", COLS = ["accounts", "tx", "loans", "categories", "items", "recurring"];
+const JOURNAL = "opus.generated.journal", COLS = ["accounts", "tx", "loans", "categories", "items", "recurring", "splits"];
 const recSig = r => JSON.stringify(r, (k, v) => k === "u" ? undefined : v);
 const keepRec = (c, r) => !(c === "tx" && r.auto === "interest");   /* interest is worked out again anyway */
 const findRec = (c, id) => (S[c] || []).find(r => r.id === id);
@@ -2040,6 +2084,7 @@ function loadJournal(){
   try{ const j = JSON.parse(localStorage.getItem(JOURNAL) || "null"); if (!j || j.v !== 1) return;
     (j.stack || []).forEach(h => { if (h && h.patch) past.push(h); }); (j.log || []).forEach(e => { if (e && e.patch) log.push(e); }); }catch(e){}
 }
+const lastChange = () => past.length ? past[past.length - 1].id : "";
 /* How much of each budget its week, month or year has used, to notice a crossing. */
 const budgetUse = () => new Map(budIds().map(id => { const b = budNow(id); return [id, b.room > 0 ? b.spent / b.room * 100 : 0]; }));
 function commit(label, fn, o = {}){
@@ -2434,6 +2479,8 @@ Object.assign(PATH, {
   camera:'<path d="M4 8h3.200l1.600-2.500h6.400L16.800 8H20a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.200" r="3.300"/>',
   clip:'<path d="M19.500 11.500l-7.800 7.800a4.600 4.600 0 0 1-6.500-6.500l8.300-8.300a3.100 3.100 0 0 1 4.400 4.400l-8.200 8.200a1.500 1.500 0 0 1-2.200-2.200l7.400-7.300"/>',
   file:'<path d="M6.500 3h7.500l4.500 4.500V21h-12zM14 3v4.500h4.500"/>',
+  table:'<rect x="3.500" y="4.500" width="17" height="15" rx="2"/><path d="M3.500 9.500h17M3.500 14.500h17M9.500 9.500v10"/>',
+  image:'<rect x="3.500" y="4.500" width="17" height="15" rx="2.500"/><circle cx="8.700" cy="9.500" r="1.500"/><path d="M4 17l5-4.500 3.500 3 3.500-3.500 4.500 4"/>',
   bills:'<path d="M5.500 3.500h13v17l-2.200-1.500-2.150 1.500-2.150-1.500-2.150 1.500-2.150-1.500-2.200 1.500z"/><path d="M9 8.500h6M9 12.500h6"/>',
   calendar:'<rect x="3.500" y="5" width="17" height="15.500" rx="2.500"/><path d="M3.500 10h17M8 3v4M16 3v4M8 14h.01M12 14h.01M16 14h.01M8 17h.01M12 17h.01"/>',
   split:'<path d="M12 21v-7.500L5.500 7M12 13.500L18.500 7M5 11.500V6.500h5M19 11.500V6.500h-5"/>',
@@ -4404,6 +4451,9 @@ function privacyFx(){
 /* A day's heading stays at the top while its entries pass under it, and only
    then takes a frosted backing. */
 function stuckHeads(){
+  /* On a phone a message goes above the bill splitter's bar of people, not over it. */
+  const d = $("#view .bs-dk"), m = $("#toasts"); if (m){ const r = d && d.getBoundingClientRect(); m.classList.toggle("up", !!r && r.top < innerHeight - 70 && r.bottom > innerHeight - 160); }
+
   const hs = $$("#view .day-h"); if (!hs.length) return;
   const top = (parseFloat(getComputedStyle(hs[0]).top) || 0) * zoomNow();
   hs.forEach(h => { const r = h.getBoundingClientRect(), s = h.parentElement.getBoundingClientRect();
@@ -5273,15 +5323,17 @@ const Files = (() => {
   fdlg.addEventListener("close", () => { free(); fdlg.innerHTML = ""; });
   /* Every file some entry refers to, now or if a change is undone. */
   function wanted(){ const s = new Set(), add = t => ((t && t.files) || []).forEach(m => s.add(m.id)); S.tx.forEach(add); add({ files: Splitter.files() });
-    [...past, ...future].forEach(h => { [h.before, h.after].forEach(b => { if (b) JSON.parse(b).tx.forEach(add); }); if (h.split) add({ files: [JSON.parse(h.split.cur), ...JSON.parse(h.split.past)].map(b => b.photo).filter(Boolean) }); });
-    [...past, ...future, ...log].forEach(h => (((h.patch || {}).tx) || []).forEach(([, b, a]) => { add(b); add(a); })); return s; }
+    const bills = list => add({ files: Splitter.photos(list) });
+    [...past, ...future].forEach(h => { [h.before, h.after].forEach(b => { if (b){ const d = JSON.parse(b); d.tx.forEach(add); bills(d.splits); } }); if (h.split) bills([JSON.parse(h.split.cur), ...JSON.parse(h.split.past)]); });
+    [...past, ...future, ...log].forEach(h => { const p = h.patch || {}; (p.tx || []).forEach(([, b, a]) => { add(b); add(a); }); (p.splits || []).forEach(([, b, a]) => bills([b, a])); }); return s; }
   async function sweep(){
     const f = flag(); if (!f || broken) return;   /* with the records unreadable, no file can be told to be unwanted */
     try{ const all = await run("readonly", s => s.getAll()), keep = wanted(), old = Date.now() - 864e5, go = all.filter(r => !keep.has(r.id) && (f === "erase" || !(r.at > old)));
       if (go.length) await run("readwrite", s => { go.forEach(r => s.delete(r.id)); });
       if (go.length === all.length){ (await open()).close(); db = null; indexedDB.deleteDatabase(DB); flag(""); } else if (f === "erase") flag("1"); }catch(e){}
   }
-  const listed = () => S.tx.flatMap(t => t.files || []);
+  /* Every file the records name, once each: a receipt can be on a split and on its entry. */
+  const listed = () => [...new Map(S.tx.flatMap(t => t.files || []).concat(Splitter.photos(S.splits)).map(m => [m.id, m])).values()];
   /* A backup that holds the files too, each as text. */
   async function pack(){ const out = {};
     for (const m of listed()){ let r; try{ r = await get(m.id); }catch(e){} if (!r) continue;
@@ -5586,19 +5638,138 @@ Object.defineProperty(self, "fetch", { value: async () => { if (!half) throw new
   return { read, stop };
 })();
 
+/* ---------- the bill splitter: a spreadsheet and a picture --------------------
+   A split laid out as a table: a row for each item, a column for each person,
+   the totals at the foot. The same table becomes an Excel file, cells to paste
+   into Google Sheets, or a picture. All three are made on this device.
+   `b` is the split and `s` its sums, as Splitter works them out. */
+const SplitSheet = (() => {
+  const LEFT = "Not accounted for", who = p => p.id === "me" ? "Me" : p.name, plainNum = c => (c < 0 ? "-" : "") + fromCents(Math.abs(c));
+  const when = d => parse(d).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
+  /* `rest` is there only while something is not accounted for. Each row's parts are in centavos, null where that person has none of it. */
+  function grid(b, s, title){
+    const many = s.bills.length > 1, rest = !!(s.rest.a || s.rest.items.length), rows = [];
+    s.bills.forEach((t, k) => { if (many) rows.push({ is: "bill", name: t.b.name || "Bill " + (k + 1), note: when(t.b.date) });
+      t.lines.forEach(l => rows.push({ is: l.it ? "item" : "extra", name: l.it ? l.it.name : l.x.label + (l.x.pct ? " " + l.x.pct + "%" : ""), n: l.it ? l.it.n : 0, a: l.a, parts: b.people.map((p, i) => l.parts[i] || null), rest: l.rest || null }));
+      if (many) rows.push({ is: "sub", name: "Total", a: t.total, parts: t.per.map(p => p.total), rest: t.rest.a }); });
+    rows.push({ is: "all", name: many ? "Total for all " + s.bills.length + " bills" : "Total", a: s.total, parts: s.per.map(p => p.total), rest: s.rest.a });
+    return { title, note: when(b.date) + " · " + (b.people.length === 1 ? "1 person" : b.people.length + " people") + (many ? " · " + s.bills.length + " bills" : ""), names: b.people.map(who), rest, rows, s, people: b.people }; }
+
+  /* ---- the Excel file ----
+     An .xlsx is a zip of a few small XML files. Google Sheets, Excel, Numbers
+     and LibreOffice all open it. The totals are formulas, with their answers
+     beside them for whatever only shows the file. */
+  let crcs = null;
+  function crc(u){ if (!crcs) crcs = Uint32Array.from({ length: 256 }, (_, n) => { for (let k = 0; k < 8; k++) n = n & 1 ? 0xEDB88320 ^ n >>> 1 : n >>> 1; return n >>> 0; });
+    let c = 0xFFFFFFFF; for (let i = 0; i < u.length; i++) c = crcs[(c ^ u[i]) & 255] ^ c >>> 8; return (c ^ 0xFFFFFFFF) >>> 0; }
+  function zip(files){
+    const enc = new TextEncoder(), out = [], dir = [], d = new Date(), time = d.getHours() << 11 | d.getMinutes() << 5 | d.getSeconds() >> 1, day = d.getFullYear() - 1980 << 9 | d.getMonth() + 1 << 5 | d.getDate(); let at = 0, size = 0;
+    const rec = (sig, len, set) => { const u = new Uint8Array(len), v = new DataView(u.buffer); v.setUint32(0, sig, true); set((o, x) => v.setUint16(o, x, true), (o, x) => v.setUint32(o, x, true)); return u; };
+    files.forEach(([name, text]) => { const n = enc.encode(name), u = enc.encode(text), c = crc(u), from = at;
+      const same = (w2, w4, o) => { w2(o, 20); w2(o + 2, 0x800); w2(o + 4, 0); w2(o + 6, time); w2(o + 8, day); w4(o + 10, c); w4(o + 14, u.length); w4(o + 18, u.length); w2(o + 22, n.length); };
+      out.push(rec(0x04034b50, 30, (w2, w4) => same(w2, w4, 4)), n, u); at += 30 + n.length + u.length;
+      dir.push(rec(0x02014b50, 46, (w2, w4) => { w2(4, 20); same(w2, w4, 6); w4(42, from); }), n); size += 46 + n.length; });
+    return new Blob([...out, ...dir, rec(0x06054b50, 22, (w2, w4) => { w2(8, files.length); w2(10, files.length); w4(12, size); w4(16, at); })], { type: XLSX }); }
+  const XLSX = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", HEAD = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n', NS = "http://schemas.openxmlformats.org/", MAIN = NS + "spreadsheetml/2006/main", REL = NS + "officeDocument/2006/relationships";
+  const xml = v => String(v).replace(/[^\t\n\r\u0020-\uD7FF\uE000-\uFFFD\u{10000}-\u{10FFFF}]/gu, "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+  const col = n => { let t = ""; for (n++; n > 0; n = Math.floor((n - 1) / 26)) t = String.fromCharCode(65 + (n - 1) % 26) + t; return t; };
+  /* The looks a cell can have, in the order the file lists them. */
+  const LOOK = { plain: 0, title: 1, note: 2, head: 3, headR: 4, text: 5, count: 6, money: 7, bill: 8, sum: 9, sumM: 10, left: 11 };
+  function styles(){
+    const f = (o = "") => `<font>${/b/.test(o) ? "<b/>" : ""}<sz val="${/t/.test(o) ? 16 : 11}"/><color rgb="FF${/w/.test(o) ? "FFFFFF" : /g/.test(o) ? "6E6E73" : /o/.test(o) ? "8A4B00" : "1D1D1F"}"/><name val="Calibri"/><family val="2"/></font>`;
+    const fill = c => `<fill><patternFill patternType="solid"><fgColor rgb="FF${c}"/><bgColor indexed="64"/></patternFill></fill>`, side = (n, st, c) => `<${n} style="${st}"><color rgb="FF${c}"/></${n}>`, code = xml(`"${sym().replace(/"/g, "")}"#,##0.00;-"${sym().replace(/"/g, "")}"#,##0.00`);
+    const x = (num, font, fl, line, al) => `<xf numFmtId="${num}" fontId="${font}" fillId="${fl}" borderId="${line}" xfId="0"${num ? ' applyNumberFormat="1"' : ""}${font ? ' applyFont="1"' : ""}${fl ? ' applyFill="1"' : ""}${line ? ' applyBorder="1"' : ""}${al ? ` applyAlignment="1"><alignment ${al}/></xf>` : "/>"}`;
+    return HEAD + `<styleSheet xmlns="${MAIN}"><numFmts count="1"><numFmt numFmtId="164" formatCode="${code}"/></numFmts><fonts count="6">${[f(), f("b"), f("bt"), f("g"), f("bw"), f("bo")].join("")}</fonts>`
+      + `<fills count="6"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill>${["1F2937", "EEF1F5", "E6EEFC", "FFF1D6"].map(fill).join("")}</fills>`
+      + `<borders count="3"><border><left/><right/><top/><bottom/><diagonal/></border><border><left/><right/><top/>${side("bottom", "thin", "DFE2E6")}<diagonal/></border><border><left/><right/>${side("top", "medium", "1F2937")}<bottom/><diagonal/></border></borders>`
+      + `<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="12">${[x(0, 0, 0, 0), x(0, 2, 0, 0), x(0, 3, 0, 0), x(0, 4, 2, 0, 'vertical="center"'), x(0, 4, 2, 0, 'horizontal="right" vertical="center" wrapText="1"'), x(0, 0, 0, 1), x(0, 0, 0, 1, 'horizontal="center"'), x(164, 0, 0, 1), x(0, 1, 3, 0), x(0, 1, 4, 2), x(164, 1, 4, 2), x(164, 5, 5, 1)].join("")}</cellXfs>`
+      + `<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`; }
+  function xlsx(g){
+    const words = new Map(), say = (r, c, v, look) => { v = String(v); if (!words.has(v)) words.set(v, words.size); used++; return `<c r="${col(c)}${r}" s="${LOOK[look]}" t="s"><v>${words.get(v)}</v></c>`; }; let used = 0;
+    const sum = (r, c, v, look, f) => `<c r="${col(c)}${r}" s="${LOOK[look]}">${f ? `<f>${f}</f>` : ""}<v>${plainNum(v)}</v></c>`, none = (r, c, look) => `<c r="${col(c)}${r}" s="${LOOK[look]}"/>`;
+    const wide = 3 + g.names.length + (g.rest ? 1 : 0), out = []; let r = 1; const row = (cells, h) => { out.push(`<row r="${r}"${h ? ` ht="${h}" customHeight="1"` : ""}>${cells.join("")}</row>`); r++; };
+    row([say(r, 0, g.title, "title")], 24); row([say(r, 0, g.note, "note")]); r++;
+    row([say(r, 0, "Item", "head"), say(r, 1, "Qty", "headR"), say(r, 2, "Price", "headR"), ...g.names.map((n, i) => say(r, 3 + i, n, "headR")), ...(g.rest ? [say(r, wide - 1, LEFT, "headR")] : [])], 30);
+    let from = r; const subs = [];
+    g.rows.forEach(x => {
+      if (x.is === "bill"){ row([say(r, 0, x.name + ", " + x.note, "bill"), ...Array.from({ length: wide - 1 }, (_, i) => none(r, i + 1, "bill"))]); from = r; return; }
+      const cells = [x.a, ...x.parts, ...(g.rest ? [x.rest] : [])];
+      if (x.is === "item" || x.is === "extra") return row([say(r, 0, x.name, "text"), x.n ? `<c r="B${r}" s="${LOOK.count}"><v>${x.n}</v></c>` : none(r, 1, "count"), ...cells.map((v, i) => { const left = g.rest && i === cells.length - 1; return v === null ? none(r, 2 + i, "money") : sum(r, 2 + i, v, left && v ? "left" : "money"); })]);
+      /* A bill's total adds up its own rows; the last one adds up the bills. */
+      const f = c => x.is === "all" && subs.length ? subs.map(n => col(c) + n).join("+") : r > from ? `SUM(${col(c)}${from}:${col(c)}${r - 1})` : "";
+      const line = [say(r, 0, x.name, "sum"), none(r, 1, "sum"), ...cells.map((v, i) => sum(r, 2 + i, v || 0, "sumM", f(2 + i)))]; if (x.is === "sub") subs.push(r); row(line, 20); });
+    const long = Math.min(44, Math.max(18, ...g.rows.map(x => (x.name + (x.note ? ", " + x.note : "")).length + 2))), w = (a, b, n) => `<col min="${a}" max="${b}" width="${n}" customWidth="1"/>`;
+    const sheet = HEAD + `<worksheet xmlns="${MAIN}"><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><dimension ref="A1:${col(wide - 1)}${r - 1}"/><sheetViews><sheetView workbookViewId="0"><pane xSplit="1" ySplit="4" topLeftCell="B5" activePane="bottomRight" state="frozen"/><selection pane="topRight"/><selection pane="bottomLeft"/><selection pane="bottomRight" activeCell="B5" sqref="B5"/></sheetView></sheetViews><sheetFormatPr defaultRowHeight="16"/><cols>${w(1, 1, long)}${w(2, 2, 6)}${w(3, wide, 14)}</cols><sheetData>${out.join("")}</sheetData><pageMargins left="0.5" right="0.5" top="0.5" bottom="0.5" header="0.3" footer="0.3"/><pageSetup orientation="landscape" fitToHeight="0"/></worksheet>`;
+    const part = (p, t) => `<Override PartName="${p}" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.${t}+xml"/>`, rel = (id, t, to) => `<Relationship Id="${id}" Type="${REL}/${t}" Target="${to}"/>`, rels = l => HEAD + `<Relationships xmlns="${NS}package/2006/relationships">${l}</Relationships>`;
+    return zip([["[Content_Types].xml", HEAD + `<Types xmlns="${NS}package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/>${part("/xl/workbook.xml", "sheet.main")}${part("/xl/worksheets/sheet1.xml", "worksheet")}${part("/xl/styles.xml", "styles")}${part("/xl/sharedStrings.xml", "sharedStrings")}</Types>`],
+      ["_rels/.rels", rels(rel("rId1", "officeDocument", "xl/workbook.xml"))],
+      ["xl/workbook.xml", HEAD + `<workbook xmlns="${MAIN}" xmlns:r="${REL}"><bookViews><workbookView/></bookViews><sheets><sheet name="Split" sheetId="1" r:id="rId1"/></sheets><calcPr calcId="191029" fullCalcOnLoad="1"/></workbook>`],
+      ["xl/_rels/workbook.xml.rels", rels(rel("rId1", "worksheet", "worksheets/sheet1.xml") + rel("rId2", "styles", "styles.xml") + rel("rId3", "sharedStrings", "sharedStrings.xml"))],
+      ["xl/worksheets/sheet1.xml", sheet], ["xl/styles.xml", styles()],
+      ["xl/sharedStrings.xml", HEAD + `<sst xmlns="${MAIN}" count="${used}" uniqueCount="${words.size}">${[...words.keys()].map(v => `<si><t xml:space="preserve">${xml(v)}</t></si>`).join("")}</sst>`]]); }
+
+  /* ---- cells to paste ----
+     A name that begins like a formula is marked as text, so it is not run as one. */
+  function cells(g){
+    const t = v => /^[=+\-@]/.test(v) ? "'" + v : v, line = x => [t(x.name), x.n || "", x.a === undefined ? "" : plainNum(x.a), ...(x.parts || g.names.map(() => null)).map(v => v === null ? "" : plainNum(v)), ...(g.rest ? [x.rest ? plainNum(x.rest) : ""] : [])];
+    const all = [[t(g.title)], [g.note], [], ["Item", "Qty", "Price", ...g.names.map(t), ...(g.rest ? [LEFT] : [])], ...g.rows.map(line)], strong = i => i === 0 || i === 3 || (i > 3 && !/item|extra/.test(g.rows[i - 4].is));
+    return { text: all.map(r => r.map(v => String(v).replace(/[\t\r\n]+/g, " ")).join("\t")).join("\n"), html: "<table>" + all.map((r, i) => "<tr>" + (r.length ? r : [""]).map(v => strong(i) ? `<td><b>${esc(String(v))}</b></td>` : `<td>${esc(String(v))}</td>`).join("") + "</tr>").join("") + "</table>" }; }
+
+  /* ---- the picture ----
+     Always on white, whatever the app's own look, as it is going to somebody
+     else. What each one owes is on top, sized to be read in a chat however
+     wide the table under it is. */
+  function picture(g){
+    const PAD = 28, ROW = 34, NAME = 176, CELL = 94, n = g.names.length, cols = 1 + n + (g.rest ? 1.3 : 0), W = Math.max(600, PAD * 2 + NAME + cols * CELL), k = Math.min(2.2, W / 600), step = (W - PAD * 2 - NAME) / cols;
+    const per = Math.min(3, Math.max(2, n)), rowsC = Math.ceil(n / per), cardH = 62 * k, gap = 10 * k, topH = PAD + 66 * k, cardsH = rowsC * (cardH + gap), leftH = g.rest ? 30 * k : 0, tableY = topH + cardsH + leftH + 8 * k, H = Math.ceil(tableY + ROW * (g.rows.length + 1) + PAD);
+    const c = document.createElement("canvas"), z = Math.min(2, Math.sqrt(15e6 / (W * H)), 8000 / Math.max(W, H)); c.width = Math.round(W * z); c.height = Math.round(H * z);
+    const x = c.getContext("2d"); x.scale(z, z); x.fillStyle = "#fff"; x.fillRect(0, 0, W, H); x.textBaseline = "middle";
+    const family = getComputedStyle(document.body).fontFamily, INK = "#1d1d1f", SOFT = "#66666b", WARN = "#8a4b00";
+    const font = (size, w = 400) => { x.font = `${w} ${size}px ${family}`; }, fit = (t, w) => { if (x.measureText(t).width <= w) return t; while (t && x.measureText(t + "…").width > w) t = t.slice(0, -1); return t.trimEnd() + "…"; };
+    const put = (t, px, py, w, o = {}) => { x.fillStyle = o.color || INK; x.textAlign = o.right ? "right" : "left"; x.fillText(fit(t, w), px, py); }, box = (px, py, w, h, r, color) => { x.fillStyle = color; x.beginPath(); if (x.roundRect) x.roundRect(px, py, w, h, r); else x.rect(px, py, w, h); x.fill(); };
+    const line = (py, color, h = 1) => { x.fillStyle = color; x.fillRect(PAD, py, W - PAD * 2, h); }, bare = v => (v < 0 ? "−" : "") + parts(v).whole + "." + parts(v).frac;
+    font(26 * k, 700); const total = money(g.s.total), tw = x.measureText(total).width; put(total, W - PAD, PAD + 16 * k, tw + 1, { right: true }); put(g.title, PAD, PAD + 16 * k, W - PAD * 2 - tw - 20 * k);
+    font(14 * k); put(g.note, PAD, PAD + 44 * k, W - PAD * 2 - 60 * k, { color: SOFT }); put("Total", W - PAD, PAD + 44 * k, 60 * k, { right: true, color: SOFT });
+    const cw = (W - PAD * 2 - gap * (per - 1)) / per;
+    g.names.forEach((name, i) => { const px = PAD + i % per * (cw + gap), py = topH + Math.floor(i / per) * (cardH + gap); box(px, py, cw, cardH, 12 * k, "#f3f4f6"); x.fillStyle = PALETTE[(g.people[i].c || 0) % PALETTE.length]; x.beginPath(); x.arc(px + 18 * k, py + 20 * k, 5 * k, 0, 7); x.fill();
+      font(14 * k, 500); put(name, px + 30 * k, py + 20 * k, cw - 40 * k); font(19 * k, 700); put(money(g.s.per[i].total), px + 13 * k, py + 43 * k, cw - 22 * k); });
+    if (g.rest){ const m = g.s.rest.items.length; font(14 * k, 600); put((m ? m + (m === 1 ? " item" : " items") + " not accounted for: " : LEFT + ": ") + money(g.s.rest.a), PAD, topH + cardsH + 12 * k, W - PAD * 2, { color: WARN }); }
+    const at = i => i > n ? W - PAD - 8 : PAD + NAME + step * (i + 1) - 8, y0 = tableY; box(PAD, y0, W - PAD * 2, ROW, 8, "#1f2937"); font(13, 600); put("Item", PAD + 10, y0 + ROW / 2, NAME - 14, { color: "#fff" }); ["Price", ...g.names, ...(g.rest ? [LEFT] : [])].forEach((t, i) => put(t, at(i), y0 + ROW / 2, i > n ? step * 1.3 : step - 12, { right: true, color: "#fff" }));
+    g.rows.forEach((r, i) => { const y = y0 + ROW * (i + 1), mid = y + ROW / 2, sum = r.is === "sub" || r.is === "all";
+      if (r.is === "bill"){ x.fillStyle = "#eef1f5"; x.fillRect(PAD, y, W - PAD * 2, ROW); font(13, 600); put(r.name, PAD + 10, mid, W / 2 - PAD); font(13); put(r.note, W - PAD - 8, mid, W / 2 - PAD, { right: true, color: SOFT }); return; }
+      if (r.is === "all"){ x.fillStyle = "#e6eefc"; x.fillRect(PAD, y, W - PAD * 2, ROW); line(y, "#1f2937", 1.5); } else line(y + ROW - 1, "#e3e5e9");
+      font(13, sum ? 700 : 400); put(r.name + (r.n > 1 ? " ×" + r.n : ""), PAD + 10, mid, NAME - 14); [r.a, ...r.parts, ...(g.rest ? [r.rest] : [])].forEach((v, j, all) => { if (v === null || (sum && !v && j === all.length - 1 && g.rest)) return; put(bare(v), at(j), mid, step - 8, { right: true, color: g.rest && j === all.length - 1 && v ? WARN : INK }); }); });
+    return new Promise((yes, no) => c.toBlob(v => { c.width = c.height = 0; v ? yes(v) : no(new Error("The picture could not be made.")); }, "image/png")); }
+  const fileName = (g, ext) => (g.title.replace(/[\\/:*?"<>|\u0000-\u001f]+/g, " ").replace(/\s+/g, " ").trim().slice(0, 60) || "Shared bill") + " split " + g.s.bills[0].b.date + "." + ext;
+  return { grid, xlsx, cells, picture, fileName, XLSX };
+})();
+
 /* ---------- the bill splitter ------------------------------------------------
-   One bill, the people splitting it, and who had what. The bill is saved here
-   as it is filled in, on this device only: it is not part of the books, a
-   backup or sync until it is added to them. */
+   Up to three bills, the people splitting them, and who had what. The split in
+   hand is kept here as it is filled in, on this device only. Saved as a record
+   it is in the books (S.splits), so in a backup and in sync, but it moves no
+   money. Adding it to the books as entries and loans is a separate step.
+   A split is its first bill; a second and a third are in its `more`. */
 const Splitter = (() => {
-  const KEY = "opus.generated.split", MOST = 20;
+  const KEY = "opus.generated.split", MOST = 20, BILLS = 3, SHOWN = 8;
   const KIND = { service: "Service charge", tax: "Tax", tip: "Tip", discount: "Discount", other: "Delivery or other" };
   const HOW = { order: "By order", even: "Equally", some: "Only some" };
   const blank = () => ({ id: uid("s"), name: "", date: today(), photo: null, people: [{ id: "me", name: "You", c: 0 }], items: [], extras: [], total: 0, tx: "", loans: [] });
-  const sound = b => b && typeof b === "object" && Array.isArray(b.people) && b.people.some(p => p && p.id === "me") && Array.isArray(b.items) && Array.isArray(b.extras) ? { ...blank(), ...b } : null;
-  let cur, past, typing = false, reading = null, open = new Set();
-  function load(){ let d = null; try{ d = JSON.parse(localStorage.getItem(KEY)); }catch(e){} cur = sound(d && d.cur) || blank(); past = ((d && d.past) || []).map(sound).filter(Boolean); typing = false; }
-  const bare = b => !b.items.length && !b.extras.length && b.people.length < 2 && !b.photo && !b.name && !b.total;
+  const newBill = date => ({ id: uid("b"), name: "", date, photo: null, items: [], extras: [], total: 0 });
+  /* A split as it was stored, or as a backup or another device gave it: whatever is not what it should be is left out. */
+  const okId = v => typeof v === "string" && /^[\w-]{1,60}$/.test(v), rows = v => (Array.isArray(v) ? v : []).filter(r => r && typeof r === "object" && okId(r.id)), whole = v => Math.round(Number(v)) || 0;
+  const whoOf = w => Object.fromEntries(Object.entries(w && typeof w === "object" ? w : {}).filter(([k, v]) => okId(k) && v > 0).sort(([p], [q]) => p < q ? -1 : 1).map(([k, v]) => [k, Math.min(99, whole(v)) || 1]));
+  const soundBill = b => ({ ...b, name: String(b.name || ""), date: /^\d{4}-\d\d-\d\d$/.test(b.date) ? b.date : today(), photo: b.photo && okId(b.photo.id) ? b.photo : null, total: Math.max(0, whole(b.total)),
+    items: rows(b.items).map(i => ({ id: i.id, name: String(i.name || ""), n: Math.max(1, whole(i.n)), a: whole(i.a), who: whoOf(i.who) })),
+    extras: rows(b.extras).map(x => ({ id: x.id, kind: KIND[x.kind] ? x.kind : "other", label: String(x.label || KIND[x.kind] || KIND.other), a: whole(x.a), pct: x.pct > 0 ? Number(x.pct) : 0, how: HOW[x.how] ? x.how : "order", who: whoOf(x.who) })) });
+  function sound(b){ if (!b || typeof b !== "object" || !okId(b.id) || !Array.isArray(b.items) || !Array.isArray(b.extras)) return null;
+    const people = rows(b.people).map(p => ({ id: p.id, name: String(p.name || "?"), c: Math.abs(whole(p.c)) })); if (!people.some(p => p.id === "me")) return null;
+    const { u, more, ...own } = b, extra = rows(more).slice(0, BILLS - 1).map(soundBill); return { ...blank(), ...soundBill(own), people, ...(extra.length ? { more: extra } : {}) }; }
+  let cur, past, typing = false, reading = null, open = new Set(), at = 0, allOld = false;
+  const billsOf = b => [b, ...(b.more || [])], now = () => billsOf(cur)[at] || cur, itemsOf = b => billsOf(b).flatMap(x => x.items), linesOf = b => billsOf(b).flatMap(x => [...x.items, ...x.extras]);
+  const photos = list => (list || []).flatMap(b => b ? billsOf(b) : []).map(b => b.photo).filter(Boolean);
+  function load(){ let d = null; try{ d = JSON.parse(localStorage.getItem(KEY)); }catch(e){} cur = sound(d && d.cur) || blank(); past = ((d && d.past) || []).map(sound).filter(Boolean); typing = false; at = Math.min(at, billsOf(cur).length - 1); }
+  const none = b => !b.items.length && !b.extras.length && !b.photo && !b.name && !b.total, bare = b => none(b) && b.people.length < 2 && !b.more;
   function save(){ try{ if (bare(cur) && !past.length) localStorage.removeItem(KEY); else localStorage.setItem(KEY, JSON.stringify({ v: 1, cur, past })); }catch(e){ toast("This split could not be saved: the browser's storage is full.", { tone: "neg" }); } }
   load();
 
@@ -5612,41 +5783,70 @@ const Splitter = (() => {
     w.map((x, i) => ({ i, r: a * x % all, t: ((i - turn) % n + n) % n })).filter(x => w[x.i] > 0).sort((p, q) => q.r - p.r || p.t - q.t).slice(0, rest).forEach(x => out[x.i]++);
     return v < 0 ? out.map(x => x ? -x : 0) : out; }
   const extraOf = (x, sub) => (x.kind === "discount" ? -1 : 1) * (x.pct ? Math.round(sub * x.pct / 100) : x.a);
-  function sums(b){
-    const P = b.people, sub = b.items.reduce((s, i) => s + i.a, 0), per = P.map(p => ({ p, items: [], extras: [], sub: 0, total: 0 })), rest = { items: [], a: 0 };
+  function sumBill(P, b, turn){
+    const sub = b.items.reduce((s, i) => s + i.a, 0), per = P.map(p => ({ p, items: [], extras: [], sub: 0, total: 0 })), rest = { items: [], a: 0 }, lines = [];
     let loose = 0; b.items.forEach((it, k) => { const w = P.map(p => it.who[p.id] || 0), all = w.reduce((x, y) => x + y, 0);
-      if (!all){ rest.items.push(it); loose += it.a; return; }
-      const heads = w.filter(Boolean).length; share(it.a, w, k).forEach((a, i) => { if (w[i]){ per[i].items.push({ it, a, w: w[i], all, heads }); per[i].sub += a; } }); });
+      if (!all){ rest.items.push(it); loose += it.a; lines.push({ it, a: it.a, parts: [], rest: it.a }); return; }
+      const heads = w.filter(Boolean).length, got = share(it.a, w, k + turn); lines.push({ it, a: it.a, parts: got, rest: 0 }); got.forEach((a, i) => { if (w[i]){ per[i].items.push({ it, a, w: w[i], all, heads }); per[i].sub += a; } }); });
     /* A charge follows what each had. The part that belongs to items nobody has yet waits with them. */
     rest.a = loose; let add = 0;
     b.extras.forEach((x, k) => { const a = extraOf(x, sub); add += a; let w = null;
-      if (x.how === "some"){ w = P.map(p => x.who[p.id] ? 1 : 0); if (!w.some(Boolean)){ rest.a += a; return; } }
+      if (x.how === "some"){ w = P.map(p => x.who[p.id] ? 1 : 0); if (!w.some(Boolean)){ rest.a += a; lines.push({ x, a, parts: [], rest: a }); return; } }
       else if (x.how === "even" || !sub) w = P.map(() => 1); else w = per.map(p => p.sub).concat(loose);
-      share(a, w, k).forEach((v, i) => { if (i >= P.length) rest.a += v; else if (w[i]){ per[i].extras.push({ x, a: v }); per[i].total += v; } }); });
+      const got = share(a, w, k + turn); lines.push({ x, a, parts: got.slice(0, P.length), rest: got[P.length] || 0 });
+      got.forEach((v, i) => { if (i >= P.length) rest.a += v; else if (w[i]){ per[i].extras.push({ x, a: v }); per[i].total += v; } }); });
     per.forEach(p => { p.total += p.sub; });
-    return { sub, add, total: sub + add, per, rest }; }
+    return { b, sub, add, total: sub + add, per, rest, lines }; }
+  /* Each bill is worked out on its own, so its charges follow only its own items. Then they are added up. */
+  function sums(b){
+    let turn = 0; const all = billsOf(b).map(x => { const r = sumBill(b.people, x, turn); turn += x.items.length; return r; }), add = f => all.reduce((v, r) => v + f(r), 0);
+    return { sub: add(r => r.sub), add: add(r => r.add), total: add(r => r.total), bills: all, rest: { items: all.flatMap(r => r.rest.items), a: add(r => r.rest.a) },
+      per: b.people.map((p, i) => ({ p, items: all.flatMap(r => r.per[i].items), extras: all.flatMap(r => r.per[i].extras), sub: add(r => r.per[i].sub), total: add(r => r.per[i].total) })) }; }
 
   /* ---- drawing it ---- */
   const num = (v, o) => `<span class="num">${money(v, o)}</span>`, hue = p => PALETTE[(p.c || 0) % PALETTE.length], face = p => `<span class="glyph" style="--c:${hue(p)}" aria-hidden="true">${esc((p.name.trim()[0] || "?").toUpperCase())}</span>`;
-  const title = b => b.name || "Shared bill", plural = (n, w) => n + " " + w + (n === 1 ? "" : "s"), here = () => ui.route === "budgets" && ui.budTab === "splitter";
-  const busy = () => !!(cur.items.length || typing);
-  function known(){ const have = new Set(cur.people.map(p => p.name.trim().toLowerCase())), out = [];
-    [...past.flatMap(b => b.people.filter(p => p.id !== "me").map(p => p.name)), ...S.loans.filter(l => l.dir === "lent").map(l => l.person)].forEach(n => { const k = String(n || "").trim().toLowerCase(); if (k && !have.has(k)){ have.add(k); out.push(String(n).trim()); } });
-    return out.slice(0, 6); }
-  const howText = (x, b) => x.how === "some" ? (b.people.filter(p => x.who[p.id]).map(p => esc(p.name)).join(", ") || "Nobody yet") + (Object.values(x.who).some(Boolean) ? " only" : "") : x.how === "even" ? "Shared equally" : "Shared by what each had";
+  const title = b => { const n = [...new Set(billsOf(b).map(x => x.name.trim()).filter(Boolean))]; return (n.length > 1 ? n.slice(0, -1).join(", ") + " and " + n[n.length - 1] : n[0] || "Shared bill").slice(0, 120); };
+  const plural = (n, w) => n + " " + w + (n === 1 ? "" : "s"), here = () => ui.route === "budgets" && ui.budTab === "splitter", many = () => billsOf(cur).length > 1, billName = (b, k) => b.name.trim() || "Bill " + (k + 1);
+  const busy = () => !!(itemsOf(cur).length || cur.more || typing);
+  /* The record of a split has the split's own id. It is the same while nothing in it has changed since. */
+  const recordOf = b => (S.splits || []).find(r => r.id === b.id), sig = b => JSON.stringify([b.people, ...billsOf(b).map(x => [x.name, x.date, x.photo && x.photo.id, x.items, x.extras, x.total])]);
+  const kept = b => { const r = sound(recordOf(b)); return !!r && sig(r) === sig(sound(b)); };
+  const howText = (x, b) => x.how === "some" ? (b.people.filter(p => x.who[p.id]).map(p => esc(p.name)).join(", ") || "Not accounted for") + (Object.values(x.who).some(Boolean) ? " only" : "") : x.how === "even" ? "Shared equally" : "Shared by what each had";
 
-  const chip = (it, p, many) => { const n = it.who[p.id] || 0, k = `${it.id}:${p.id}`;
-    if (!n || !many) return `<button type="button" class="bs-c" data-act="bs-who" data-id="${it.id}" data-key="${p.id}" data-k="${k}" aria-pressed="${!!n}">${n ? icon("check", 15) : ""}${esc(p.name)}</button>`;
-    return `<span class="bs-c many"><button type="button" class="nm" data-act="bs-who" data-id="${it.id}" data-key="${p.id}" data-k="${k}" aria-pressed="true">${icon("check", 15)}${esc(p.name)}</button><button type="button" data-act="bs-less" data-id="${it.id}" data-key="${p.id}" data-k="${k}-" aria-label="One fewer for ${esc(p.name)}">−</button><b aria-label="${n} for ${esc(p.name)}">${n}</b><button type="button" data-act="bs-plus" data-id="${it.id}" data-key="${p.id}" data-k="${k}+" aria-label="One more for ${esc(p.name)}">+</button></span>`; };
-  function itemRow(it){
-    const P = cur.people, w = P.map(p => it.who[p.id] || 0), heads = w.filter(Boolean).length, all = w.reduce((a, b) => a + b, 0), every = heads === P.length, same = heads && w.every(x => !x || x * heads === all);
-    const said = !heads ? `<span class="warn">Nobody yet</span>` : heads === 1 ? esc(P[w.findIndex(Boolean)].name) + (heads === P.length ? "" : " only") : same ? num(Math.round(it.a / heads)) + " each" : plural(all, "share") + " of " + num(Math.round(it.a / all));
-    return `<div class="bs-i" data-item="${it.id}"><button type="button" class="bs-n" data-act="bs-item" data-id="${it.id}" data-k="n:${it.id}" aria-label="Edit ${esc(it.name)}"><span class="grow"><b class="truncate">${esc(it.name)}</b><span class="desc-sub">${it.n > 1 ? it.n + " × " + num(Math.round(it.a / it.n)) + " · " : ""}${said}</span></span><b>${num(it.a)}</b></button>
-      <div class="bs-w" role="group" aria-label="Who had ${esc(it.name)}" data-w="${it.id}">${P.length > 1 ? `<button type="button" class="bs-c" data-act="bs-all" data-id="${it.id}" data-k="${it.id}:*" aria-pressed="${every}">${every ? icon("check", 15) : ""}Everyone</button>` : ""}${P.map(p => chip(it, p, it.n > 1 && heads > 1)).join("")}</div></div>`; }
+  /* Who had what. On anything wider than a phone, pressing an item opens it to
+     show everyone, to tick who had it. On a phone one person is picked in a bar
+     that stays by the thumb, and pressing an item gives it to them or takes it
+     back. For an item bought more than once, − and + say how many they had. */
+  let sel = "me";
+  const picked = () => cur.people.length > 1 && (sel === "*" || cur.people.some(p => p.id === sel)) ? sel : "me";
+  /* The first of a name is enough beside its circle. Of two people who share it, the last of it tells them apart. */
+  const short = p => { const w = q => q.name.trim().split(/\s+/), [a, ...b] = w(p); return b.length && cur.people.filter(q => w(q)[0] === a).length > 1 ? b[b.length - 1] : a; };
+  const tick = on => `<span class="bs-tk">${on ? icon("check", 15) : ""}</span>`;
+  const steps = (it, p, k) => `<span class="bs-st" role="group" aria-label="How many ${esc(p.name)} had"><button type="button" data-act="bs-less" data-id="${it.id}" data-key="${p.id}" data-k="${k}-" aria-label="One fewer for ${esc(p.name)}">−</button><b>${it.who[p.id]}</b><button type="button" data-act="bs-plus" data-id="${it.id}" data-key="${p.id}" data-k="${k}+" aria-label="One more for ${esc(p.name)}">+</button></span>`;
+  function pickRow(it){
+    const P = cur.people, to = picked(), all = to === "*", w = P.map(p => it.who[p.id] || 0), heads = w.filter(Boolean).length, same = w.every(x => !x || x === Math.max(...w)), n = it.who[to] || 0, on = all ? heads === P.length : !!n, p = P.find(x => x.id === to), k = `${it.id}:${to}`;
+    const who = !heads ? `<span class="warn">Not accounted for</span>` : heads === P.length && same && heads > 1 ? "Everyone" : P.filter((x, i) => w[i]).map(x => esc(short(x)) + (same ? "" : " " + it.who[x.id])).join(", ");
+    return `<div class="bs-i pk ${on ? "on" : ""} ${it.n > 1 ? "lots" : ""}" data-item="${it.id}"><button type="button" class="bs-pk" data-act="${all ? "bs-all" : "bs-who"}" data-id="${it.id}" data-key="${to}" data-k="${k}" aria-pressed="${on}">${tick(on)}<span class="grow"><b><span class="truncate">${esc(it.name)}</span>${it.n > 1 ? `<i>×${it.n}</i>` : ""}</b><small class="truncate">${who}</small></span><span class="sr">for ${all ? "everyone" : esc(p.name)}</span></button>
+      <button type="button" class="bs-pr" data-act="bs-item" data-id="${it.id}" data-k="n:${it.id}" aria-label="Edit ${esc(it.name)}, ${esc(money(it.a))}"><b>${num(it.a)}</b>${icon("chevron", 14)}</button>${n && it.n > 1 ? steps(it, p, k) : ""}</div>`; }
+  /* On anything wider: a line for each item, with who had it so far. The whole
+     line opens it, to show everyone. */
+  function lineRow(it){
+    const P = cur.people, had = P.filter(p => it.who[p.id]), n = had.length, same = had.every(p => it.who[p.id] === it.who[had[0].id]), most = n > 5 ? 4 : 5, on = open.has(it.id);
+    const who = !n ? `<span class="warn">Not accounted for</span>` : n > 1 && n === P.length && same ? "Everyone" : had.slice(0, most).map(p => esc(short(p)) + (same ? "" : " " + it.who[p.id])).join(", ") + (n > most ? ` and ${n - most} more` : "");
+    const each = it.n > 1 ? it.n + " × " + num(Math.round(it.a / it.n)) : n > 1 && same ? num(Math.round(it.a / n)) + " each" : "";
+    return `<div class="bs-i ln ${on ? "open" : ""}" data-item="${it.id}"><button type="button" class="bs-o" data-act="bs-line" data-id="${it.id}" data-k="o:${it.id}" aria-expanded="${on}"><span class="grow"><b>${esc(it.name)}</b><small>${who}</small></span><span class="bs-am"><b>${num(it.a)}</b>${each ? `<small>${each}</small>` : ""}</span>${icon("chevron", 16)}</button><div class="sp-more ${on ? "open" : ""}"><div>${on ? everyone(it) : ""}</div></div></div>`; }
+  function everyone(it){
+    const P = cur.people, had = P.filter(p => it.who[p.id]), parts = had.reduce((a, p) => a + it.who[p.id], 0), all = had.length === P.length, lots = it.n > 1 || had.some(p => it.who[p.id] > 1), btn = (act, on, k, key, said) => `<button type="button" class="bs-pk" data-act="${act}" data-id="${it.id}" data-key="${key}" data-k="${k}" aria-pressed="${on}">${tick(on)}${said}</button>`;
+    return `<div class="bs-ev ${P.length > 8 && !lots ? "many" : ""}" role="group" aria-label="Who had ${esc(it.name)}">${P.length > 1 ? `<div class="bs-pn all ${all ? "on" : ""}">${btn("bs-all", all, "e:" + it.id, "*", "<span>Everyone</span>")}</div>` : ""}${P.map(p => { const on = !!it.who[p.id], k = `q:${it.id}:${p.id}`; return `<div class="bs-pn ${on ? "on" : ""}">${btn("bs-who", on, k, p.id, face(p) + `<span class="truncate">${esc(p.name)}</span>`)}${on && lots ? steps(it, p, k) : ""}</div>`; }).join("")}
+      <div class="bs-ef">${P.length < 2 ? `<button type="button" class="btn btn-ghost btn-sm" data-act="bs-to" data-key="person" data-k="more:${it.id}">${icon("plus", 14)}Add who else is splitting it</button>` : `<span>${lots && parts ? `${plural(parts, "share")} of ${num(Math.round(it.a / parts))}` : ""}</span>`}<button type="button" class="btn btn-ghost btn-sm" data-act="bs-item" data-id="${it.id}" data-k="n:${it.id}">Edit item</button></div></div>`; }
+  /* Opens or closes a line in place. It is filled in as it opens. */
+  function line(r, on, now){ const id = r.dataset.item, m = r.lastElementChild; on ? open.add(id) : open.delete(id); if (now) m.style.transition = "none"; m.offsetHeight; r.classList.toggle("open", on); r.firstElementChild.setAttribute("aria-expanded", String(on)); m.classList.toggle("open", on); if (now){ m.offsetHeight; m.style.transition = ""; } }
+  function pickBar(s){ if (cur.people.length < 2) return ""; const to = picked(), x = s.per.find(q => q.p.id === to), one = (id, pic, name, label) => `<button type="button" data-act="bs-pick" data-key="${id}" data-k="d:${id}" aria-pressed="${id === to}" aria-label="${esc(label)}">${pic}<span class="truncate">${esc(name)}</span></button>`;
+    return `<div class="bs-dk" role="group" aria-label="Whose items"><p>Tap what <b>${x ? x.p.id === "me" ? "you" : esc(short(x.p)) : "everyone"}</b> ${x ? "had · " + num(x.total) + " so far" : "shared"}</p><div class="bs-dw" data-w="dock">${one("*", `<span class="glyph k" aria-hidden="true">All</span>`, "Shared", "Everyone")}${cur.people.map(p => one(p.id, face(p), short(p), p.name)).join("")}</div></div>`; }
   const extraRow = (x, s) => `<div class="bs-i x"><button type="button" class="bs-n" data-act="bs-extra" data-id="${x.id}" data-k="n:${x.id}" aria-label="Edit ${esc(x.label)}"><span class="grow"><b class="truncate">${esc(x.label)}${x.pct ? " " + x.pct + "%" : ""}</b><span class="desc-sub">${howText(x, cur)}</span></span><b>${num(extraOf(x, s.sub))}</b></button></div>`;
   /* The bill's own total is 0 while it is the sum of its items: it is kept only when the receipt, or you, said another. */
-  function against(s){ if (!cur.total) return ""; const d = s.total - cur.total;
-    return d ? `<div class="bs-off"><p class="bs-chk warn">${icon("info", 16)}<span>${num(Math.abs(d))} ${d > 0 ? "more" : "less"} than the ${num(cur.total)} on the receipt. Check the amounts.</span></p>${s.total > 0 ? `<button type="button" class="btn btn-sm" data-act="bs-auto" data-k="auto">Use the items' total</button>` : ""}</div>` : `<p class="bs-chk pos">${icon("check", 16)}<span>The same as the total on the receipt.</span></p>`; }
+  function against(s){ const said = s.b.total; if (!said) return ""; const d = s.total - said;
+    return d ? `<div class="bs-off"><p class="bs-chk warn">${icon("info", 16)}<span>${num(Math.abs(d))} ${d > 0 ? "more" : "less"} than the ${num(said)} on the receipt. Check the amounts.</span></p>${s.total > 0 ? `<button type="button" class="btn btn-sm" data-act="bs-auto" data-k="auto">Use the items' total</button>` : ""}</div>` : `<p class="bs-chk pos">${icon("check", 16)}<span>The same as the total on the receipt.</span></p>`; }
 
   const readBox = () => `<section class="panel bs-start" aria-live="polite"><div class="empty">${icon("bills", 26)}<h3 class="bs-say">${esc(reading.say)}</h3><p>The photo stays on this device.</p><div class="meter pos bs-pct" role="progressbar" aria-label="Reading the receipt" aria-valuemin="0" aria-valuemax="100"><i style="width:${Math.round(reading.pct * 100)}%"></i></div><button type="button" class="btn" data-act="bs-stop" data-k="stop">Cancel</button></div></section>`;
   const startBox = () => `<section class="panel bs-start"><div class="empty">${icon("bills", 26)}<h3>Start with the receipt</h3><p>Read it from a photo, paste its text, or type the items in. Then add who was there and tap who had what.</p>
@@ -5654,102 +5854,167 @@ const Splitter = (() => {
       <button type="button" class="btn btn-ghost btn-sm" data-act="bs-example" data-k="example">Try it with an example</button></div></section>
     <p class="fine">Photos are read on this device and are never sent anywhere. The first one fetches a text reader, about 15 MB, and keeps it.</p>`;
 
-  const totalSaid = s => cur.total ? fromCents(cur.total) : s.total > 0 ? fromCents(s.total) : "";
-  const billBox = s => `<section class="panel"><header class="panel-h"><h2>The bill</h2><div class="aside"><button type="button" class="btn btn-sm" data-act="bs-photo" data-k="photo">${icon("camera", 14)}${cur.photo ? "Another photo" : "Read a photo"}</button></div></header>
-      <div class="panel-b bs-top">${cur.photo ? `<button type="button" class="att-o" data-act="file-open" data-id="${esc(cur.photo.id)}" aria-label="Open the photo of the receipt"><span>${icon("file", 20)}Photo</span></button>` : ""}
-        <div class="fields">${field("Where", `<input class="input" data-change="bs-field" data-key="name" data-k="f:name" value="${esc(cur.name)}" placeholder="A place, or what it was for" autocomplete="off" maxlength="60">`, { full: true })}
-        ${field("Date", `<input class="input" type="date" data-change="bs-field" data-key="date" data-k="f:date" value="${esc(cur.date)}">`)}
-        ${field("Total", `<input class="input num" inputmode="decimal" data-change="bs-field" data-key="total" data-k="f:total" value="${totalSaid(s)}" placeholder="0.00" autocomplete="off">`, { help: !cur.total ? "Added up from the items." : cur.total === s.total ? "Matches the items." : s.total > 0 ? `The items come to ${num(s.total)}.` : "Add the items to check them against it." })}</div></div></section>`;
-  const peopleBox = () => { const k = known(); return `<section class="panel"><header class="panel-h"><h2>Who is splitting it?</h2><div class="aside">${plural(cur.people.length, "person").replace("persons", "people")}</div></header>
+  const totalSaid = s => s.b.total ? fromCents(s.b.total) : s.total > 0 ? fromCents(s.total) : "";
+  /* One bill is shown at a time; the people are the same on all of them. */
+  const billBox = s => { const b = s.b, all = billsOf(cur); return `<section class="panel bs-bill"><header class="panel-h"><h2>${many() ? "The bills" : "The bill"}</h2><div class="aside">${b.items.length ? "" : `<button type="button" class="btn btn-sm" data-act="bs-paste" data-k="paste">${icon("copy", 14)}Paste text</button>`}<button type="button" class="btn btn-sm" data-act="bs-photo" data-k="photo">${icon("camera", 14)}${b.photo ? "Another photo" : "Read a photo"}</button></div></header>
+      ${many() ? `<div class="bs-tabs"><div class="seg" role="group" aria-label="Which bill">${all.map((x, k) => `<button type="button" data-act="bs-bill" data-key="${k}" data-k="b:${k}" aria-pressed="${k === at}"><span class="truncate">${esc(billName(x, k))}</span></button>`).join("")}</div></div>` : ""}
+      <div class="panel-b bs-top">${b.photo ? `<button type="button" class="att-o" data-act="file-open" data-id="${esc(b.photo.id)}" aria-label="Open the photo of the receipt"><span>${icon("file", 20)}Photo</span></button>` : ""}
+        <div class="fields">${field("Where", `<input class="input" data-change="bs-field" data-key="name" data-k="f:name" value="${esc(b.name)}" placeholder="A place, or what it was for" autocomplete="off" maxlength="60">`, { full: true })}
+        ${field("Date", `<input class="input" type="date" data-change="bs-field" data-key="date" data-k="f:date" value="${esc(b.date)}">`)}
+        ${field("Total", `<input class="input num" inputmode="decimal" data-change="bs-field" data-key="total" data-k="f:total" value="${totalSaid(s)}" placeholder="0.00" autocomplete="off">`, { help: !b.total ? "Added up from the items." : b.total === s.total ? "Matches the items." : s.total > 0 ? `The items come to ${num(s.total)}.` : "Add the items to check them against it." })}</div></div>
+      <div class="bs-more">${all.length < BILLS ? `<button type="button" class="btn btn-ghost btn-sm" data-act="bs-another" data-k="another">${icon("plus", 14)}Add another bill</button><span class="muted">${all.length} of ${BILLS}</span>` : `<span class="muted full">${BILLS} of ${BILLS} bills</span>`}${many() ? `<button type="button" class="btn btn-ghost btn-sm btn-danger" data-act="bs-unbill" data-k="unbill">${icon("trash", 14)}Remove this bill</button>` : ""}</div></section>`; };
+  const peopleBox = () => `<section class="panel"><header class="panel-h"><h2>Who is splitting ${many() ? "them" : "it"}?</h2><div class="aside">${plural(cur.people.length, "person").replace("persons", "people")}</div></header>
       <div class="panel-b bs-ppl"><ul class="bs-ps">${cur.people.map(p => `<li>${face(p)}<span class="truncate">${esc(p.name)}</span>${p.id === "me" ? "" : `<button type="button" class="bs-x" data-act="bs-drop" data-id="${p.id}" data-k="x:${p.id}" aria-label="Remove ${esc(p.name)}">${icon("x", 14)}</button>`}</li>`).join("")}</ul>
-        <form class="bs-add1" data-form="bs-person"><input class="input" name="name" data-k="person" data-hold placeholder="Add a name" aria-label="Name to add" autocomplete="off" autocapitalize="words" maxlength="80"><button class="btn btn-tint" type="submit">Add</button></form>
-        ${k.length ? `<div class="bs-w sug" role="group" aria-label="People you have split with or lent to" data-w="known">${k.map(n => `<button type="button" class="bs-c" data-act="bs-known" data-key="${esc(n)}" data-k="k:${esc(n)}">${icon("plus", 14)}${esc(n)}</button>`).join("")}</div>` : ""}</div></section>`; };
-  const itemsBox = s => { const done = cur.items.length && cur.items.every(it => cur.people.every(p => it.who[p.id]));
-    return `<section class="panel bs-items"><header class="panel-h"><h2>Who had what?</h2><div class="aside">${cur.items.length && cur.people.length > 1 ? `<button type="button" class="btn btn-sm" data-act="bs-even" data-k="even" ${done ? "disabled" : ""}>Split it all evenly</button>` : ""}</div></header>
-      <div class="panel-b flush">${cur.items.map(itemRow).join("")}
-        <form class="bs-add" data-form="bs-add"><input class="input" name="name" data-k="add" data-hold placeholder="${cur.items.length ? "Another item" : "First item"}" aria-label="Item" autocomplete="off" maxlength="60"><input class="input" name="n" data-k="addn" data-hold inputmode="numeric" placeholder="Qty" aria-label="How many" autocomplete="off" maxlength="2"><input class="input" name="amount" data-k="adda" data-hold inputmode="decimal" placeholder="Price for all" aria-label="Price for all of them" autocomplete="off"><button class="btn btn-tint" type="submit">Add</button><div class="err" role="alert"></div></form>
-        ${cur.extras.map(x => extraRow(x, s)).join("")}
+        <form class="bs-add1" data-form="bs-person"><input class="input" name="name" data-k="person" data-hold placeholder="Add a name" aria-label="Name to add" autocomplete="off" autocapitalize="words" maxlength="80"><button class="btn btn-tint" type="submit">Add</button></form></div></section>`;
+  const itemsBox = (s, all) => { const b = s.b, done = b.items.length && b.items.every(it => cur.people.every(p => it.who[p.id]));
+    return `<section class="panel bs-items"><header class="panel-h"><h2>Who had what?${many() ? `<small class="truncate">${esc(billName(b, at))}</small>` : ""}</h2><div class="aside">${b.items.length && cur.people.length > 1 ? `<button type="button" class="btn btn-sm" data-act="bs-even" data-k="even" ${done ? "disabled" : ""}>Split Evenly</button>` : ""}</div></header>
+      <div class="panel-b flush">${!b.items.length ? "" : phone() ? `<div class="bs-pks">${b.items.map(pickRow).join("")}${pickBar(all)}</div>` : `<p class="bs-hint">${touchOnly() ? "Tap" : "Click"} an item to choose who had it.</p><div class="bs-ls">${b.items.map(lineRow).join("")}</div>`}
+        <form class="bs-add" data-form="bs-add"><input class="input" name="name" data-k="add" data-hold placeholder="${b.items.length ? "Another item" : "First item"}" aria-label="Item" autocomplete="off" maxlength="60"><input class="input" name="n" data-k="addn" data-hold inputmode="numeric" placeholder="Qty" aria-label="How many" autocomplete="off" maxlength="2"><input class="input" name="amount" data-k="adda" data-hold inputmode="decimal" placeholder="Price for all" aria-label="Price for all of them" autocomplete="off"><button class="btn btn-tint" type="submit">Add</button><div class="err" role="alert"></div></form>
+        ${b.extras.map(x => extraRow(x, s)).join("")}
         <div class="bs-more"><button type="button" class="btn btn-ghost btn-sm" data-act="bs-extra" data-k="extra">${icon("plus", 14)}Service charge, tip, tax or discount</button></div>
-        <div class="bs-sum">${s.add ? `<div><span>Items</span>${num(s.sub)}</div>` : ""}<div class="t"><span>Total</span>${num(s.total)}</div>${against(s)}</div></div></section>`; };
-  const cut = (i, all) => all === 1 ? "" : i.heads * i.w === i.all ? `split ${i.heads} ways` : `${i.w} of ${i.all} shares`;
+        <div class="bs-sum">${s.add ? `<div><span>Items</span>${num(s.sub)}</div>` : ""}<div class="t"><span>${many() ? "Total of this bill" : "Total"}</span>${num(s.total)}</div>${against(s)}</div></div></section>`; };
+  /* Who an item was split with, seen from one of them. A line can break after a slash. */
+  const withWho = (it, id) => cur.people.filter(p => p.id !== id && it.who[p.id]).map(p => p.id === "me" ? "you" : esc(p.name)).join("/<wbr>");
+  const cut = (i, id) => { const w = Object.values(i.it.who).filter(Boolean); return (w.every(v => v === w[0]) ? "" : `${i.w} of ${i.all} shares · `) + "Split with " + withWho(i.it, id); };
+  const had = (x, id, k) => x.items.map(i => `<li><span><span class="truncate">${esc(i.it.name)}</span>${i.heads > 1 ? `<small>${cut(i, id)}</small>` : ""}</span>${num(i.a)}</li>`).join("") + (x.extras.length && k < 0 ? `<li class="s"><span>Items</span>${num(x.sub)}</li>` : "")
+    + x.extras.map(e => `<li><span><span class="truncate">${esc(e.x.label)}</span><small>${e.x.how === "even" ? "shared equally" : e.x.how === "some" ? (id === "me" ? "yours" : "theirs") : id === "me" ? "by what you had" : "by what they had"}</small></span>${num(e.a)}</li>`).join("");
   function sumBox(s){
-    const left = s.rest.items.length, looseX = !left && s.rest.a, booked = inBooks(cur), bar = s.total > 0 ? s.per.filter(x => x.total > 0).map(x => `<i style="--c:${hue(x.p)};width:${(x.total / s.total * 100).toFixed(2)}%"></i>`).join("") : "";
+    const left = s.rest.items.length, looseX = !left && s.rest.a, booked = inBooks(cur), items = itemsOf(cur).length, bar = s.total > 0 ? s.per.filter(x => x.total > 0).map(x => `<i style="--c:${hue(x.p)};width:${(x.total / s.total * 100).toFixed(2)}%"></i>`).join("") : "";
     const person = x => { const on = open.has(x.p.id);
       return `<button type="button" class="bs-r" data-act="bs-open" data-id="${x.p.id}" data-k="r:${x.p.id}" aria-expanded="${on}">${face(x.p)}<span class="grow"><b class="truncate">${esc(x.p.name)}</b><span class="desc-sub">${x.items.length ? plural(x.items.length, "item") : "Nothing yet"}</span></span><b>${num(x.total)}</b>${icon("chevron", 16)}</button>
-        <div class="sp-more ${on ? "open" : ""}"><div><ul class="bs-d">${x.items.map(i => `<li><span><span class="truncate">${esc(i.it.name)}</span>${i.heads > 1 ? `<small>${cut(i)}</small>` : ""}</span>${num(i.a)}</li>`).join("")}${x.extras.length ? `<li class="s"><span>Items</span>${num(x.sub)}</li>` : ""}${x.extras.map(e => `<li><span><span class="truncate">${esc(e.x.label)}</span><small>${e.x.how === "even" ? "shared equally" : e.x.how === "some" ? (x.p.id === "me" ? "yours" : "theirs") : x.p.id === "me" ? "by what you had" : "by what they had"}</small></span>${num(e.a)}</li>`).join("")}${!x.items.length && !x.extras.length ? `<li><span class="muted">Tap a name under an item to give it to them.</span></li>` : ""}</ul></div></div>`; };
-    const todo = !cur.items.length ? `<p class="bs-chk">${icon("info", 16)}<span>Add the items first.</span></p>` : cur.people.length < 2 ? `<button type="button" class="bs-chk" data-act="bs-to" data-key="person" data-k="todo">${icon("info", 16)}<span>Add who else is splitting it.</span></button>`
-      : left ? `<button type="button" class="bs-chk warn" data-act="bs-to" data-key="item" data-k="todo">${icon("info", 16)}<span>${plural(left, "item")} ${left === 1 ? "has" : "have"} nobody yet: ${num(s.rest.a)}.</span></button>` : looseX ? `<p class="bs-chk warn">${icon("info", 16)}<span>${num(s.rest.a)} is for only some people, and nobody is chosen for it.</span></p>` : `<p class="bs-chk pos">${icon("check", 16)}<span>Every item has someone. The shares add up exactly.</span></p>`;
+        <div class="sp-more ${on ? "open" : ""}"><div><ul class="bs-d">${s.bills.length < 2 ? had(x, x.p.id, -1) : s.bills.map((t, k) => { const m = t.per.find(q => q.p.id === x.p.id); return m.items.length || m.extras.length ? `<li class="s"><span class="truncate">${esc(billName(t.b, k))}</span>${num(m.total)}</li>` + had(m, x.p.id, k) : ""; }).join("")}${!x.items.length && !x.extras.length ? `<li><span class="muted">Choose what ${x.p.id === "me" ? "you" : "they"} had under Who had what?</span></li>` : ""}</ul></div></div>`; };
+    /* What each bill came to, and which one is showing. */
+    const each = s.bills.length < 2 ? "" : `<div class="bs-bl" role="group" aria-label="What each bill came to">${s.bills.map((t, k) => { const m = t.rest.items.length; return `<button type="button" data-act="bs-bill" data-key="${k}" data-k="s:${k}" aria-pressed="${k === at}"><span class="grow"><b class="truncate">${esc(billName(t.b, k))}</b><small ${m ? 'class="warn"' : ""}>${m ? plural(m, "item") + " not accounted for" : t.b.items.length ? plural(t.b.items.length, "item") : "No items yet"}</small></span>${num(t.total)}</button>`; }).join("")}<p><span>Total of ${s.bills.length} bills</span>${num(s.total)}</p></div>`;
+    const todo = !items ? `<p class="bs-chk">${icon("info", 16)}<span>Add the items first.</span></p>` : cur.people.length < 2 ? `<button type="button" class="bs-chk" data-act="bs-to" data-key="person" data-k="todo">${icon("info", 16)}<span>Add who else is splitting it.</span></button>`
+      : left ? `<button type="button" class="bs-chk warn" data-act="bs-to" data-key="item" data-k="todo">${icon("info", 16)}<span>${plural(left, "item")} not accounted for: ${num(s.rest.a)}</span></button>` : looseX ? `<p class="bs-chk warn">${icon("info", 16)}<span>${num(s.rest.a)} is for only some people, and nobody is chosen for it.</span></p>` : `<p class="bs-chk pos">${icon("check", 16)}<span>All items accounted for</span></p>`;
+    const rec = kept(cur) ? `<span class="bs-in pos">${icon("check", 16)}Saved as a record</span>` : `<button type="button" class="btn" data-act="bs-record" data-k="record" ${items ? "" : "disabled"}>${recordOf(cur) ? "Save the changes" : "Save as record"}</button>`;
     return `<section class="panel bs-sumr" aria-label="Each one's share"><header class="panel-h"><h2>Each one's share</h2><div class="aside">${num(s.total)}</div></header>
-      ${bar ? `<div class="sp-bar" aria-hidden="true">${bar}</div>` : ""}<div class="bs-rs">${s.per.map(person).join("")}</div>${todo}
-      <div class="bs-acts"><button type="button" class="btn btn-primary" data-act="bs-share" data-k="share" ${cur.items.length ? "" : "disabled"}>${icon(sends() ? "upload" : "copy", 15)}${sends() ? "Share" : "Copy the split"}</button>${booked ? `<span class="bs-in pos">${icon("check", 16)}In your books</span>` : `<button type="button" class="btn" data-act="bs-book" data-k="book" ${cur.items.length ? "" : "disabled"}>Add to my books</button>`}</div></section>`; }
-  const pastBox = () => past.length ? `<section class="panel"><header class="panel-h"><h2>Earlier splits</h2></header><div class="list">${past.map(b => { const s = sums(b);
-      return `<div class="li bs-old"><button type="button" class="bs-n" data-act="bs-again" data-id="${b.id}" data-k="p:${b.id}" aria-label="Open ${esc(title(b))}"><span class="grow"><b class="truncate">${esc(title(b))}</b><span class="desc-sub">${fmtDate(b.date, true)} · ${b.people.length === 1 ? "only you" : b.people.length + " people"}${inBooks(b) ? " · in your books" : ""}</span></span><b>${num(s.total)}</b></button><button type="button" class="icon-btn" data-act="bs-del" data-id="${b.id}" aria-label="Delete ${esc(title(b))}" data-label="Delete">${icon("trash", 16)}</button></div>`; }).join("")}</div></section>` : "";
-  const inBooks = b => !!(b.tx && S.tx.some(t => t.id === b.tx)) || (b.loans || []).some(id => S.loans.some(l => l.id === id));
-  const sends = () => touchOnly() && !!navigator.share;
+      ${bar ? `<div class="sp-bar" aria-hidden="true">${bar}</div>` : ""}${each}<div class="bs-rs">${s.per.map(person).join("")}</div>${todo}
+      <div class="bs-acts"><button type="button" class="btn btn-primary" data-act="bs-share" data-k="share" ${items ? "" : "disabled"}>${icon("upload", 15)}Share or export</button>${rec}${booked ? (inStep(cur, s) ? `<span class="bs-in pos">${icon("check", 16)}In your books</span>` : `<span class="bs-in warn">${icon("info", 16)}In your books, as it was before you changed it</span>`) : `<button type="button" class="btn" data-act="bs-book" data-k="book" ${items ? "" : "disabled"}>Add to my books</button>`}</div></section>`; }
+  /* Records, and splits closed before there were records, which are on this device only until they are opened and saved. */
+  const saved = () => [...(S.splits || []).map(r => ({ b: sound(r), u: r.u || 0 })), ...past.map(b => ({ b, u: 0, old: true }))].filter(x => x.b).sort((p, q) => p.b.date < q.b.date ? 1 : p.b.date > q.b.date ? -1 : q.u - p.u);
+  function pastBox(){ const all = saved(), show = allOld ? all : all.slice(0, SHOWN); if (!all.length) return "";
+    return `<section class="panel bs-past"><header class="panel-h"><h2>Saved splits</h2><div class="aside">${all.length}</div></header><div class="list">${show.map(({ b, old }) => { const s = sums(b), on = b.id === cur.id && busy(), k = s.bills.length, left = s.rest.items.length;
+      return `<div class="li bs-old"><button type="button" class="bs-n" data-act="bs-again" data-id="${b.id}" data-k="p:${b.id}" aria-label="Open ${esc(title(b))}" ${on ? "disabled" : ""}><span class="grow"><b class="truncate">${esc(title(b))}</b><span class="desc-sub">${fmtDate(b.date, true)} · ${b.people.length === 1 ? "only you" : b.people.length + " people"}${k > 1 ? " · " + k + " bills" : ""}${left ? " · " + plural(left, "item") + " not accounted for" : ""}${inBooks(b) ? " · in your books" : ""}${old ? " · on this device only" : ""}${on ? " · open now" : ""}</span></span><b>${num(s.total)}</b></button>${on ? "" : `<button type="button" class="icon-btn" data-act="bs-del" data-id="${b.id}" aria-label="Delete ${esc(title(b))}" data-label="Delete">${icon("trash", 16)}</button>`}</div>`; }).join("")}</div>${all.length > SHOWN ? `<div class="bs-more"><button type="button" class="btn btn-ghost btn-sm" data-act="bs-all-old" data-k="allold" aria-expanded="${allOld}">${allOld ? "Show fewer" : "Show all " + all.length}</button></div>` : ""}</section>`; }
+  /* Whether what was added is still what the split comes to, or something in it has changed since. */
+  const inStep = (b, s) => s.per.every(x => { const e = x.p.id === "me" ? S.tx.find(t => t.id === b.id + "-me") : S.loans.find(l => l.id === b.id + "-" + x.p.id); return !e || (x.p.id === "me" ? e.amount : e.principal) === x.total; });
+  /* What a split adds to the books has the split's id in its own, so any device can tell that it has been added. */
+  const inBooks = b => S.tx.some(t => t.id === b.id + "-me" || (b.tx && t.id === b.tx)) || S.loans.some(l => (b.loans || []).includes(l.id) || b.people.some(p => l.id === b.id + "-" + p.id));
+  /* On a phone things are shared; on anything wider they are copied or saved, also where the only pointer is a finger. */
+  const sends = () => touchOnly() && !!navigator.share && matchMedia("(max-width:820px)").matches;
   function view(){
     if (reading) return `<div class="stack bs" data-mode="read">${readBox()}</div>`;
     if (!busy()) return `<div class="stack bs" data-mode="start">${startBox()}${pastBox()}</div>`;
-    const s = sums(cur);
-    return `<div class="stack bs" data-mode="bill"><div class="bs-g"><div class="stack">${billBox(s)}${peopleBox()}${itemsBox(s)}</div><div class="bs-side">${sumBox(s)}</div></div>${pastBox()}<p class="fine">Splits are saved on this device only. They are not in a backup or in sync until you add them to your books.</p></div>`; }
+    const s = sums(cur), t = s.bills[at] || s.bills[0];
+    return `<div class="stack bs" data-mode="bill"><div class="bs-g"><div class="stack">${billBox(t)}${peopleBox()}${itemsBox(t, s)}</div><div class="bs-side">${sumBox(s)}</div></div>${pastBox()}<p class="fine">Save as record keeps the split itself, with your records, in a backup and in sync. No balance changes. Add to my books is what makes entries and loans from it.</p></div>`; }
   /* A split can always be left: thrown away, or kept for later. With nothing in it there is nothing to keep. */
   const ways = () => { if (!busy() || reading) return ""; const out = (label, cls) => `<button type="button" class="btn ${cls}" data-act="bs-leave" data-k="leave">${label}</button>`;
-    return cur.ex ? out("Close the example", "") : !cur.items.length ? out("Cancel", "") : out(cur.kept ? "Delete" : "Discard", "btn-ghost btn-danger") + `<button type="button" class="btn" data-act="bs-keep" data-k="keep" aria-label="Save and close">Save<span class="more"> and close</span></button>`; };
+    return cur.ex ? out("Close the example", "") : !itemsOf(cur).length ? out("Cancel", "") : out(cur.kept || recordOf(cur) ? "Delete" : "Discard", "btn-ghost btn-danger") + `<button type="button" class="btn" data-act="bs-keep" data-k="keep" aria-label="Save and close">Save<span class="more"> and close</span></button>`; };
   const action = () => `<span class="bs-way" id="bs-way" data-now="${esc(ways())}">${ways()}</span>`;
 
+  /* What was typed and not yet added, for when a change to the books draws the whole page again. */
+  function holding(){ const was = new Map($$("#view .bs [data-hold]").map(i => [i.dataset.k, i.value]));
+    return focus => { $$("#view .bs [data-hold]").forEach(i => { if (was.has(i.dataset.k)) i.value = was.get(i.dataset.k); }); const el = $$("#view .bs [data-k]").find(x => x.dataset.k === focus); if (el) el.focus({ preventScroll: true }); }; }
   /* Drawn again in place: what was typed, where each row was scrolled to and
      what had the focus all stay as they were. */
   function paint(focus){
     if (!here()) return; const v = $("#view .bs"); if (!v) return render();
-    const mode = reading ? "read" : busy() ? "bill" : "start", a = document.activeElement, was = focus || (a && v.contains(a) && a.dataset.k) || "", held = new Map($$("[data-hold]", v).map(i => [i.dataset.k, i.value])), at = new Map($$(".bs-w", v).map(w => [w.dataset.w, w.scrollLeft])), pic = v.querySelector(".att-o[data-ok]");
+    const mode = reading ? "read" : busy() ? "bill" : "start", a = document.activeElement, was = focus || (a && v.contains(a) && a.dataset.k) || "", held = new Map($$("[data-hold]", v).map(i => [i.dataset.k, i.value])), bar = $(".bs-dw", v), left = bar ? bar.scrollLeft : 0, pic = v.querySelector(".att-o[data-ok]");
     /* From one stage to the next the whole page is drawn: a short page and a long one need a title of their own. */
     let n; if (v.dataset.mode !== mode){ render(); n = $("#view .bs"); } else { const t = document.createElement("div"); t.innerHTML = view(); n = t.firstElementChild; }
     $$("[data-hold]", n).forEach(i => { if (held.has(i.dataset.k)) i.value = held.get(i.dataset.k); });
     const np = pic && n.querySelector(`.att-o[data-id="${pic.dataset.id}"]`); if (np) np.replaceWith(pic);
-    if (!n.isConnected) v.replaceWith(n); $$(".bs-w", n).forEach(w => { if (at.has(w.dataset.w)) w.scrollLeft = at.get(w.dataset.w); });
+    if (!n.isConnected) v.replaceWith(n); if (left && $(".bs-dw", n)) $(".bs-dw", n).scrollLeft = left;
     const b = $("#bs-way"), w1 = ways(); if (b && b.dataset.now !== w1){ b.dataset.now = w1; b.innerHTML = w1; }
     /* A name field is not given the focus on a phone unless it had it: that would raise the keyboard. */
-    if (was && !(focus && touchOnly() && /^(person|add)$/.test(focus) && !(a && a.tagName === "INPUT"))){ const el = $$("[data-k]", n).find(x => x.dataset.k === was) || $$("[data-k]", n).find(x => x.dataset.k === was.replace(/[-+]$/, "")); if (el) el.focus({ preventScroll: true }); }
+    if (was && !(focus && touchOnly() && /^(person|add|f:name)$/.test(focus) && !(a && a.tagName === "INPUT"))){ const el = $$("[data-k]", n).find(x => x.dataset.k === was) || $$("[data-k]", n).find(x => x.dataset.k === was.replace(/[-+]$/, "")); if (el) el.focus({ preventScroll: true }); }
     settle(); }
-  /* A row of names that runs on past the edge fades there, so it does not look like the end of it. */
-  const edge = rowEdge;
-  function settle(){ const v = $("#view .bs"); if (!v) return; $$(".bs-w", v).forEach(edge); Files.fill(v); }
-  document.addEventListener("scroll", ev => { const w = ev.target; if (w.classList && w.classList.contains("bs-w")) edge(w); }, { capture: true, passive: true });
-  addEventListener("resize", () => { if (here()) $$("#view .bs-w").forEach(edge); });
+  /* People that run on past the edge of the bar fade there, so it does not look like the end of them. */
+  const edge = () => { const w = $("#view .bs-dw"); if (w) rowEdge(w); };
+  function settle(){ const v = $("#view .bs"); if (!v) return; edge(); stuckHeads(); Files.fill(v); }
+  document.addEventListener("scroll", ev => { const w = ev.target; if (w.classList && w.classList.contains("bs-dw")) edge(); }, { capture: true, passive: true });
+  addEventListener("resize", () => { if (here()) edge(); });
+  /* Esc closes the item it is pressed in, and leaves the focus on its line. */
+  document.addEventListener("keydown", ev => { const r = ev.key === "Escape" && here() && !dlg.open && ev.target.closest && ev.target.closest("#view .ln.open"); if (r){ ev.preventDefault(); line(r, false); r.firstElementChild.focus({ preventScroll: true }); } });
   addEventListener("storage", ev => { if (ev.key === KEY){ load(); paint(); } });
   const done = focus => { save(); paint(focus); };
   /* Anything that takes work away says so, and can be taken back. */
-  function gone(label, fn, focus){ const was = JSON.stringify({ cur, past, typing }); fn(); done(focus);
-    toast(label, { undo(){ const w = JSON.parse(was); cur = w.cur; past = w.past; typing = w.typing; done(); } }); }
+  function gone(label, fn, focus){ const was = JSON.stringify({ cur, past, typing, at }), c0 = lastChange(); fn(); const c1 = lastChange(); done(focus);
+    toast(label, { undo(){ const w = JSON.parse(was); if (c1 !== c0 && lastChange() === c1) undo({ quiet: true }); cur = w.cur; past = w.past; typing = w.typing; at = w.at; done(); } }); }
+  /* The split in hand, written into the books as a record. Empty bills are left out of it. False if the books cannot be written to. */
+  function record(label, quiet){
+    if (broken){ toast("Bring your records back first. Nothing is saved until then.", { tone: "neg" }); return false; }
+    const full = billsOf(cur).filter(b => !none(b)); if (full.length && full.length < billsOf(cur).length) setBills(full);
+    delete cur.ex; delete cur.kept; if (kept(cur)) return true;
+    const { tx, loans, named, ...r } = sound(cur); past = past.filter(b => b.id !== cur.id); save();
+    commit(label, d => { d.splits = d.splits || []; const i = d.splits.findIndex(x => x.id === r.id), rec = JSON.parse(JSON.stringify(r)); if (i >= 0) d.splits[i] = rec; else d.splits.push(rec); }, { quiet });
+    return true; }
+  /* The first bill is the split itself, so its parts are put there. */
+  function setBills(list){ const { id, more, people, ...first } = list[0]; ["name", "date", "photo", "items", "extras", "total"].forEach(k => { cur[k] = first[k]; }); cur.named = first.named; if (list.length > 1) cur.more = list.slice(1); else delete cur.more; at = Math.min(at, list.length - 1); }
 
   /* ---- what each press does ---- */
-  const itemOfBill = id => cur.items.find(i => i.id === id), extraOfBill = id => cur.extras.find(i => i.id === id);
+  const itemOfBill = id => itemsOf(cur).find(i => i.id === id), extraOfBill = id => billsOf(cur).flatMap(b => b.extras).find(i => i.id === id);
   function addPeople(text){ const names = String(text || "").split(/[,;\n]+/).map(n => n.trim().replace(/\s+/g, " ").slice(0, 30)).filter(Boolean); let n = 0, dup = "";
     names.forEach(name => { if (cur.people.some(p => p.name.toLowerCase() === name.toLowerCase())){ dup = name; return; } if (cur.people.length >= 30) return;
       const used = new Set(cur.people.map(p => p.c || 0)); let c = 0; while (used.has(c) && c < 40) c++; cur.people.push({ id: uid("p"), name, c }); n++; });
     if (!n && dup) toast(dup + " is already there."); return n; }
-  function take(r){ cur.items = r.items.map(i => ({ id: uid("i"), name: i.name, n: i.n, a: i.a, who: {} })); cur.extras = r.extras.map(x => ({ id: uid("x"), kind: x.kind, label: x.label || KIND[x.kind], a: x.a, pct: 0, how: x.kind === "other" ? "even" : "order", who: {} }));
-    cur.total = r.total || 0; if (!cur.named) cur.name = r.name || ""; if (r.date) cur.date = r.date; cur.tx = ""; cur.loans = []; delete cur.ex; typing = true; }
+  /* A receipt fills in the bill that is showing. In place of one already in the books, it is a split of its own. */
+  function take(r){ const b = now(); if (!many() && inBooks(cur)) Object.assign(cur, { id: uid("s"), tx: "", loans: [] });
+    b.items = r.items.map(i => ({ id: uid("i"), name: i.name, n: i.n, a: i.a, who: {} })); b.extras = r.extras.map(x => ({ id: uid("x"), kind: x.kind, label: x.label || KIND[x.kind], a: x.a, pct: 0, how: x.kind === "other" ? "even" : "order", who: {} }));
+    b.total = r.total || 0; if (!b.named) b.name = r.name || ""; if (r.date) b.date = r.date; delete cur.ex; typing = true; }
+  const nextUp = () => cur.people.length > 1 ? "even" : "person";
   const readSay = r => plural(r.items.length, "item") + " read. " + (r.fits ? `They add up to the receipt's ${r.total ? "total" : "subtotal"}.` : r.total ? "They do not add up to the receipt's total yet, so check the amounts." : "The total is added up from them.");
   async function photo(file){
     if (!file || reading) return;
     const job = reading = { say: "Opening the photo…", pct: 0 }; paint("stop");
     const say = (t, p) => { if (reading !== job) return; job.say = t; job.pct = p; const v = $("#view .bs-start"); if (!v) return; const h = v.querySelector(".bs-say"), m = v.querySelector(".bs-pct"); if (h && h.textContent !== t) h.textContent = t; if (m){ m.firstElementChild.style.width = Math.round(p * 100) + "%"; m.setAttribute("aria-valuenow", Math.round(p * 100)); } };
     try{ const r = await Reader.read(file, say); if (reading !== job) return; let pic = null; try{ pic = await Files.keep(file); }catch(e){} if (reading !== job) return;
-      reading = null; if (pic) cur.photo = pic;
-      if (r.items.length){ take(r); done("person"); toast(readSay(r), { ms: 6000, ...(r.fits ? {} : { tone: "neg" }) }); }
+      reading = null; if (pic) now().photo = pic;
+      if (r.items.length){ take(r); done(nextUp()); toast(readSay(r), { ms: 6000, ...(r.fits ? {} : { tone: "neg" }) }); }
       else { typing = true; done("add"); toast("No prices could be read from that photo. A flat, well lit one taken straight on works best. The items can also be typed in here.", { ms: 8000, tone: "neg" }); } }
     catch(e){ if (reading !== job) return; reading = null; paint("photo"); toast(e && e.said ? e.message : "That photo could not be read. Paste the text or type the items in.", { ms: 7000, tone: "neg" }); } }
   /* Reading again replaces the items, so it asks first if there are some. */
-  const replacing = (yes, what) => cur.items.length ? confirmDialog({ title: "Replace the items?", text: "The items and charges here now are replaced by what " + what + " says. The people stay.", action: "Replace them", danger: true }, yes) : yes();
-  const fresh = () => { cur = blank(); typing = false; open.clear(); };
-  function put(){ if (cur.items.length && !cur.ex) cur.kept = true, past = [cur, ...past.filter(b => b.id !== cur.id)].slice(0, MOST); }
+  const replacing = (yes, what) => now().items.length ? confirmDialog({ title: "Replace the items?", text: "The items and charges here now are replaced by what " + what + " says. The people stay.", action: "Replace them", danger: true }, yes) : yes();
+  const fresh = () => { cur = blank(); typing = false; at = 0; sel = "me"; open.clear(); };
+  /* Whatever is in hand when another is opened is saved first. The example is not. */
+  const put = () => !itemsOf(cur).length || cur.ex || record(title(cur) + " saved as a record", true);
+  const booked = b => inBooks(b) ? ", but not what was added to your books" : "";
+  const strike = (id, label) => commit(label, d => { d.splits = (d.splits || []).filter(r => r.id !== id); }, { quiet: true });
   function example(){ const id = () => uid("i"), ana = uid("p"), ben = uid("p"), all = { me: 1, [ana]: 1, [ben]: 1 };
     cur = { ...blank(), name: "Kanto Grill", ex: true, people: [{ id: "me", name: "You", c: 0 }, { id: ana, name: "Ana", c: 1 }, { id: ben, name: "Ben", c: 2 }], total: 145750,
       items: [{ id: id(), name: "Chicken inasal", n: 2, a: 37800, who: { me: 1, [ben]: 1 } }, { id: id(), name: "Pancit canton", n: 1, a: 28500, who: { ...all } }, { id: id(), name: "Garlic rice", n: 3, a: 13500, who: { ...all } }, { id: id(), name: "Grilled squid", n: 1, a: 34700, who: { [ana]: 1 } }, { id: id(), name: "Iced tea pitcher", n: 1, a: 18000, who: {} }],
       extras: [{ id: uid("x"), kind: "service", label: KIND.service, a: 13250, pct: 0, how: "order", who: {} }] }; typing = true; }
   /* The split in words, for a message. */
   function text(b){ const s = sums(b), list = x => x.items.map(i => i.it.name + (i.w > 1 && i.heads > 1 ? " ×" + i.w : "")).join(", ");
-    return [title(b) + ", " + fmtDate(b.date, true), "Total " + money(s.total), "", ...s.per.filter(x => x.total || x.items.length).map(x => (x.p.id === "me" ? "Me" : x.p.name) + ": " + money(x.total) + (x.items.length ? "\n   " + list(x) : "")), ...(s.rest.a ? ["Not split yet: " + money(s.rest.a)] : []), ...(b.extras.length ? ["", b.extras.map(x => x.label + " " + money(extraOf(x, s.sub)) + ", " + (x.how === "some" ? "only some" : x.how === "even" ? "shared equally" : "shared by what each had")).join("\n")] : [])].join("\n"); }
+    return [title(b) + ", " + fmtDate(b.date, true), "Total " + money(s.total), ...(s.bills.length > 1 ? s.bills.map((t, k) => "   " + billName(t.b, k) + ": " + money(t.total)) : []), "", ...s.per.filter(x => x.total || x.items.length).map(x => (x.p.id === "me" ? "Me" : x.p.name) + ": " + money(x.total) + (x.items.length ? "\n   " + list(x) : "")), ...(s.rest.a ? ["Not accounted for: " + money(s.rest.a)] : []), ...(s.bills.some(t => t.b.extras.length) ? ["", s.bills.flatMap(t => t.b.extras.map(x => x.label + " " + money(extraOf(x, t.sub)) + ", " + (x.how === "some" ? "only some" : x.how === "even" ? "shared equally" : "shared by what each had"))).join("\n")] : [])].join("\n"); }
+  /* ---- sending it ----
+     The files are made when the window opens, not when a button is pressed: a
+     browser lets a page share or copy only in the moment of the press. */
+  let out = null;
+  async function sending(){
+    const g = SplitSheet.grid(cur, sums(cur), title(cur)), job = out = { g, words: text(cur), cells: SplitSheet.cells(g), book: SplitSheet.xlsx(g), pic: null }, phone = sends(), b = (k, label, ic, first) => `<button type="button" class="btn btn-sm ${first ? "btn-tint" : ""}" data-act="bs-send" data-key="${k}" ${/^pic/.test(k) ? "disabled" : ""}>${icon(ic, 14)}${label}</button>`;
+    const row = (ic, name, about, btns) => `<div class="set-row">${icon(ic, 20)}<div class="t"><b>${name}</b><span>${about}</span></div><div class="bs-sb">${btns}</div></div>`;
+    openDialog(`<form data-form="keys" class="bs-send">${head("Share or export")}<div class="dlg-b"><div class="bs-pic" aria-busy="true"></div><div class="bs-sl">
+      ${row("image", "Picture", "The table as an image, for a chat or a post.", phone ? b("pic-share", "Share", "upload", true) + b("pic-save", "Save", "download") : b("pic-copy", "Copy", "copy", true) + b("pic-save", "Save", "download"))}
+      ${row("table", "Google Sheets or Excel", phone ? "A spreadsheet file, with its sums." : "Copy the cells and paste them into a sheet, or save the file.", phone ? b("book-share", "Share", "upload", true) + b("book-save", "Save", "download") : b("cells-copy", "Copy", "copy", true) + b("book-save", "Save", "download"))}
+      ${row("edit", "Words", "Who owes what, as a message.", phone ? b("words-share", "Share", "upload", true) + b("words-copy", "Copy", "copy") : b("words-copy", "Copy", "copy", true))}</div></div></form>`, "wide");
+    const box = dlg.querySelector(".bs-pic"), end = () => { box.removeAttribute("aria-busy"); };
+    try{ const pic = await SplitSheet.picture(g); if (out !== job) return; job.pic = pic; if (!box.isConnected) return; const u = URL.createObjectURL(pic), im = new Image(); im.alt = "The split as a table: " + g.names.map((n, i) => n + " " + money(g.s.per[i].total)).join(", "); im.onload = im.onerror = () => URL.revokeObjectURL(u); im.src = u; box.replaceChildren(im); end(); $$('[data-key^="pic-"]', dlg).forEach(x => { x.disabled = false; }); }
+    catch(e){ if (!box.isConnected) return; end(); box.innerHTML = `<p class="muted">The picture could not be made here. The spreadsheet and the words still can.</p>`; } }
+  async function send(what){
+    const o = out, [k, how] = what.split("-"); if (!o || (k === "pic" && !o.pic)) return;
+    const file = k === "pic" ? new File([o.pic], SplitSheet.fileName(o.g, "png"), { type: "image/png" }) : k === "book" ? new File([o.book], SplitSheet.fileName(o.g, "xlsx"), { type: SplitSheet.XLSX }) : null;
+    const keep = said => { download(file.name, file, file.type); toast(said || (k === "pic" ? "Picture saved." : "Spreadsheet saved. Excel opens it, and so does Google Sheets, from File › Import.")); };
+    if (how === "save") return keep();
+    if (how === "share"){ const what = file ? { files: [file] } : { text: o.words };
+      try{ if (file && navigator.canShare && !navigator.canShare(what)) throw new Error("This kind of file cannot be shared here."); await navigator.share(what); }
+      catch(e){ if (e && e.name === "AbortError") return; if (file) keep("This browser does not send " + (k === "pic" ? "pictures" : "spreadsheets") + " straight from an app, so it was saved. Attach it from your downloads."); else toast("It could not be shared from here. Copy it instead.", { tone: "neg" }); }
+      return; }
+    try{ if (k === "words") await navigator.clipboard.writeText(o.words);
+      else if (k === "pic") await navigator.clipboard.write([new ClipboardItem({ "image/png": o.pic })]);
+      else await navigator.clipboard.write([new ClipboardItem({ "text/html": new Blob([o.cells.html], { type: "text/html" }), "text/plain": new Blob([o.cells.text], { type: "text/plain" }) })]);
+      toast(k === "cells" ? "Copied. Paste it into a blank Google Sheet or Excel sheet." : k === "pic" ? "Picture copied. Paste it into a chat." : "Copied. Paste it into a message."); }
+    catch(e){ if (k === "words") openDialog(`<form data-form="keys">${head("The split")}<div class="dlg-b"><textarea class="input" rows="12" readonly autofocus aria-label="The split, to copy">${esc(o.words)}</textarea></div></form>`); else toast("This browser would not copy it. Save it instead.", { tone: "neg" }); } }
   const toRow = q => { const el = $(q); if (el) el.scrollIntoView({ block: "center", behavior: reduceMotion() ? "auto" : "smooth" }); return el; };
   const step = (el, by) => { const it = itemOfBill(el.dataset.id), k = el.dataset.key; if (!it) return; const v = Math.max(0, Math.min(99, (it.who[k] || 0) + by)); if (v) it.who[k] = v; else delete it.who[k]; done(); };
   const acts = {
@@ -5758,35 +6023,49 @@ const Splitter = (() => {
     "bs-paste": () => openDialog(`<form data-form="bs-paste">${head("Paste the receipt's text")}<div class="dlg-b"><p class="muted">On a phone, press and hold the words in a photo, choose Select all, then Copy. Google Lens does the same. Prices can be beside the items or below them.</p>${field("Text", `<textarea class="input" name="text" rows="9" placeholder="Iced tea 80.00&#10;Pizza 340.00&#10;Total 420.00" autofocus></textarea>`, { full: true })}<div class="err" role="alert"></div></div>${foot("Read it")}</form>`),
     "bs-type": () => { typing = true; paint("add"); },
     "bs-example": () => { example(); done("person"); window.scrollTo(0, 0); },
-    "bs-auto": () => gone("The total is added up from the items.", () => { cur.total = 0; }, "extra"),
-    "bs-keep": () => { gone(title(cur) + " is kept under Earlier splits.", () => { put(); fresh(); }, "photo"); window.scrollTo(0, 0); },
-    "bs-leave": () => { const none = bare(cur), what = cur.ex ? "Example closed." : !cur.items.length ? "Cancelled." : title(cur) + (cur.kept ? " deleted." : " discarded.") + (inBooks(cur) ? " What was added to your books stays." : "");
-      if (none){ fresh(); done("photo"); } else gone(what, fresh, "photo"); window.scrollTo(0, 0); },
-    "bs-again": el => { const b = past.find(x => x.id === el.dataset.id); if (!b) return; put(); past = past.filter(x => x.id !== b.id); cur = b; cur.kept = true; typing = true; open.clear(); done(); window.scrollTo(0, 0); },
-    "bs-del": el => { const b = past.find(x => x.id === el.dataset.id); if (!b) return; gone(title(b) + " deleted." + (inBooks(b) ? " What was added to your books stays." : ""), () => { past = past.filter(x => x.id !== b.id); }); },
-    "bs-known": el => { addPeople(el.dataset.key); done("person"); },
-    "bs-drop": el => { const id = el.dataset.id, p = cur.people.find(x => x.id === id); if (!p || id === "me") return; const had = [...cur.items, ...cur.extras].some(i => i.who[id]), go = () => { cur.people = cur.people.filter(x => x !== p); [...cur.items, ...cur.extras].forEach(i => { delete i.who[id]; }); open.delete(id); }; if (had) gone(p.name + " removed.", go, "person"); else { go(); done("person"); } },
+    "bs-auto": () => gone("The total is added up from the items.", () => { now().total = 0; }, "extra"),
+    /* The bills: which one is showing, one more, and one fewer. */
+    "bs-bill": el => { at = Math.max(0, Math.min(billsOf(cur).length - 1, +el.dataset.key || 0)); paint(); if (/^s:/.test(el.dataset.k || "")) toRow("#view .bs-bill"); },
+    "bs-another": () => { if (billsOf(cur).length >= BILLS) return; cur.more = [...(cur.more || []), newBill(now().date)]; at = cur.more.length; delete cur.ex; typing = true; done("f:name"); toRow("#view .bs-bill"); },
+    "bs-unbill": () => { if (!many()) return; const b = now(), k = at, go = () => setBills(billsOf(cur).filter((x, i) => i !== k)); if (none(b)){ go(); done("another"); } else gone(billName(b, k) + " removed from this split.", go, "another"); },
+    "bs-record": () => { const back = holding(), name = title(cur), was = !!recordOf(cur); if (!record(name + (was ? " saved" : " saved as a record"), true)) return; back("share"); toast(was ? name + " saved." : name + " saved as a record. No balance has changed.", { undo: true }); },
+    "bs-keep": () => { if (broken) return record(); const name = title(cur); gone(name + " is saved, under Saved splits.", () => { if (put()) fresh(); }, "photo"); window.scrollTo(0, 0); },
+    "bs-leave": () => { const r = recordOf(cur), empty = bare(cur), what = cur.ex ? "Example closed." : !itemsOf(cur).length ? "Cancelled." : title(cur) + (cur.kept || r ? " deleted" : " discarded") + booked(cur) + ".";
+      if (empty){ fresh(); done("photo"); } else gone(what, () => { if (r) strike(r.id, title(cur) + " deleted"); fresh(); }, "photo"); window.scrollTo(0, 0); },
+    "bs-again": el => { const id = el.dataset.id, from = saved().find(x => x.b.id === id); if (!from || !put()) return; const b = JSON.parse(JSON.stringify(from.b)); past = past.filter(x => x.id !== id); cur = b; if (from.old) cur.kept = true; typing = true; at = 0; open.clear(); done(); window.scrollTo(0, 0); },
+    "bs-del": el => { const x = saved().find(x => x.b.id === el.dataset.id); if (!x) return; gone(title(x.b) + " deleted" + booked(x.b) + ".", () => { if (x.old) past = past.filter(b => b.id !== x.b.id); else strike(x.b.id, title(x.b) + " deleted"); }); },
+    "bs-all-old": () => { allOld = !allOld; paint(); },
+    "bs-drop": el => { const id = el.dataset.id, p = cur.people.find(x => x.id === id); if (!p || id === "me") return; const had = linesOf(cur).some(i => i.who[id]), go = () => { cur.people = cur.people.filter(x => x !== p); linesOf(cur).forEach(i => { delete i.who[id]; }); open.delete(id); }; if (had) gone(p.name + " removed.", go, "person"); else { go(); done("person"); } },
     "bs-who": el => { const it = itemOfBill(el.dataset.id), k = el.dataset.key; if (!it) return; if (it.who[k]) delete it.who[k]; else it.who[k] = 1; done(); },
+    /* Whoever is picked comes to the middle of the bar, so the ones on either side are always there to press. */
+    "bs-pick": el => { sel = el.dataset.key; paint(); const w = $("#view .bs-dw"), on = w && $('[aria-pressed="true"]', w); if (on && w.scrollWidth > w.clientWidth) w.scrollTo({ left: on.offsetLeft - w.offsetLeft - (w.clientWidth - on.offsetWidth) / 2, behavior: reduceMotion() ? "auto" : "smooth" }); },
+    /* An item opened to show everyone. Opening one closes the one before it.
+       If there is no room for it where it would be, the lines change at once and
+       the page moves instead, so what was pressed stays in sight. */
+    "bs-line": el => { const r = el.parentElement, it = itemOfBill(el.dataset.id), top = () => r.getBoundingClientRect().top; if (!it) return; if (open.has(it.id)) return line(r, false);
+      const z = zoomNow(), was = $$("#view .ln.open"), body = r.lastElementChild.firstElementChild, y = top(), end = y - was.filter(x => x.offsetTop < r.offsetTop).reduce((a, x) => a + x.lastElementChild.getBoundingClientRect().height, 0);
+      body.innerHTML = everyone(it); const to = Math.max(88 * z, Math.min(end, innerHeight - 20 * z - el.getBoundingClientRect().height - body.scrollHeight * z)), now = Math.abs(to - end) > 1;
+      itemsOf(cur).forEach(i => open.delete(i.id)); was.forEach(x => line(x, false, now)); line(r, true, now);
+      if (now){ scrollBy({ top: top() - y, behavior: "instant" }); scrollBy({ top: top() - to, behavior: reduceMotion() ? "instant" : "smooth" }); } },
     "bs-less": el => step(el, -1), "bs-plus": el => step(el, 1),
     "bs-all": el => { const it = itemOfBill(el.dataset.id); if (!it) return; const every = cur.people.every(p => it.who[p.id]); it.who = every ? {} : Object.fromEntries(cur.people.map(p => [p.id, it.who[p.id] || 1])); done(); },
-    "bs-even": () => { const some = cur.items.some(i => Object.keys(i.who).length), go = () => cur.items.forEach(it => { it.who = Object.fromEntries(cur.people.map(p => [p.id, 1])); }); if (some) gone("Everyone has an equal part of everything.", go, "share"); else { go(); done("share"); } },
+    "bs-even": () => { const b = now(), some = b.items.some(i => Object.keys(i.who).length), go = () => b.items.forEach(it => { it.who = Object.fromEntries(cur.people.map(p => [p.id, 1])); }); if (some) gone("Everyone has an equal part of " + (many() ? billName(b, at) : "everything") + ".", go, "share"); else { go(); done("share"); } },
     "bs-open": el => { const id = el.dataset.id, on = !open.has(id); on ? open.add(id) : open.delete(id); el.setAttribute("aria-expanded", String(on)); el.nextElementSibling.classList.toggle("open", on); },
-    "bs-to": el => { if (el.dataset.key === "person"){ const i = $('#view [data-k="person"]'); if (i) i.focus(); return; } const it = cur.items.find(i => !cur.people.some(p => i.who[p.id])), r = it && toRow(`#view [data-item="${it.id}"]`); if (r){ const b = r.querySelector(".bs-c"); if (b) b.focus({ preventScroll: true }); } },
+    "bs-to": el => { if (el.dataset.key === "person"){ const i = $('#view [data-k="person"]'); if (i) i.focus(); return; } const it = itemsOf(cur).find(i => !cur.people.some(p => i.who[p.id])), k = it ? billsOf(cur).findIndex(b => b.items.includes(it)) : at; if (k !== at){ at = k; paint(); } if (!it) return; const at1 = `#view [data-item="${it.id}"]`, b = $(at1 + " > button"); if (b && !phone() && !open.has(it.id)) acts["bs-line"](b); else toRow(at1); if (b) b.focus({ preventScroll: true }); },
     "bs-item": el => { const it = itemOfBill(el.dataset.id); if (!it) return; openDialog(`<form data-form="bs-item" data-id="${it.id}">${head("Edit item")}<div class="dlg-b">${amountBox(fromCents(it.a), { label: "Price for all" })}<div class="fields">${field("Item", `<input class="input" name="name" value="${esc(it.name)}" autocomplete="off" maxlength="60" required>`)}${field("How many", `<input class="input" name="n" inputmode="numeric" value="${it.n}" autocomplete="off" maxlength="2">`)}</div><div class="err" role="alert"></div></div>${foot("Save", `<button type="button" class="btn btn-ghost btn-danger" data-act="bs-out" data-id="${it.id}">${icon("trash", 14)}Remove</button>`)}</form>`); },
-    "bs-out": el => { const id = el.dataset.id, x = itemOfBill(id) || extraOfBill(id); closeDialog(); if (x) gone((x.name || x.label) + " removed.", () => { cur.items = cur.items.filter(i => i !== x); cur.extras = cur.extras.filter(i => i !== x); typing = true; }); },
+    "bs-out": el => { const id = el.dataset.id, x = itemOfBill(id) || extraOfBill(id); closeDialog(); if (x) gone((x.name || x.label) + " removed.", () => { billsOf(cur).forEach(b => { b.items = b.items.filter(i => i !== x); b.extras = b.extras.filter(i => i !== x); }); typing = true; }); },
     "bs-extra": el => { const x = extraOfBill(el.dataset.id) || { id: "", kind: "service", label: "", a: 0, pct: 0, how: "order", who: {} };
       openDialog(`<form data-form="bs-extra" data-id="${x.id}">${head(x.id ? "Edit " + esc(x.label.toLowerCase()) : "Add to the bill")}<div class="dlg-b"><div class="fields">
         ${field("What", `<select class="input" name="kind" autofocus>${options(Object.entries(KIND), x.kind)}</select>`)}${field("Amount, or a % of the items", `<input class="input" name="v" inputmode="text" value="${x.pct ? x.pct + "%" : x.a ? fromCents(x.a) : ""}" placeholder="150.00 or 10%" autocomplete="off">`)}
         <div class="field full"><span>Shared</span><div class="seg" role="radiogroup" aria-label="How it is shared">${Object.entries(HOW).map(([k, l]) => `<label><input type="radio" name="how" value="${k}" ${x.how === k ? "checked" : ""}><span>${l}</span></label>`).join("")}</div><small class="how-order">Whoever ordered more pays more of it.</small><small class="how-even">The same for each person.</small><small class="how-some">For a senior or PWD discount, or a fee that is one person's.</small></div>
-        <div class="field full how-some"><span>Whose</span><div class="bs-w wrap">${cur.people.map(p => `<label class="bs-c"><input type="checkbox" name="who" value="${p.id}" ${x.who[p.id] ? "checked" : ""}>${icon("check", 15)}${esc(p.name)}</label>`).join("")}</div></div></div>
+        <div class="field full how-some"><span>Whose</span><div class="bs-w">${cur.people.map(p => `<label class="bs-c"><input type="checkbox" name="who" value="${p.id}" ${x.who[p.id] ? "checked" : ""}>${icon("check", 15)}${esc(p.name)}</label>`).join("")}</div></div></div>
         <div class="err" role="alert"></div></div>${foot(x.id ? "Save" : "Add", x.id ? `<button type="button" class="btn btn-ghost btn-danger" data-act="bs-out" data-id="${x.id}">${icon("trash", 14)}Remove</button>` : "")}</form>`); },
-    "bs-share": async () => { const t = text(cur); if (sends()){ try{ await navigator.share({ text: t }); return; }catch(e){ if (e && e.name === "AbortError") return; } }
-      try{ await navigator.clipboard.writeText(t); toast("Copied. Paste it into a message."); }catch(e){ openDialog(`<form data-form="keys">${head("The split")}<div class="dlg-b"><textarea class="input" rows="12" readonly autofocus aria-label="The split, to copy">${esc(t)}</textarea></div></form>`); } },
-    "bs-book": () => { const s = sums(cur); if (s.rest.items.length){ acts["bs-to"]({ dataset: { key: "item" } }); return toast(plural(s.rest.items.length, "item") + (s.rest.items.length === 1 ? " has" : " have") + " nobody yet. Choose who had " + (s.rest.items.length === 1 ? "it" : "them") + " first."); }
-      if (s.rest.a) return toast(money(s.rest.a) + " has nobody to pay it yet. Choose who it is for first."); if (!needAccount()) return;
-      const me = s.per.find(x => x.p.id === "me"), others = s.per.filter(x => x.p.id !== "me" && x.total > 0), cats = S.categories.filter(c => c.kind === "expense"), g = guessCat(cur.name, "expense") || (catOf("dining") ? "dining" : "") || (cats[0] || {}).id || "";
+    "bs-share": () => { sending(); }, "bs-send": el => { send(el.dataset.key); },
+    "bs-book": () => { const s = sums(cur); if (s.rest.items.length){ acts["bs-to"]({ dataset: { key: "item" } }); return toast(plural(s.rest.items.length, "item") + " not accounted for. Choose who had " + (s.rest.items.length === 1 ? "it" : "them") + " first."); }
+      if (s.rest.a) return toast(money(s.rest.a) + " not accounted for. Choose who it is for first."); if (!needAccount()) return;
+      const me = s.per.find(x => x.p.id === "me"), others = s.per.filter(x => x.p.id !== "me" && x.total > 0), cats = S.categories.filter(c => c.kind === "expense"), g = guessCat(title(cur), "expense") || (catOf("dining") ? "dining" : "") || (cats[0] || {}).id || "";
       openDialog(`<form data-form="bs-book" class="bs-book">${head("Add to your books")}<div class="dlg-b">
-        ${others.length ? `<div class="seg" role="radiogroup" aria-label="What you paid"><label><input type="radio" name="paid" value="all" checked><span>I paid the whole bill</span></label><label><input type="radio" name="paid" value="mine"><span>I paid only my share</span></label></div>` : ""}
+        ${others.length ? `<div class="seg" role="radiogroup" aria-label="What you paid"><label><input type="radio" name="paid" value="all" checked><span>${many() ? "I paid all the bills" : "I paid the whole bill"}</span></label><label><input type="radio" name="paid" value="mine"><span>I paid only my share</span></label></div>` : ""}
         <div class="bs-bk"><div class="sw-row"><span class="grow"><b>Your share</b><small>${me.total > 0 ? "Added as an expense" : "Nothing to add: you had none of it"}</small></span><b>${num(me.total)}</b></div>
         ${others.map(x => `<label class="sw-row bs-owe"><span class="grow"><b>${esc(x.p.name)} owes you</b><small>Added as a loan</small></span><b>${num(x.total)}</b><input type="checkbox" class="switch" role="switch" name="owe" value="${x.p.id}" checked aria-label="${esc(x.p.name)} owes you ${esc(money(x.total))}"></label>`).join("")}</div>
         ${others.length ? `<p class="muted bs-owe">Switch off anyone who has already paid you back.</p>` : ""}
@@ -5799,33 +6078,33 @@ const Splitter = (() => {
     "bs-person"(fd, form){ if (!String(fd.get("name") || "").trim()) return; const n = addPeople(fd.get("name")); form.querySelector("input").value = ""; if (n) done("person"); },
     "bs-add"(fd, form){ const name = String(fd.get("name") || "").trim(), a = toCents(fd.get("amount")), raw = String(fd.get("n") || "").trim(), n = raw ? parseInt(raw, 10) : 1;
       if (!name && !String(fd.get("amount") || "").trim()) return; if (!name) return fail(form, "Say what the item is."); if (!(a > 0)) return fail(form, "Enter its price."); if (!(n >= 1)) return fail(form, "How many has to be a whole number.");
-      form.querySelectorAll("input").forEach(i => { i.value = ""; }); cur.items.push({ id: uid("i"), name, n, a, who: {} }); done("add"); },
+      form.querySelectorAll("input").forEach(i => { i.value = ""; }); now().items.push({ id: uid("i"), name, n, a, who: {} }); done("add"); },
     "bs-item"(fd, form){ const it = itemOfBill(form.dataset.id), name = String(fd.get("name") || "").trim(), a = toCents(fd.get("amount")), n = parseInt(fd.get("n"), 10) || 1; if (!it) return closeDialog();
       if (!(a > 0)) return fail(form, "Enter its price."); if (!name) return fail(form, "Say what the item is."); if (n < 1) return fail(form, "How many has to be a whole number.");
       Object.assign(it, { name, a, n }); if (n === 1) Object.keys(it.who).forEach(k => { it.who[k] = 1; }); closeDialog(); done(); },
     "bs-extra"(fd, form){ const old = extraOfBill(form.dataset.id), kind = KIND[fd.get("kind")] ? fd.get("kind") : "other", raw = String(fd.get("v") || "").trim(), pct = /%$/.test(raw) ? parseFloat(raw) : 0, a = pct ? 0 : Math.abs(toCents(raw)), how = HOW[fd.get("how")] ? fd.get("how") : "order", who = Object.fromEntries(fd.getAll("who").map(k => [k, 1]));
       if (!(pct > 0 && pct <= 100) && !(a > 0)) return fail(form, "Enter an amount, or a percentage such as 10%."); if (how === "some" && !Object.keys(who).length) return fail(form, "Choose whose it is.");
-      const x = { kind, label: old && old.kind === kind ? old.label : KIND[kind], a, pct, how, who: how === "some" ? who : {} }; if (old) Object.assign(old, x); else cur.extras.push({ id: uid("x"), ...x }); closeDialog(); done(); },
-    "bs-paste"(fd, form){ const r = Receipt.parse(String(fd.get("text") || "").split(/\r?\n/).slice(0, 400), today()); if (!r.items.length) return fail(form, "No items with prices were found in that text."); closeDialog(); replacing(() => { take(r); done("person"); toast(readSay(r), { ms: 6000 }); }, "the text"); },
+      const x = { kind, label: old && old.kind === kind ? old.label : KIND[kind], a, pct, how, who: how === "some" ? who : {} }; if (old) Object.assign(old, x); else now().extras.push({ id: uid("x"), ...x }); closeDialog(); done(); },
+    "bs-paste"(fd, form){ const r = Receipt.parse(String(fd.get("text") || "").split(/\r?\n/).slice(0, 400), today()); if (!r.items.length) return fail(form, "No items with prices were found in that text."); closeDialog(); replacing(() => { take(r); done(nextUp()); toast(readSay(r), { ms: 6000 }); }, "the text"); },
     "bs-book"(fd, form){ const s = sums(cur), me = s.per.find(x => x.p.id === "me"), all = fd.get("paid") === "all", owe = new Set(fd.getAll("owe")), date = fd.get("date") || today(), accountId = String(fd.get("accountId") || ""), category = String(fd.get("category") || ""), now = new Date().toISOString();
       const lent = all ? s.per.filter(x => x.p.id !== "me" && x.total > 0 && owe.has(x.p.id)) : [], mine = me.total > 0; if (!accountId) return fail(form, "Choose an account."); if (!mine && !lent.length) return fail(form, "There is nothing to add: no share of yours, and nobody who owes you.");
-      const b = cur, name = title(b), tx = mine ? uid("t") : "", loans = lent.map(x => ({ id: uid("l"), x })); closeDialog(); b.tx = tx; b.loans = loans.map(l => l.id); save();
+      const b = cur, name = title(b), pics = photos([b]), rest = b.people.filter(p => p.id !== "me").map(p => p.name).join("/"), tx = mine ? b.id + "-me" : "", loans = lent.map(x => ({ id: b.id + "-" + x.p.id, x })); closeDialog(); b.tx = tx; b.loans = loans.map(l => l.id); save();
       commit((mine ? "Your share of " + name + " added" : name + " added") + (loans.length ? ", and " + plural(loans.length, "loan") : ""), d => { d.settings.lastAccount = accountId;
-        if (mine){ const e = { id: tx, created: now, kind: "expense", amount: me.total, date, desc: name, note: s.per.length > 1 ? "My share of " + money(s.total) + ", split " + s.per.length + " ways" : "", category, accountId, toAccountId: "" }; if (b.photo) e.files = [b.photo]; d.tx.push(e); }
+        if (mine){ const e = { id: tx, created: now, kind: "expense", amount: me.total, date, desc: name, note: s.per.length > 1 ? "My share of " + money(s.total) + ", split with " + rest : "", category, accountId, toAccountId: "" }; if (pics.length) e.files = pics; d.tx.push(e); }
         loans.forEach(({ id, x }) => { d.loans.push({ id, dir: "lent", person: x.p.name, principal: x.total, date, due: "", note: "Share of " + name, accountId, interest: null });
           d.tx.push({ id: uid("t"), created: now, kind: "lend", amount: x.total, date, desc: "", note: "", category: "", accountId, toAccountId: "", loanId: id }); }); }); }
   };
-  function change(el){ const k = el.dataset.key, v = el.value.trim();
-    if (k === "total"){ const a = v ? toCents(v) : 0, s = sums(cur); if (v && !(a > 0)){ toast("The total is an amount above zero, or empty to add it up from the items.", { tone: "neg" }); el.value = totalSaid(s); return; } cur.total = a === s.total ? 0 : a; }
-    else if (k === "date") cur.date = v || today(); else { cur.name = v; cur.named = !!v; }
+  function change(el){ const k = el.dataset.key, v = el.value.trim(), b = now();
+    if (k === "total"){ const a = v ? toCents(v) : 0, s = sums(cur).bills[at]; if (v && !(a > 0)){ toast("The total is an amount above zero, or empty to add it up from the items.", { tone: "neg" }); el.value = totalSaid(s); return; } b.total = a === s.total ? 0 : a; }
+    else if (k === "date") b.date = v || today(); else { b.name = v; b.named = !!v; }
     /* The page is drawn again once the focus has moved on, so it lands where it was going. */
     save(); setTimeout(() => paint(), 0); }
-  return { view, action, settle, photo, change, moves, acts, forms, sums, share, text, load: () => { load(); paint(); },
-    files: () => [cur, ...past].map(b => b.photo).filter(Boolean),
-    /* For undoing Erase: all the splits as they stand, and putting them back. One begun since then is kept, under Earlier splits. */
+  return { view, action, settle, photo, change, moves, acts, forms, sums, share, text, title, photos, load: () => { load(); paint(); },
+    files: () => photos([cur, ...past, ...(S.splits || [])]),
+    /* For undoing Erase: the split in hand and those on this device only, and putting them back. One begun since then is kept, under Saved splits. */
     copy: () => ({ cur: JSON.stringify(cur), past: JSON.stringify(past) }),
-    restore(c){ const since = (bare(cur) ? [] : [cur]).concat(past); cur = JSON.parse(c.cur); past = since.concat(JSON.parse(c.past)).slice(0, MOST); typing = false; open.clear(); save(); },
-    erase(){ cur = blank(); past = []; typing = false; open.clear(); save(); } };
+    restore(c){ const since = (bare(cur) ? [] : [cur]).concat(past); cur = JSON.parse(c.cur); past = since.concat(JSON.parse(c.past)).slice(0, MOST); typing = false; at = 0; open.clear(); save(); },
+    erase(){ cur = blank(); past = []; typing = false; at = 0; open.clear(); save(); } };
 })();
 
 /* ---- More, on a phone: the pages not in the tab bar, in one panel ----
@@ -6317,11 +6596,17 @@ function importFile(file){
    nothing here goes unless the file says it was deleted. Two categories with
    the same name become one. Sample figures are only ever replaced, never
    mixed with real ones. */
+/* Bill splits saved as records are somebody's own, even over sample figures or
+   an otherwise empty app, so books that replace those take them along. */
+function carrySplits(next){
+  const mine = (S.meta && S.meta.sample) || !(S.tx.length || S.accounts.length) ? S.splits || [] : [], have = new Set((next.splits || []).map(b => b.id));
+  return mine.length ? { ...next, splits: [...(next.splits || []), ...mine.filter(b => !have.has(b.id))] } : next;
+}
 let pendingImport = null;
 function importAsk(next, what, files){
   pendingImport = { next, what, files }; const sample = !!(S.meta && S.meta.sample), n = v => (v || []).length.toLocaleString();
   openDialog(`<form data-form="import-how">${head("Bring in " + esc(what))}<div class="dlg-b">
-    <p class="muted">It holds ${n(next.accounts)} accounts, ${n(next.tx)} entries, ${n(next.loans)} loans and ${n(next.items)} items.</p>
+    <p class="muted">It holds ${n(next.accounts)} accounts, ${n(next.tx)} entries, ${n(next.loans)} loans and ${n(next.items)} items${(next.splits || []).length ? ", and " + n(next.splits) + " saved bill split" + (next.splits.length === 1 ? "" : "s") : ""}.</p>
     <div class="seg" role="radiogroup" aria-label="How to bring it in"><label><input type="radio" name="how" value="merge" ${sample ? "disabled" : "checked"}><span>Merge</span></label><label><input type="radio" name="how" value="replace" ${sample ? "checked" : ""}><span>Replace</span></label></div>
     <p class="import-say" role="status"></p>
     <div class="err" role="alert"></div></div>${foot("Import")}</form>`);
@@ -6346,7 +6631,7 @@ function importApply(next, how, what, files, o = {}){
   if (broken) return mend(() => { importApply(next, how, what, files, { quiet: true }); render(); toast("Your records are back: " + holds({ tx: S.tx.length, accounts: S.accounts.length }) + "."); });
   if (how === "merge"){ const m = mergeImport(S, next), added = m.tx.length - S.tx.length;
     commit("Merged " + what + ": " + (added === 1 ? "1 new entry" : added.toLocaleString() + " new entries"), () => { S = m; }); }
-  else commit("Imported " + next.tx.length.toLocaleString() + " entries", () => { S = next; }, o);
+  else commit("Imported " + next.tx.length.toLocaleString() + " entries", () => { S = carrySplits(next); }, o);
   if (files) Files.unpack(files).then(n => { if (n) toast((n === 1 ? "1 file" : n + " files") + " came with it."); }, () => toast("The entries came across, but this browser could not store their files.", { tone: "neg" }));
   applyTheme(); go("overview");
 }
@@ -6659,7 +6944,7 @@ function syncPanel(){
       ${setRow("The gist", "Private, on your account. Every device reads and writes this one file.", `<a class="btn btn-sm btn-ghost" href="https://gist.github.com/${encodeURIComponent(sync.gist)}" target="_blank" rel="noopener noreferrer">Open on GitHub</a>`)}
       ${setRow("Disconnect", "Removes the token from this device. The gist and your other devices are not touched.", `<button class="btn btn-sm btn-danger" data-act="sync-off">Disconnect</button>`)}
     </section>
-    <p class="fine">Accounts, entries, loans, categories and limits sync. Theme, density, currency and the chosen period stay with each device. Photos and files stay on the device they were added on. An entry changed on two devices keeps the later change; one deleted on either stays deleted.</p>`;
+    <p class="fine">Accounts, entries, loans, categories, limits and saved bill splits sync. Theme, density, currency and the chosen period stay with each device. Photos and files stay on the device they were added on. An entry changed on two devices keeps the later change; one deleted on either stays deleted.</p>`;
 }
 /* =============================================================================
    10c. SAFE KEEPING - what stands between the records and losing them.
@@ -6679,7 +6964,7 @@ const care = {
     try{ if (Object.keys(c).length) localStorage.setItem(CARE, JSON.stringify(c)); else localStorage.removeItem(CARE); }catch(e){} }
 };
 /* Somebody's own records: not sample figures, not an empty app, and readable. */
-const ownBooks = () => !broken && !(S.meta && S.meta.sample) && !!(S.accounts.length || S.tx.length || S.loans.length || (S.items || []).length);
+const ownBooks = () => !broken && !(S.meta && S.meta.sample) && !!(S.accounts.length || S.tx.length || S.loans.length || (S.items || []).length || (S.splits || []).length);
 
 /* ---- two windows ----
    Every change is saved as it is made, so what another window saved is this
@@ -7059,9 +7344,9 @@ const ACT = {
   "import": () => $("#file").click(),
   /* Replacing the books switches sync off first, so the gist and the other
      devices keep their records. */
-  "sample": () => { const apply = () => { if (syncOn()){ sync = {}; saveSync(); } commit("Sample data loaded", () => { S = sampleData(); }); go("overview"); };
+  "sample": () => { const apply = () => { if (syncOn()){ sync = {}; saveSync(); } commit("Sample data loaded", () => { S = carrySplits(sampleData()); }); go("overview"); };
     if (!S.tx.length && !S.accounts.length && !syncOn()) apply(); else confirmDialog({ title: "Load sample data?", text: "This replaces everything on this device with invented figures. You can undo it straight after." + (syncOn() ? " Sync is switched off here first, so your gist and other devices keep their records." : ""), action: "Replace with sample", danger: true }, apply); },
-  "erase": () => confirmDialog({ title: "Erase everything?", text: "Every account, entry, loan, budget, bill split, photo, file and automatic copy on this device is removed. You can undo it until the app is closed. Export a backup first if you might want your records back later; bill splits are not in it." + (syncOn() ? " Sync is switched off here first, so your gist and other devices keep their records." : ""), action: "Erase everything", danger: true },
+  "erase": () => confirmDialog({ title: "Erase everything?", text: "Every account, entry, loan, budget, bill split, photo, file and automatic copy on this device is removed. You can undo it until the app is closed. Export a backup first if you might want your records back later; a bill split not saved as a record is not in it." + (syncOn() ? " Sync is switched off here first, so your gist and other devices keep their records." : ""), action: "Erase everything", danger: true },
     () => { const keep = S.settings; if (syncOn()){ sync = {}; saveSync(); } commit("Everything erased", () => { S = blank(); S.settings = { ...S.settings, ...keep }; }, { split: Splitter.copy() }); Splitter.erase(); Files.erase(); Copies.erase(true); go("overview"); }),
   "open-account": el => { if (adlg.open) adlg.close(); drill({ account: el.dataset.id }); },
   "open-category": el => drill({ kind: "expense", category: el.dataset.id }),
@@ -7633,7 +7918,7 @@ function moveIn(){
   const d = spendlyHere(); if (!d) return null;
   let next; try{ next = fromSpendly(d); }catch(e){ return null; }
   next.meta.moved = new Date().toISOString();
-  S = next; past.length = 0; future.length = 0; log.length = 0;
+  S = carrySplits(next); past.length = 0; future.length = 0; log.length = 0;
   try{ localStorage.removeItem(JOURNAL); }catch(e){}
   if (!save()) return null;
   primeSigs(); bump();
@@ -7702,14 +7987,14 @@ setTimeout(Files.sweep, 4000);
 /* The copies: found at once if they are needed now, and today's made shortly. */
 if (broken) Copies.look().then(() => { if (broken) render(); }); setTimeout(Copies.begin, broken ? 0 : 5000); setTimeout(Keep.look, 1500);
 /* For synctest.js: read the books back from storage, as a reload would. */
-Object.defineProperty(window, "__opus", { value: Object.freeze({ merge: mergeBooks, model: Model, receipt: Receipt, reader: Reader, splitter: Splitter, copies: Copies, sweep: Files.sweep, reload: reread }) });
+Object.defineProperty(window, "__opus", { value: Object.freeze({ merge: mergeBooks, model: Model, receipt: Receipt, reader: Reader, splitter: Splitter, splitSheet: SplitSheet, copies: Copies, sweep: Files.sweep, reload: reread }) });
 })();
 </script>
 <script>
 /* The build, stamped. The earlier build's Settings › About › "Check for a
    newer version" reads this line from the server and reloads when it differs,
    which is how a phone still on that build is brought onto this one. */
-var APP_BUILD = "spendly-20261224-1649";
+var APP_BUILD = "spendly-20261231-1546";
 /* Offline: the service worker keeps a copy of this page, so it opens with no
    signal, and fetches any newer copy in the background for next time. A
    worker cannot register from file://, which is how this file is opened on a
