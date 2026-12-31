@@ -20,9 +20,13 @@ if (repeatsIn || repeated.length) setTimeout(() => toast(repeatsIn ? (repeatsIn 
 /* A new size needs a new painting. The small pictures of the drawn scenes are made once, after the first paint. */
 { let t = 0; addEventListener("resize", () => { clearTimeout(t); t = setTimeout(() => { try{ Scene.paint(); }catch(e){} }, 220); }); }
 setTimeout(() => { try{ Scene.previews(); }catch(e){} }, 400);
-/* A new day adds a new day's interest. */
-setInterval(() => { const c = catchUp(), a = accrue(), r = repeatTick(); if (a){ save(); bump(); } if (a || r) render(); else if (c) showCaught(); }, 10 * 60 * 1000);
-document.addEventListener("visibilitychange", () => { if (document.visibilityState !== "visible") return; const c = catchUp(), a = accrue(), r = repeatTick(); if (a){ save(); bump(); } if (a || r) render(); else if (c || stale) freshen(); });
+/* A new day adds what repeats on it and then its interest, in the order a
+   start does, and moves "Today" and the month on even when it adds nothing. It
+   is looked at when the app comes back into view and each minute while in view. */
+function lookAgain(){ const c = catchUp(), r = repeatTick(), a = accrue(); if (a){ save(); bump(); } if (a || r) render(); else if (c || stale || dayDrawn !== today()) showCaught(); }
+setInterval(lookAgain, 10 * 60 * 1000);
+setInterval(() => { if (!document.hidden && dayDrawn !== today()) lookAgain(); }, 60 * 1000);
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") lookAgain(); });
 /* Sync runs itself once it is on: soon after a change, when this window comes
    back, when the connection does, and every few minutes while it is in view. */
 document.addEventListener("focusout", () => setTimeout(() => { if (stale && !typingInView()) freshen(); }, 0));

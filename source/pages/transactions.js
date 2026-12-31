@@ -15,11 +15,11 @@ function filtered(){
       return true;
     });
     const k = ui.sort.key, d = ui.sort.dir;
-    return list.sort((a, b) => {
+    return (d < 0 ? list.reverse() : list).sort((a, b) => {   /* so what ties stays as newestFirst has it */
       /* By size, not by sign: whoever sorts on Amount is looking for the largest
          entries, and a signed sort puts the smallest expense at the top. */
       let x = k === "amount" ? Math.abs(amountIn(a, cat)) - Math.abs(amountIn(b, cat)) : k === "desc" ? txTitle(a).localeCompare(txTitle(b)) : (a.date < b.date ? -1 : a.date > b.date ? 1 : 0);
-      if (x === 0) x = (a.created || "") < (b.created || "") ? -1 : 1;
+      if (x === 0) x = (a.created || "") < (b.created || "") ? -1 : (a.created || "") > (b.created || "") ? 1 : 0;
       return x * d;
     });
   });

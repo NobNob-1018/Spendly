@@ -2,7 +2,8 @@
 
 - **On a phone** the tab bar steps aside while you read down and comes back
   when you scroll up. A sideways swipe moves between Overview, Activity and
-  Accounts; the page follows the finger, and the ends resist.
+  Accounts; the page follows the finger, and the ends resist. The browser's own
+  Back swipe is turned off here, or swiping right on Overview could leave the app.
 - **Installable:** the root's `manifest.webmanifest` and icons (`icons/`, a
   rising line with no letter mark) let a phone add Spend Tracker to its home
   screen. It opens full screen. `spendly.html` itself has no service worker;

@@ -205,7 +205,7 @@ const ACT = {
   "pref-toggle": el => setSetting(el.dataset.key, !S.settings[el.dataset.key]),
   "toggle-privacy": () => { ui.privFx = true; setSetting("privacy", !S.settings.privacy); toast(S.settings.privacy ? (matchMedia("(hover:hover)").matches ? "Amounts hidden. Point at a figure to see it." : "Amounts hidden. Touch a figure to see it.") : "Amounts shown."); },
   "pref-motion": el => setSetting("motion", el.dataset.key),
-  "reset-look": () => { Object.assign(S.settings, LOOK); setSetting("accent", LOOK.accent); toast("Appearance reset."); }, "density": el => setSetting("density", el.dataset.key)
+  "reset-look": () => { Object.assign(S.settings, LOOK); setSetting("accent", LOOK.accent); toast("Appearance reset."); }
 };
 const CHANGE = {
 

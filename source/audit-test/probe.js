@@ -45,8 +45,10 @@
     return JSON.stringify({ v: 1, cur: { ...one, more: [b("b_2", "Blue Door Cafe", [it("i3", "Cheesecake", 1, 22000, {})], [], 0), b("b_3", "", [it("i4", "Van home", 1, 180000, all)], [], 0)] }, past: [{ ...one, id: "s_old", name: "An earlier one" }] }); })();
   for (const theme of ["light", "dark"]){
     document.documentElement.dataset.theme = theme;
-    for (const route of ["overview", "transactions", "accounts", "loans", "loans/borrowed", "loans/settled", "loans/holding", "loans/sold", "budgets", "budgets/week", "budgets/bills", "budgets/splitter", "budgets/splitter full", "reports", "rates", "predictions/bitcoin", "predictions/ether", "settings", "settings/accessibility", "settings/categories", "settings/recurring", "settings/budgets", "settings/sync", "settings/data", "settings/keyboard"]){
-      const full = route.endsWith(" full"); if (full) fill(FULL); location.hash = "#/" + route.replace(" full", ""); await sleep(140); if (full){ document.querySelectorAll("#view .bs-r").forEach((r, i) => { if (i < 3) r.click(); }); await sleep(320); }
+    for (const route of ["overview", "transactions", "accounts", "loans", "loans/borrowed", "loans/settled", "loans/holding", "loans/sold", "budgets", "budgets/week", "budgets/bills", "budgets/bills paid", "budgets/splitter", "budgets/splitter full", "reports", "rates", "predictions/bitcoin", "predictions/ether", "settings", "settings/accessibility", "settings/categories", "settings/recurring", "settings/budgets", "settings/sync", "settings/data", "settings/keyboard"]){
+      const full = route.endsWith(" full"); if (full) fill(FULL); location.hash = "#/" + route.replace(/ (full|paid)$/, ""); await sleep(140);
+      /* A day whose bills are paid, pressed: last month always has one. */
+      if (route.endsWith(" paid")){ document.querySelector('#view [data-act="cal-step"][data-key="-1"]').click(); await sleep(80); const p = document.querySelector("#view .cal-d .chip-b.paid"); if (p){ p.closest(".cal-d").click(); await sleep(80); } else out.contrast.push(theme + " " + route + ": no paid day to look at"); } if (full){ document.querySelectorAll("#view .bs-r").forEach((r, i) => { if (i < 3) r.click(); }); await sleep(320); }
       /* The sidebar's rows slide and fade by script, which the style above does not stop: measured where they come to rest. */
       document.getElementById("nav").getAnimations({ subtree: true }).forEach(a => { try{ a.finish(); }catch(e){} });
       const cw = document.documentElement.clientWidth, sw = document.documentElement.scrollWidth;
@@ -67,7 +69,7 @@
         const px = parseFloat(cs.fontSize), big = px >= 24 || (px >= 18.66 && parseInt(cs.fontWeight) >= 700), need = big ? 3 : 4.5;
         if (r < need){ const k = theme + " " + (el.className || el.tagName) + " " + r.toFixed(2); if (!seen.has(k)){ seen.add(k); out.contrast.push(theme + " " + route + ": \"" + t.slice(0, 22) + "\" " + r.toFixed(2) + " (needs " + need + ") ." + String(el.className).split(" ")[0] + " " + px + "px"); } }
       }
-      if (full) fill(sk0);
+      if (full) fill(sk0); if (route.endsWith(" paid")){ document.querySelector('#view [data-act="cal-step"][data-key="0"]').click(); await sleep(80); }
     }
   }
   document.documentElement.dataset.theme = theme0; location.hash = home;

@@ -27,7 +27,7 @@ function vOverview(){
   const net = f.inc - f.exp, rate = f.inc > 0 ? Math.round(net / f.inc * 100) : null, change = nw - then;
   const budgets = budIds().map(budNow).sort((a, b) => b.spent / b.room - a.spent / a.room).slice(0, 4);
   const loans = S.loans.map(l => ({ l, due: loanDue(l) })).filter(x => x.due > 0).sort((a, b) => (a.l.due || "9") < (b.l.due || "9") ? -1 : 1).slice(0, 4);
-  const recent = [...S.tx].sort((a, b) => a.date < b.date ? 1 : a.date > b.date ? -1 : (a.created || "") < (b.created || "") ? 1 : -1).slice(0, 6);
+  const recent = newestFirst([...S.tx]).slice(0, 6);
   const accts = S.accounts.filter(a => !a.archived).sort((a, b) => (bal.get(b.id) || 0) - (bal.get(a.id) || 0)).slice(0, 4);
   const more = (route, text) => `<a class="link" href="#/${route}">${text}${icon("chevron", 13)}</a>`;
 
@@ -53,7 +53,7 @@ function vOverview(){
       <div class="hero-stats">
         <a class="kpi drill" href="#/transactions?kind=income" data-act="drill-kind" data-key="income"><div class="k">Money in${icon("chevron", 12)}</div><div class="v">${fig(f.inc)}</div><div class="s">${p ? delta(f.inc, p.inc) + `<span>${esc(r.prev.label)}</span>` : ""}</div></a>
         <a class="kpi drill" href="#/transactions?kind=expense" data-act="drill-kind" data-key="expense"><div class="k">Money out${icon("chevron", 12)}</div><div class="v">${fig(f.exp)}</div><div class="s">${p ? delta(f.exp, p.exp, { invert: true }) + `<span>${esc(r.prev.label)}</span>` : ""}</div></a>
-        <a class="kpi drill" href="#/transactions" data-act="drill-kind" data-key="all"><div class="k">Kept${icon("chevron", 12)}</div><div class="v ${net < 0 ? "neg" : ""}">${fig(net, { plus: true })}</div><div class="s"><span>${rate == null ? "No income in this period" : (rate < 0 ? "−" : "") + Math.abs(rate) + "% of income"}</span></div></a>
+        <a class="kpi drill" href="#/transactions" data-act="drill-kind" data-key="all"><div class="k">Kept${icon("chevron", 12)}</div><div class="v ${net < 0 ? "neg" : ""}">${fig(net, { plus: true })}</div><div class="s"><span>${rate == null ? "No income in this period" : rate < -100 ? "Spent more than came in" : (rate < 0 ? "−" : "") + Math.abs(rate) + "% of income"}</span></div></a>
       </div>
     </section>
     <div class="grid g-2">

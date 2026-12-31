@@ -50,9 +50,9 @@ unregister the worker and clear its caches, or the old test runs.
   and read rather than downloaded, the network is shut off, and the books,
   the line of changes, alerts, rates, predictions, bill splits and the file store are put back exactly. It takes two
   to three minutes, and gives the same answer in a tab behind another.
-- **`selftest.js`** — 225 checks on a desktop and 194 on a phone (the phone runs its own in place of the sidebar ones and Predictions,
+- **`selftest.js`** — 229 checks on a desktop and 199 on a phone (the phone runs its own in place of the sidebar ones and Predictions,
   which has no sidebar and no floating New), including addresses, Back, redo, the palette's
-  amount search and the keys. One of them works out this month's interest, day by day, by its own arithmetic. The bill splitter's shares are
+  amount search and the keys. One of them works out this month's interest, day by day, by its own arithmetic. Some leave the page open for one and three days, on a clock moved on. The bill splitter's shares are
   worked out the long way for 1,500 made-up bills, 60 splits of up to three bills are written as Excel files and every formula in them worked out again,
   and the texts of eleven receipts are read. It puts back any preference it changes. It undoes what it did, and
   refuses to run while sync is connected. On a phone it checks the coin

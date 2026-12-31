@@ -781,6 +781,27 @@ const all = c.map((p, i) => { const o = open(sy, i), op = i ? c[i - 1] : p; retu
     key("z", { ctrlKey: true }); await sleep(80);   /* and the record made for this */
     if (s0 === null) localStorage.removeItem(SK); else localStorage.setItem(SK, s0); sp.load(); }
 
+  /* ---- 7. A page left open into the next day, on made-up books and a clock moved on ---- */
+  { const raw = localStorage.getItem(KEY), RealDate = window.Date, d = JSON.parse(raw), two = n => String(n).padStart(2, "0"), day = n => { const x = new RealDate(); x.setDate(x.getDate() + n); return x.getFullYear() + "-" + two(x.getMonth() + 1) + "-" + two(x.getDate()); };
+    let ahead = 0; window.Date = class extends RealDate { constructor(...a){ if (a.length) super(...a); else super(RealDate.now() + ahead); } static now(){ return RealDate.now() + ahead; } };
+    const acc = { id: "a_st", name: "Selftest bank", type: "bank", opening: 5000000 }, e = (id, o) => ({ id, created: new RealDate().toISOString(), kind: "expense", amount: 12300, date: day(0), desc: id, note: "", category: "", accountId: "a_st", toAccountId: "", ...o });
+    const books = async o => { ahead = 0; localStorage.setItem(KEY, JSON.stringify({ ...d, accounts: [acc], tx: [], loans: [], items: [], recurring: [], budgets: {}, splits: [], ...o })); window.__opus.reload(); await sleep(80); }, look = async days => { ahead = days * 864e5; document.dispatchEvent(new Event("visibilitychange")); await sleep(120); }, words = q => [...view.querySelectorAll(q)].map(x => x.textContent.replace(/\s+/g, " ").trim());
+    try{
+      location.hash = "#/transactions"; await sleep(80); await books({ settings: { ...d.settings, period: "30d" }, tx: [e("Lunch")] }); const h0 = words(".day-h").join(); await look(1); const h1 = words(".day-h").join();
+      ok("a page left open moves “Today” on when it is looked at the next day, though no record changed", /^Today/.test(h0) && /^Yesterday/.test(h1), h0 + " / " + h1);
+      /* Two accounts that earn and a bill, all falling on days nobody looked: added in the order a start adds them, and earning on what repeats. */
+      const auto = { accounts: [{ ...acc, rate: 36.5, interestFrom: day(1) }, { ...acc, id: "a_st2", name: "Second", rate: 36.5, interestFrom: day(1) }], recurring: [{ id: "r_st", kind: "income", amount: 1000000, desc: "Selftest pay", category: "", accountId: "a_st", toAccountId: "", note: "", every: "month", until: "", start: day(1), last: day(0) }] };
+      const ids = () => rows().map(r => r.dataset.id), int = (n, a) => (D().tx.find(t => t.id === "t_int_" + a + "_" + day(n)) || {}).gross;
+      await books({ settings: { ...d.settings, period: "30d", perPage: 0 }, ...auto }); await look(3); const open = ids(), g = [1, 2, 3].map(n => int(n, "a_st")); window.__opus.reload(); await sleep(80); const again = ids();
+      ok("entries that add themselves keep their order when the page is opened again, interest above the pay it came after", open.length === 7 && open.join() === again.join() && open.indexOf("t_rep_r_st_" + day(1)) === 6, open.join(" "));
+      const base = [5000000], want = []; for (const n of [1, 2, 3]){ const x = Math.round(base[0] * .365 / 365); want.push(x); base[0] += x - Math.round(x * .2) + (n === 1 ? 1000000 : 0); }
+      ok("and pay that came in while the page slept earns from the day after it", g.join() === want.join(), g.join() + " for " + want.join());
+      /* What was kept, when far more went out than came in */
+      const kept = async (i, x) => { await books({ settings: { ...d.settings, period: "this-month" }, tx: [e("Out", { amount: x }), e("In", { kind: "income", amount: i })] }); return words(".hero-stats .kpi:last-child .s").join(); };
+      location.hash = "#/overview"; await sleep(80); const k = [await kept(100, 64924000), await kept(10000, 13500), await kept(100000, 25000)]; ok("Kept is a share of income, and words once more than twice the income was spent", k.join("|") === "Spent more than came in|−35% of income|75% of income", k.join(" | "));
+    } finally { window.Date = RealDate; localStorage.setItem(KEY, raw); window.__opus.reload(); await sleep(80); } }
+  if (innerWidth <= 820){ const o = getComputedStyle(document.documentElement); ok("on a phone the browser's own Back swipe and refresh leave the app's alone", o.overscrollBehaviorX === "none" && o.overscrollBehaviorY === "contain", o.overscrollBehavior); }
+
   /* The backup it brought in was nobody's sample, so the app looked after it: that is put back too. */
   if (window.__opus.copies){ if (!/copies/.test(care0 || "")) await window.__opus.copies.clear(); if (care0 === null) localStorage.removeItem(CARE); else localStorage.setItem(CARE, care0); }
   window.fetch = liveFetch;

@@ -74,8 +74,9 @@
   .tabbar .add span{ display:grid; place-items:center; width:44px; height:44px; border-radius:50%; background:var(--accent); color:#fff; }
   #toasts{ bottom:calc(78px + env(safe-area-inset-bottom)); }
   .sheet, .dlg form{ max-height:calc(100dvh / var(--zoom, 1) - 40px); }
-  /* The app has its own pull; the browser's must not answer as well. */
-  html, body{ overscroll-behavior-y:contain; }
+  /* The app has its own pull and its own swipe between pages; the browser's
+     refresh and its Back must not answer as well. */
+  html, body{ overscroll-behavior-x:none; overscroll-behavior-y:contain; }
   .txr{ touch-action:pan-y; }
   /* The top of a sheet is a handle: the page must not scroll from it. */
   .dlg-h, .sheet-sum{ touch-action:none; }   /* room for the grabber above it */

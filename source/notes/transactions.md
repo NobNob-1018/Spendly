@@ -9,6 +9,10 @@
   - **Sort and Select sit on the list's own header**, beside "Entries", right
     above the rows they act on.
   - Any sort other than by date shows one card, with each row dated.
+  - Entries made in the same instant, as those that add themselves are, keep
+    one order in every list: their place in the books, the last one first.
+- **Left open overnight**, the page moves "Today" and the month on by itself,
+  within a minute or when it is next looked at, even if no record changed.
 - **Transactions › entries per page:** 10, 20, 25, 50 or all, chosen in the
   list's header beside the sort ("50 per page"). The choice is kept on this
   device. A size saved before these choices (100 or 200) reads as 50.

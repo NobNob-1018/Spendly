@@ -28,7 +28,8 @@ the form (Save keeps them), and Enter in it means Done.
 - **Repeat** (entry form): Never, Weekly, Monthly or Yearly from the entry's
   date, until a date if wanted. A date in the past adds the days since at once.
   After that each is added on its own when its day comes (at start-up, on the
-  timer, when the app comes back into view, and said in a toast), never inside
+  timer, when the app comes back into view, and said in a toast), always before
+  the interest is worked out, so interest is earned on it too, and never inside
   a change, so Undo never fights it. Each added entry is ordinary: change or
   delete it like any other, and one deleted is not added back. Its id is made
   from the rule and the day, so two devices make one entry. **Settings ›

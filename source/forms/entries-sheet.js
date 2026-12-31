@@ -1,10 +1,12 @@
 /* ---- a sheet of entries over the page: an account's, or a loan's ---- */
-const byNewest = (x, y) => x.date < y.date ? 1 : x.date > y.date ? -1 : (x.created || "") < (y.created || "") ? 1 : -1;
+const byNewest = (x, y) => x.date < y.date ? 1 : x.date > y.date ? -1 : (x.created || "") < (y.created || "") ? 1 : (x.created || "") > (y.created || "") ? -1 : 0;
+/* Several made in the same instant go by their place in the books, the last one first, so every list agrees at every drawing. */
+const newestFirst = list => list.reverse().sort(byNewest);
 function paintSheet(){
   const s = ui.sheet || {}, isLoan = s.kind === "loan", isItem = s.kind === "item", l = isLoan && S.loans.find(x => x.id === s.id), it = isItem && itemOf(s.id), a = !isLoan && !isItem && accOf(s.id);
   if (!l && !a && !it){ if (adlg.open) adlg.close(); return; }
   const was = adlg.querySelector(".sheet-b"), top = was ? was.scrollTop : 0;
-  const list = S.tx.filter(t => isLoan ? t.loanId === l.id : isItem ? t.itemId === it.id : t.accountId === a.id || t.toAccountId === a.id).sort(byNewest), shown = ui.sheetAll ? list : list.slice(0, 60);
+  const list = newestFirst(S.tx.filter(t => isLoan ? t.loanId === l.id : isItem ? t.itemId === it.id : t.accountId === a.id || t.toAccountId === a.id)), shown = ui.sheetAll ? list : list.slice(0, 60);
   const cell = (k, v) => `<div><span>${k}</span><b class="num">${v}</b></div>`;
   let mark, title, sub, sum, foot;
   if (isLoan){ const paid = loanPaid(l), due = loanDue(l), out = l.dir === "lent";
